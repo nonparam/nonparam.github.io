@@ -109,6 +109,11 @@ body[data-lecture="1"] { --title-figure:url("vignette-1.svg"); }
 body[data-lecture="2"] { --title-figure:url("vignette-2.svg"); }
 body[data-lecture="3"] { --title-figure:url("vignette-3.svg"); }
 body[data-lecture="4"] { --title-figure:url("vignette-4.svg"); }
+body[data-lecture="5"] { --title-figure:url("vignette-5.svg"); }
+body[data-lecture="6"] { --title-figure:url("vignette-6.svg"); }
+body[data-lecture="7"] { --title-figure:url("vignette-7.svg"); }
+body[data-lecture="8"] { --title-figure:url("vignette-8.svg"); }
+body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
 .readwrap .lesson-head :is(.kicker,.range) { font: 550 13px/1.6 var(--reader-sans); }
 .readwrap .lesson-head .kicker { color: var(--reader-sea); letter-spacing: .06em; }
 .readwrap .lesson-head .range { color: var(--reader-soft); }
