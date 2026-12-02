@@ -17,6 +17,24 @@
     return node;
   }
 
+  function svgRichText(attrs, parts) {
+    const node = svgNode('text', attrs);
+    for (const part of parts) {
+      if (typeof part === 'string') {
+        node.append(document.createTextNode(part));
+      } else if (part.sub !== undefined) {
+        node.append(svgNode('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, part.sub));
+      } else if (part.sup !== undefined) {
+        node.append(svgNode('tspan', { 'baseline-shift': 'super', 'font-size': '75%' }, part.sup));
+      }
+    }
+    return node;
+  }
+
+  function renderMathSafe(el) {
+    if (el && typeof window.renderCourseMath === 'function') window.renderCourseMath(el);
+  }
+
   function board(container, name, height) {
     const width = small.matches ? 328 : 560;
     const svg = svgNode('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': name, class: 'stat-figure' });
@@ -218,7 +236,7 @@
         }
       }
 
-      // 4. GBDT (Algorithm 8.10, squared loss -> negative gradient = residual)
+      // 4. GBDT (Algorithm 8–6, squared loss -> negative gradient = residual)
       const yMean = train.y.reduce((s, v) => s + v, 0) / nTr;
       const gbTr = new Float64Array(nTr).fill(yMean);
       const gbTe = new Float64Array(nTe).fill(yMean);
@@ -245,27 +263,30 @@
       // Table
       const tbody = byId('l8-ens-table');
       tbody.replaceChildren();
-      addRow(tbody, ['单棵 CART 树（depth=' + maxDepth + '）', singleTrMse.toFixed(3), singleTeMse.toFixed(3), '低偏差、高方差（阶梯剧烈波动）']);
-      addRow(tbody, ['Bagging（B=' + nEst + ', m=4）', bagTrCur.toFixed(3), bagTeCur.toFixed(3), '自助平均显著平滑方差']);
-      addRow(tbody, ['随机森林（B=' + nEst + ', m=2）', rfTrCur.toFixed(3), rfTeCur.toFixed(3), '特征子采样进一步降低树间相关性']);
-      addRow(tbody, ['梯度提升树（M=' + nEst + ', ν=' + lr.toFixed(2) + '）', gbTrCur.toFixed(3), gbTeCur.toFixed(3), '串行拟合伪残差快速降偏差']);
+      addRow(tbody, ['单棵 CART 树（最大深度 ' + maxDepth + '）', singleTrMse.toFixed(3), singleTeMse.toFixed(3), '低偏差、高方差（阶梯剧烈波动）']);
+      addRow(tbody, ['Bagging（\\(B=' + nEst + ',\\,m=4\\)）', bagTrCur.toFixed(3), bagTeCur.toFixed(3), '自助平均显著平滑方差']);
+      addRow(tbody, ['随机森林（\\(B=' + nEst + ',\\,m=2\\)）', rfTrCur.toFixed(3), rfTeCur.toFixed(3), '特征子采样进一步降低树间相关性']);
+      addRow(tbody, ['梯度提升树（\\(M=' + nEst + ',\\,\\nu=' + lr.toFixed(2) + '\\)）', gbTrCur.toFixed(3), gbTeCur.toFixed(3), '串行拟合伪残差快速降偏差']);
+      renderMathSafe(tbody);
 
       const bestTe = Math.min(singleTeMse, bagTeCur, rfTeCur, gbTeCur);
       const bestName = bestTe === gbTeCur ? '梯度提升树' : (bestTe === rfTeCur ? '随机森林' : (bestTe === bagTeCur ? 'Bagging' : '单棵树'));
-      const overfitWarn = gbTeCur > Math.min(...gbCurve.slice(0, nEst)) * 1.06 ? '注意：当前步长 ν 或轮数偏大，GBDT 测试误差已出现轻微反弹（过拟合迹象）。' : 'Bagging 与随机森林测试误差随树数平稳收敛，GBDT 沿负梯度方向逐步压低残差。';
-      const msg = '在 M/B = ' + nEst + '、最大深度 ' + maxDepth + '、噪声 σ = ' + noise.toFixed(2) + ' 下，测试 MSE 最优方法为 ' + bestName + '（' + bestTe.toFixed(3) + '，单棵树为 ' + singleTeMse.toFixed(3) + '）。' + overfitWarn;
-      byId('l8-ens-out').textContent = msg;
+      const overfitWarn = gbTeCur > Math.min(...gbCurve.slice(0, nEst)) * 1.06 ? '注意：当前步长 \\(\\nu\\) 或轮数偏大，GBDT 测试误差已出现轻微反弹（过拟合迹象）。' : 'Bagging 与随机森林测试误差随树数平稳收敛，GBDT 沿负梯度方向逐步压低残差。';
+      const msg = '在树数量 \\(B/M = ' + nEst + '\\)、最大深度 ' + maxDepth + '、噪声 \\(\\sigma = ' + noise.toFixed(2) + '\\) 下，测试 MSE 最优方法为 ' + bestName + '（' + bestTe.toFixed(3) + '，单棵树为 ' + singleTeMse.toFixed(3) + '）。' + overfitWarn;
+      const outEl = byId('l8-ens-out');
+      outEl.textContent = msg;
+      renderMathSafe(outEl);
 
-      // Dual-region SVG (Top: fitted curve along x0 slice; Bottom: Test MSE vs number of trees)
+      // Dual-region SVG (Top: fitted curve along x1 slice; Bottom: Test MSE vs number of trees)
       const height = small.matches ? 360 : 352;
-      const { svg, width } = board('l8-ens-plot', '集成学习拟合曲线与测试误差随树数量变化曲线。' + msg, height);
+      const { svg, width } = board('l8-ens-plot', '集成学习拟合曲线与测试误差随树数量变化曲线', height);
 
-      // Top panel: x0 in [-2.4, 2.4]
-      const tX0 = 44, tX1 = width - 16, tY0 = 26, tY1 = 166;
+      // Top panel: x1 in [-2.4, 2.4]
+      const tX0 = 44, tX1 = width - 16, tY0 = 30, tY1 = 166;
       const xAt0 = v => tX0 + ((v + 2.4) / 4.8) * (tX1 - tX0);
       const yAt0 = v => tY1 - ((Math.max(-2.6, Math.min(2.6, v)) + 2.6) / 5.2) * (tY1 - tY0);
 
-      svg.append(svgNode('text', { x: tX0, y: 16, class: 'axis-title', 'font-size': 13 }, '主特征 x₁ 切片拟合曲线（虚线为真实函数 f*）'));
+      svg.append(svgRichText({ x: tX0, y: 20, class: 'axis-title', 'font-size': 13 }, ['主特征 x', { sub: '1' }, ' 切片拟合曲线（虚线为真实函数 f', { sup: '*' }, '）']));
       svg.append(svgNode('rect', { x: tX0, y: tY0, width: tX1 - tX0, height: tY1 - tY0, fill: 'none', stroke: gridInk, 'stroke-width': 1 }));
       svg.append(svgNode('line', { x1: tX0, y1: yAt0(0), x2: tX1, y2: yAt0(0), class: 'plot-grid' }));
 
@@ -475,11 +496,11 @@
       tbody.replaceChildren();
       addRow(tbody, [
         '分割共形预测 SCP（等宽）',
-        isInf ? 'q̂ = +∞' : 'q̂ = ' + qScp.toFixed(3),
+        isInf ? '\\(\\hat q = +\\infty\\)' : '\\(\\hat q = ' + qScp.toFixed(3) + '\\)',
         pct(covScp / nTe),
         hiN ? pct(hiScp / hiN) : '—',
         loN ? pct(loScp / loN) : '—',
-        isInf ? '+∞' : (2 * qScp).toFixed(3)
+        isInf ? '\\(+\\infty\\)' : (2 * qScp).toFixed(3)
       ]);
       addRow(tbody, [
         '未校准分位数回归（Naive QR）',
@@ -491,29 +512,32 @@
       ]);
       addRow(tbody, [
         '共形分位数回归 CQR（自适应）',
-        isInf ? 'Q = +∞' : (qCqr >= 0 ? 'Q = +' : 'Q = ') + qCqr.toFixed(3),
+        isInf ? '\\(Q = +\\infty\\)' : '\\(Q = ' + (qCqr >= 0 ? '+' : '') + qCqr.toFixed(3) + '\\)',
         pct(covCqr / nTe),
         hiN ? pct(hiCqr / hiN) : '—',
         loN ? pct(loCqr / loN) : '—',
-        isInf ? '+∞' : (wCqr / nTe).toFixed(3)
+        isInf ? '\\(+\\infty\\)' : (wCqr / nTe).toFixed(3)
       ]);
+      renderMathSafe(tbody);
 
       const thLo = (1 - alpha) * 100;
       const thHi = Math.min(100, (1 - alpha + 1 / (m + 1)) * 100);
-      let msg = '校准位次 k = ⌈(' + m + '+1)×' + (1 - alpha).toFixed(2) + '⌉ = ' + k + '（理论覆盖界 [' + thLo.toFixed(1) + '%, ' + thHi.toFixed(1) + '%]）。';
+      let msg = '校准位次 \\(k = \\lceil(' + m + '+1)\\times ' + (1 - alpha).toFixed(2) + '\\rceil = ' + k + '\\)（理论覆盖界 \\([' + thLo.toFixed(1) + '\\%,\\,' + thHi.toFixed(1) + '\\%]\\)）。';
       if (isInf) {
-        msg += '因 k > m，有限样本下只能输出全实轴 (−∞, +∞) 才能严格保证覆盖率！请增大校准集 m 或放宽 α。';
+        msg += '因 \\(k > m\\)，有限样本下只能输出全实轴 \\((-\\infty, +\\infty)\\) 才能严格保证覆盖率！请增大校准集 \\(m\\) 或放宽 \\(\\alpha\\)。';
       } else if (scenario !== 'homo') {
-        msg += '异方差情形下，SCP 在高噪声区局部覆盖率仅 ' + pct(hiScp / Math.max(1, hiN)) + '（低噪声区达 ' + pct(loScp / Math.max(1, loN)) + '）；CQR 通过修正 Q = ' +
-          (qCqr >= 0 ? '+' : '') + qCqr.toFixed(3) + '（' + (qCqr >= 0 ? '自动扩张' : '自动收缩') + '）使高/低噪声区覆盖更均衡，平均宽度 ' + (wCqr / nTe).toFixed(3) + '。';
+        msg += '异方差情形下，SCP 在高噪声区局部覆盖率仅 ' + pct(hiScp / Math.max(1, hiN)) + '（低噪声区达 ' + pct(loScp / Math.max(1, loN)) + '）；CQR 通过修正 \\(Q = ' +
+          (qCqr >= 0 ? '+' : '') + qCqr.toFixed(3) + '\\)（' + (qCqr >= 0 ? '自动扩张' : '自动收缩') + '）使高/低噪声区覆盖更均衡，平均宽度 ' + (wCqr / nTe).toFixed(3) + '。';
       } else {
         msg += '同方差情形下，SCP 与 CQR 均稳定贴近名义覆盖率 ' + thLo.toFixed(0) + '%，区间宽度接近。';
       }
-      byId('l8-cp-out').textContent = msg;
+      const outEl = byId('l8-cp-out');
+      outEl.textContent = msg;
+      renderMathSafe(outEl);
 
       // Render SVG band comparison
       const height = small.matches ? 250 : 276;
-      const { svg, width } = board('l8-cp-plot', 'SCP 等宽预测带与 CQR 自适应共形预测带对比。' + msg, height);
+      const { svg, width } = board('l8-cp-plot', 'SCP 等宽预测带与 CQR 自适应共形预测带对比', height);
       const x0 = 44, x1 = width - 16, y0 = 28, y1 = height - 30;
 
       // Compute curves on grid

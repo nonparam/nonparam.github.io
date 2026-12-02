@@ -14,6 +14,19 @@
     return node;
   }
 
+  function svgMathText(attrs, parts) {
+    const node = svgNode('text', attrs);
+    for (const p of parts) {
+      if (typeof p === 'string') {
+        node.append(document.createTextNode(p));
+      } else {
+        const shift = p[0] === 'sup' ? 'super' : 'sub';
+        node.append(svgNode('tspan', { 'baseline-shift': shift, 'font-size': '75%' }, p[1]));
+      }
+    }
+    return node;
+  }
+
   function board(container, name, height) {
     const width = small.matches ? 328 : 560;
     const svg = svgNode('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': name, class: 'stat-figure' });
@@ -121,7 +134,7 @@
     let curY = [];
 
     const funcs = {
-      sin: { name: '正弦波（例 6.5–6.8）', f: x => Math.sin(x) },
+      sin: { name: '正弦波（例 6–5–6–7）', f: x => Math.sin(x) },
       chirp: { name: '复合谐波', f: x => Math.sin(0.9 * x) + 0.45 * Math.cos(2.1 * x) },
       ramp: { name: 'S 型过渡曲线', f: x => 0.18 * x + 1.4 / (1 + Math.exp(-1.5 * (x - 5))) - 1.2 }
     };
@@ -290,12 +303,17 @@
       addRow(tbody, ['自然三次光滑样条', 'λ = ' + formatSci(lam), resS.df.toFixed(2), resS.rss.toFixed(3), rS.toFixed(4), resS.gcv.toFixed(4)]);
       addRow(tbody, ['RKHS 核岭（RBF）', 'α = ' + formatSci(alpha) + ', γ = ' + gamma.toFixed(2), resK.df.toFixed(2), resK.rss.toFixed(3), rK.toFixed(4), resK.gcv.toFixed(4)]);
 
-      const info = fnObj.name + '（n = ' + N + '）：三次 B-样条（自由度 ' + (K + 4) + '）RMSE = ' + rB.toFixed(3) +
-        '；自然三次光滑样条有效自由度 tr(S_λ) = ' + resS.df.toFixed(2) + '（RMSE = ' + rS.toFixed(3) +
-        '）；RBF 核岭回归有效自由度 tr(S_α) = ' + resK.df.toFixed(2) + '（RMSE = ' + rK.toFixed(3) + '）。' +
-        (resS.df < 2.5 ? '当前 λ 很大，光滑样条已接近全局最小二乘直线（df → 2）。' :
-          (resS.df > 35 ? '当前 λ 很小，光滑样条趋近逐点插值（过拟合）。' : '三种线性光滑器均用“有效自由度”刻画复杂度。'));
-      byId('l6-sp-out').textContent = info;
+      const tailMsg = resS.df < 2.5 ? '当前 \\(\\lambda\\) 很大，光滑样条已接近全局最小二乘直线（\\(\\mathrm{df} \\to 2\\)）。' :
+        (resS.df > 35 ? '当前 \\(\\lambda\\) 很小，光滑样条趋近逐点插值（过拟合）。' : '三种线性光滑器均用“有效自由度”刻画复杂度。');
+      const info = fnObj.name + '（\\(n = ' + N + '\\)）：三次 B-样条（自由度 ' + (K + 4) + '）RMSE = ' + rB.toFixed(3) +
+        '；自然三次光滑样条有效自由度 \\(\\operatorname{tr}(S_\\lambda) = ' + resS.df.toFixed(2) + '\\)（RMSE = ' + rS.toFixed(3) +
+        '）；RBF 核岭回归有效自由度 \\(\\operatorname{tr}(S_\\alpha) = ' + resK.df.toFixed(2) + '\\)（RMSE = ' + rK.toFixed(3) + '）。' + tailMsg;
+      const ariaInfo = fnObj.name + '（n = ' + N + '）：三次 B-样条自由度 ' + (K + 4) + '（RMSE ' + rB.toFixed(3) +
+        '），光滑样条有效自由度 ' + resS.df.toFixed(2) + '（RMSE ' + rS.toFixed(3) +
+        '），RBF 核岭回归有效自由度 ' + resK.df.toFixed(2) + '（RMSE ' + rK.toFixed(3) + '）。';
+      const outEl = byId('l6-sp-out');
+      outEl.textContent = info;
+      if (typeof window.renderCourseMath === 'function') window.renderCourseMath(outEl);
 
       let yMin = Infinity, yMax = -Infinity;
       for (const arr of [curY, yTrue, resB.yhat, resS.yhat, resK.yhat]) {
@@ -304,7 +322,7 @@
       const pad = Math.max(0.25, (yMax - yMin) * 0.12);
       yMin -= pad; yMax += pad;
 
-      const { svg, width } = board('l6-sp-plot', 'B-样条、自然三次光滑样条与 RBF 核岭回归曲线对比。' + info, small.matches ? 286 : 276);
+      const { svg, width } = board('l6-sp-plot', 'B-样条、自然三次光滑样条与 RBF 核岭回归曲线对比。' + ariaInfo, small.matches ? 286 : 276);
       const left = 50, right = width - 16, top = small.matches ? 72 : 60, bottom = small.matches ? 236 : 226;
       const xAt = x => left + (x / 10) * (right - left);
       const yAt = y => bottom - ((y - yMin) / (yMax - yMin)) * (bottom - top);
@@ -530,17 +548,22 @@
       const kLabel = kind === 'gaussian' ? 'Gauss 核' : (kind === 'epanechnikov' ? 'Epanechnikov 核' : '均匀核');
       const tbody = byId('l6-ft-table');
       tbody.replaceChildren();
-      addRow(tbody, [kLabel + '滤波器 ψ_K(ht)', 't_0.5 = ' + tCut.toFixed(2), hfKeep.toFixed(1) + '%', spatialIse.toFixed(5), parsevalIse.toFixed(5)]);
+      addRow(tbody, [kLabel + '滤波器 \\(\\psi_K(ht)\\)', '\\(t_{0.5} = ' + tCut.toFixed(2) + '\\)', hfKeep.toFixed(1) + '%', spatialIse.toFixed(5), parsevalIse.toFixed(5)]);
+      if (typeof window.renderCourseMath === 'function') window.renderCourseMath(tbody);
 
-      const info = sp.name + '（n = ' + n + ', h = ' + h.toFixed(2) + '）：低通滤波器半高截止频率 t₀.₅ = ' + tCut.toFixed(2) +
-        '，高频段 [3, 8] 能量保留 ' + hfKeep.toFixed(1) + '%；空间域 ISE = ' + spatialIse.toFixed(5) +
-        ' 与 Parseval 频域积分误差 ' + parsevalIse.toFixed(5) + ' 高度吻合。' +
-        (kind === 'uniform' ? '注意均匀核的 sinc 滤波器存在明显旁瓣振铃，空间域呈现细碎锯齿。' :
-          (h < 0.2 ? '带宽过小时滤波器近似恒为 1，高频抽样噪声大量放行。' :
-            (h > 1.0 ? '带宽过大时滤波器过早衰减，连真实信号的中低频成分也被扼杀。' : '')));
-      byId('l6-ft-out').textContent = info;
+      const tailNote = kind === 'uniform' ? '注意均匀核的 \\(\\operatorname{sinc}\\) 滤波器存在明显旁瓣振铃，空间域呈现细碎锯齿。' :
+        (h < 0.2 ? '带宽过小时滤波器近似恒为 1，高频抽样噪声大量放行。' :
+          (h > 1.0 ? '带宽过大时滤波器过早衰减，连真实信号的中低频成分也被扼杀。' : ''));
+      const info = sp.name + '（\\(n = ' + n + ',\\ h = ' + h.toFixed(2) + '\\)）：低通滤波器半高截止频率 \\(t_{0.5} = ' + tCut.toFixed(2) +
+        '\\)，高频段 \\([3, 8]\\) 能量保留 ' + hfKeep.toFixed(1) + '%；空间域 ISE 为 ' + spatialIse.toFixed(5) +
+        '，与 Parseval 频域积分误差 ' + parsevalIse.toFixed(5) + ' 高度吻合。' + tailNote;
+      const ariaInfo = sp.name + '（n = ' + n + ', h = ' + h.toFixed(2) + '）：低通滤波器半高截止频率 ' + tCut.toFixed(2) +
+        '，高频段能量保留 ' + hfKeep.toFixed(1) + '%，空间域 ISE ' + spatialIse.toFixed(5) + '，Parseval 频域 ISE ' + parsevalIse.toFixed(5) + '。';
+      const outEl = byId('l6-ft-out');
+      outEl.textContent = info;
+      if (typeof window.renderCourseMath === 'function') window.renderCourseMath(outEl);
 
-      const { svg, width } = board('l6-ft-plot', '频域低通滤波与空间域核密度估计联动图。' + info, small.matches ? 464 : 434);
+      const { svg, width } = board('l6-ft-plot', '频域低通滤波与空间域核密度估计联动图。' + ariaInfo, small.matches ? 464 : 434);
       const left = 50, right = width - 16;
 
       // Top panel: Frequency domain |psi(t)|
@@ -548,13 +571,14 @@
       const tAt = t => left + (t / TPlot) * (right - left);
       const mAt = m => bot1 - Math.min(1.05, m) / 1.05 * (bot1 - top1);
 
-      svg.append(svgNode('text', { x: 8, y: 18, class: 'axis-title' }, small.matches ? '频域：经验谱与滤波器' : '频域：|ψ_f(t)|、经验谱与滤波器'));
       if (small.matches) {
+        svg.append(svgNode('text', { x: 8, y: 18, class: 'axis-title' }, '频域：经验谱与滤波器'));
         svg.append(svgNode('text', { x: 8, y: 38, class: 'reference-label' }, '棕虚线滤波器 · 青实线滤波后'));
         svg.append(svgNode('text', { x: 8, y: 58, class: 'tick' }, '灰细线经验谱 · 灰点线真谱'));
       } else {
-        svg.append(svgNode('text', { x: width - 8, y: 18, 'text-anchor': 'end', class: 'reference-label' }, '棕虚线：|ψ_K(ht)|　青实线：|ψ_f̂(t)|'));
-        svg.append(svgNode('text', { x: width - 8, y: 40, 'text-anchor': 'end', class: 'tick' }, '灰细线：经验谱 |ψ_emp(t)|　灰点线：真谱 |ψ_f(t)|'));
+        svg.append(svgMathText({ x: 8, y: 18, class: 'axis-title' }, ['频域：|ψ', ['sub', 'f'], '(t)|、经验谱与滤波器']));
+        svg.append(svgMathText({ x: width - 8, y: 18, 'text-anchor': 'end', class: 'reference-label' }, ['棕虚线：|ψ', ['sub', 'K'], '(ht)|　青实线：|ψ', ['sub', 'f̂'], '(t)|']));
+        svg.append(svgMathText({ x: width - 8, y: 40, 'text-anchor': 'end', class: 'tick' }, ['灰细线：经验谱 |ψ', ['sub', 'emp'], '(t)|　灰点线：真谱 |ψ', ['sub', 'f'], '(t)|']));
       }
 
       for (const mv of [0, 0.5, 1.0]) {
@@ -584,13 +608,17 @@
       const xAt = x => left + ((x - xMin) / (xMax - xMin)) * (right - left);
       const yAt = y => bot2 - (y / maxF) * (bot2 - top2);
 
-      svg.append(svgNode('text', { x: 8, y: title2Y, class: 'axis-title' }, small.matches ? '空间域：真密度与核密度' : '空间域：真密度 f(x) 与核密度 f̂_h(x)'));
-      svg.append(svgNode('text', {
+      if (small.matches) {
+        svg.append(svgNode('text', { x: 8, y: title2Y, class: 'axis-title' }, '空间域：真密度与核密度'));
+      } else {
+        svg.append(svgMathText({ x: 8, y: title2Y, class: 'axis-title' }, ['空间域：真密度 f(x) 与核密度 f̂', ['sub', 'h'], '(x)']));
+      }
+      svg.append(svgMathText({
         x: small.matches ? 8 : width - 8,
         y: small.matches ? title2Y + 20 : title2Y,
         'text-anchor': small.matches ? 'start' : 'end',
         class: 'reference-label'
-      }, '青实线：f̂_h(x)　棕虚线：f(x)'));
+      }, ['青实线：f̂', ['sub', 'h'], '(x)　棕虚线：f(x)']));
 
       for (let k = 0; k <= 2; k++) {
         const yv = (maxF * k) / 2;

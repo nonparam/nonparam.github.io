@@ -2,6 +2,7 @@
   'use strict';
 
   function renderMath(root = document.body) {
+    if (!root) return;
     if (typeof window.renderMathInElement !== 'function') {
       console.error('无法加载本地公式排版脚本，请检查 assets/katex 目录。');
       return;
@@ -13,7 +14,7 @@
         { left: '\\[', right: '\\]', display: true },
         { left: '\\(', right: '\\)', display: false }
       ],
-      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
       ignoredClasses: ['katex', 'katex-display', 'katex-error'],
       throwOnError: true,
       trust: false,

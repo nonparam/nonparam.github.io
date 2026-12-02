@@ -13,6 +13,21 @@
     return node;
   }
 
+  function svgTextParts(attrs, parts) {
+    const node = svgNode('text', attrs);
+    for (const part of parts) {
+      if (typeof part === 'string') {
+        node.append(document.createTextNode(part));
+      } else {
+        node.append(svgNode('tspan', {
+          'baseline-shift': part.sup ? 'super' : 'sub',
+          'font-size': '75%'
+        }, part.sup || part.sub));
+      }
+    }
+    return node;
+  }
+
   function board(container, name, height) {
     const width = small.matches ? 328 : 560;
     const svg = svgNode('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': name, class: 'stat-figure' });
@@ -132,7 +147,7 @@
 
       const tbody = byId('l5-cdf-table');
       tbody.replaceChildren();
-      addRow(tbody, ['Kolmogorov–Smirnov', 'Dₙ = ' + ks.toFixed(4), '最大纵向差（处 x = ' + ksX.toFixed(2) + '）', '近似 p = ' + pKS.toFixed(4)]);
+      addRow(tbody, ['Kolmogorov–Smirnov', 'Dₙ = ' + ks.toFixed(4), '最大纵向差（在 x = ' + ksX.toFixed(2) + ' 处）', '近似 p = ' + pKS.toFixed(4)]);
       addRow(tbody, ['Cramér–von Mises', 'ωₙ² = ' + cvm.toFixed(4), '全轴等权平方积分', cvmDecision]);
       addRow(tbody, ['Anderson–Darling', 'Aₙ² = ' + ad.toFixed(4), '尾部权重 [F₀(1−F₀)]⁻¹', adDecision]);
 
@@ -147,8 +162,8 @@
       const xAt = x => left + ((clampX(x) - xMin) / (xMax - xMin)) * (right - left);
       const yAt = y => bottom - y * (bottom - top);
 
-      svg.append(svgNode('text', { x: 8, y: 19, class: 'axis-title' }, '经验分布 F̂ₙ(x) 与参照 Φ(x)'));
-      svg.append(svgNode('text', { x: width - 8, y: 19, 'text-anchor': 'end', class: 'reference-label' }, '赭色竖线：最大差 Dₙ'));
+      svg.append(svgTextParts({ x: 8, y: 19, class: 'axis-title' }, ['经验分布 F̂', { sub: 'n' }, '(x) 与参照 Φ(x)']));
+      svg.append(svgTextParts({ x: width - 8, y: 19, 'text-anchor': 'end', class: 'reference-label' }, ['赭色竖线：最大差 D', { sub: 'n' }]));
       svg.append(svgNode('path', { d: 'M ' + left + ' ' + top + ' V ' + bottom + ' H ' + right, fill: 'none', class: 'axis-edge' }));
       svg.append(svgNode('line', { x1: left, y1: yAt(0.5), x2: right, y2: yAt(0.5), class: 'plot-grid' }));
       svg.append(svgNode('line', { x1: left, y1: yAt(1), x2: right, y2: yAt(1), class: 'plot-grid' }));
@@ -380,7 +395,7 @@
       const sx = v => pL + ((v - xMin) / xSpan) * (pR - pL);
       const sy = v => pB - ((v - yMin) / ySpan) * (pB - pT);
 
-      svg.append(svgNode('text', { x: 8, y: 19, class: 'axis-title' }, '观测散点 (Xᵢ, Yᵢ)'));
+      svg.append(svgTextParts({ x: 8, y: 19, class: 'axis-title' }, ['观测散点 (X', { sub: 'i' }, ', Y', { sub: 'i' }, ')']));
       svg.append(svgNode('rect', { x: pL, y: pT, width: pR - pL, height: pB - pT, fill: 'none', class: 'axis-edge' }));
       for (let i = 0; i < n; i++) {
         svg.append(svgNode('circle', { cx: sx(curX[i]), cy: sy(curY[i]), r: 3.1, fill: dataInk, opacity: 0.78 }));
@@ -392,10 +407,10 @@
         // Right: metric bars
         const bL = split + 70, bR = width - 46;
         const metrics = [
-          { name: '|r|', val: Math.abs(r), color: 'var(--plot-axis)' },
-          { name: 'ℛₙ(X,Y)', val: dcor, color: dataInk },
-          { name: 'ξₙ(X,Y)', val: Math.max(0, xiXY), raw: xiXY, color: refInk },
-          { name: 'ξₙ(Y,X)', val: Math.max(0, xiYX), raw: xiYX, color: refInk }
+          { parts: ['|r|'], val: Math.abs(r), color: 'var(--plot-axis)' },
+          { parts: ['ℛ', { sub: 'n' }, '(X,Y)'], val: dcor, color: dataInk },
+          { parts: ['ξ', { sub: 'n' }, '(X,Y)'], val: Math.max(0, xiXY), raw: xiXY, color: refInk },
+          { parts: ['ξ', { sub: 'n' }, '(Y,X)'], val: Math.max(0, xiYX), raw: xiYX, color: refInk }
         ];
         svg.append(svgNode('text', { x: split + 6, y: 19, class: 'axis-title' }, '度量大小（0 至 1）'));
         svg.append(svgNode('line', { x1: bL, y1: pT, x2: bL, y2: pB, class: 'axis-edge' }));
@@ -403,7 +418,7 @@
         metrics.forEach((m, idx) => {
           const y = 52 + idx * 34;
           const bw = Math.min(1, m.val) * (bR - bL);
-          svg.append(svgNode('text', { x: bL - 8, y: y + 5, 'text-anchor': 'end', class: 'tick' }, m.name));
+          svg.append(svgTextParts({ x: bL - 8, y: y + 5, 'text-anchor': 'end', class: 'tick' }, m.parts));
           svg.append(svgNode('rect', { x: bL, y: y - 7, width: Math.max(1, bw), height: 14, fill: m.color, opacity: idx === 3 ? 0.62 : 0.9 }));
           const lbl = (m.raw !== undefined ? m.raw : m.val).toFixed(2);
           svg.append(svgNode('text', { x: bL + bw + 6, y: y + 5, class: 'tick' }, lbl));

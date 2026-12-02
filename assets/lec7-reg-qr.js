@@ -202,13 +202,13 @@
     const cEl = byId('l7-reg-c');
     const resetBtn = byId('l7-reg-reset');
 
-    // Exact textbook Code 7.4 clean bulk (np.random.default_rng(2026))
+    // Clean bulk for Example 7-5 mixed contamination preset (np.random.default_rng(2026))
     const mixedCleanX = [-2.5, -2.2059, -1.9118, -1.6176, -1.3235, -1.0294, -0.7353, -0.4412, -0.1471, 0.1471, 0.4412, 0.7353, 1.0294, 1.3235, 1.6176, 1.9118, 2.2059, 2.5];
     const mixedCleanY = [-4.3569, -3.3035, -3.6769, -1.6072, -1.3598, -1.1902, -0.611, 0.2544, 0.5854, 1.1925, 2.2064, 2.7022, 3.03, 3.6086, 4.3077, 4.5472, 5.2301, 6.2467];
     const mixedVertX = [-1.7, 0.2, 1.4];
     const mixedVertY = [5.5, -2.0, 7.0];
-    const mixedLevDx = [-1.375, -0.375, 0.625, 1.125];
-    const mixedLevDy = [-0.65, -0.15, 0.25, 0.55];
+    const mixedLevDx = [-1.4, -0.4, 0.6, 1.1];
+    const mixedLevDy = [-0.6, -0.1, 0.3, 0.6];
 
     const presets = {
       vertical: {
@@ -226,8 +226,8 @@
       mixed: {
         cleanX: mixedCleanX,
         cleanY: mixedCleanY,
-        defaultOx: 7.375,
-        defaultOy: 7.65
+        defaultOx: 7.4,
+        defaultOy: 7.6
       }
     };
 
@@ -359,13 +359,20 @@
         }
       }
 
-      // Annotate target outlier Huber weight
+      // Annotate target outlier Huber & MM weights
       const tx = xAt(x[targetIdx]), ty = yAt(y[targetIdx]);
       const anchor = tx > (left + right) * 0.62 ? 'end' : 'start';
       const dx = anchor === 'end' ? -9 : 9;
       const dy = ty < top + 24 ? 16 : -10;
-      svg.append(svgNode('text', { x: tx + dx, y: ty + dy, 'text-anchor': anchor, class: 'reference-label', 'font-size': 12.5 },
-        'w_Huber=' + hub.weights[targetIdx].toFixed(2) + ', w_MM=' + mm.weights[targetIdx].toFixed(2)));
+      const wtLbl = svgNode('text', { x: tx + dx, y: ty + dy, 'text-anchor': anchor, class: 'reference-label', 'font-size': 12.5 });
+      wtLbl.append(
+        document.createTextNode('w'),
+        svgNode('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, 'Huber'),
+        document.createTextNode('=' + hub.weights[targetIdx].toFixed(2) + ', w'),
+        svgNode('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, 'MM'),
+        document.createTextNode('=' + mm.weights[targetIdx].toFixed(2))
+      );
+      svg.append(wtLbl);
       svg.append(svgNode('text', { x: (left + right) / 2, y: 268, 'text-anchor': 'middle', class: 'axis-title' }, '解释变量 x'));
     }
 

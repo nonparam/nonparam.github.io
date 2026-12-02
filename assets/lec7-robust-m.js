@@ -380,7 +380,9 @@
         // Theoretical trim breakdown vertical band
         const alphaPx = xAt(alpha * n);
         svg.append(svgNode('line', { x1: alphaPx, y1: top, x2: alphaPx, y2: bottom, stroke: refInk, 'stroke-dasharray': '2 3', 'stroke-width': 1.2, opacity: 0.7 }));
-        svg.append(svgNode('text', { x: alphaPx + 4, y: bottom - 8, class: 'tick', 'font-size': 12 }, 'ε*=α'));
+        const bpLbl = svgNode('text', { x: alphaPx + 4, y: bottom - 8, class: 'tick', 'font-size': 12 });
+        bpLbl.append(document.createTextNode('ε'), svgNode('tspan', { 'baseline-shift': 'super', 'font-size': '75%' }, '*'), document.createTextNode('=α'));
+        svg.append(bpLbl);
 
         for (let t = 0; t <= 4; t++) {
           const yv = yMin + (t / 4) * (yMax - yMin);

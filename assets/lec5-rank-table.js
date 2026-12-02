@@ -13,6 +13,21 @@
     return node;
   }
 
+  function svgTextParts(attrs, parts) {
+    const node = svgNode('text', attrs);
+    for (const part of parts) {
+      if (typeof part === 'string') {
+        node.append(document.createTextNode(part));
+      } else {
+        node.append(svgNode('tspan', {
+          'baseline-shift': part.sup ? 'super' : 'sub',
+          'font-size': '75%'
+        }, part.sup || part.sub));
+      }
+    }
+    return node;
+  }
+
   function board(container, name, height) {
     const width = small.matches ? 328 : 560;
     const svg = svgNode('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': name, class: 'stat-figure' });
@@ -154,10 +169,10 @@
       addRow(tbody, ['van der Waerden 检验', 'V = ' + V.toFixed(4), 'χ²(2) 近似', formatP(pVDW), pVDW <= 0.05 ? '拒绝 H₀' : '不拒绝 H₀']);
       addRow(tbody, ['单因素方差分析', 'F = ' + F.toFixed(4), 'F(2, 12) 精确', formatP(pF), pF <= 0.05 ? '拒绝 H₀' : '不拒绝 H₀']);
 
-      const info = '三组秩和分别为 R_A = ' + sum(rA).toFixed(1) + '、R_B = ' + sum(rB).toFixed(1) + '、R_C = ' + sum(rC).toFixed(1) +
+      const info = '三组秩和分别为 A 组 ' + sum(rA).toFixed(1) + '、B 组 ' + sum(rB).toFixed(1) + '、C 组 ' + sum(rC).toFixed(1) +
         '（平均秩 ' + mRA.toFixed(2) + '、' + mRB.toFixed(2) + '、' + mRC.toFixed(2) + '，总平均秩 8.00）。' +
         (outlier > 110 ? 'A 组最高分拉高到 ' + outlier + ' 后，该观测的秩最多只升至 15，秩检验几乎不动，而方差分析的组内方差被急剧放大，F 值骤降。' :
-          (shift === 0 && outlier === 92 ? '当前为教材例 5.3 原数据：H = 6.0150（p = 0.0494），正态分数 V = 6.0928（p = 0.0475）。' :
+          (shift === 0 && outlier === 92 ? '当前为例 5–3 原数据：H = 6.0150（p = 0.0494），正态分数 V = 6.0928（p = 0.0475）。' :
             'C 组平移 ' + (shift >= 0 ? '+' : '') + shift + ' 分后，观察三组平均秩与虚线 8.00 的离散程度。'));
       byId('l5-kw-out').textContent = info;
 
@@ -306,7 +321,7 @@
       byId('l5-tab-out').textContent = info;
 
       // Plot hypergeometric pmf (window around mean/observed if huge)
-      const { svg, width } = board('l5-tab-plot', '固定边际下 O₁₁ 的超几何精确分布。' + info, 196);
+      const { svg, width } = board('l5-tab-plot', '固定边际下 O₁₁ 的超几何精确分布。' + info, 202);
       const left = 44, right = width - 18, top = 34, bottom = 152;
       let shown = probs;
       if (probs.length > 35) {
@@ -319,7 +334,7 @@
       const bw = Math.max(3, Math.min(28, (right - left) / shown.length - 3));
       const step = (right - left) / shown.length;
 
-      svg.append(svgNode('text', { x: 8, y: 20, class: 'axis-title' }, '固定边际下的超几何分布 P(O₁₁ = k)'));
+      svg.append(svgTextParts({ x: 8, y: 20, class: 'axis-title' }, ['固定边际下的超几何分布 P(O', { sub: '11' }, ' = k)']));
       svg.append(svgNode('text', { x: width - 10, y: 20, 'text-anchor': 'end', class: 'reference-label' }, '赭色：计入双侧 Fisher p 值'));
       svg.append(svgNode('line', { x1: left, y1: bottom, x2: right, y2: bottom, class: 'axis-edge' }));
       svg.append(svgNode('line', { x1: left, y1: top, x2: left, y2: bottom, class: 'axis-edge' }));
@@ -344,7 +359,7 @@
           svg.append(svgNode('text', { x: cx, y: bottom + 17, 'text-anchor': 'middle', class: 'tick' }, item.k));
         }
       });
-      svg.append(svgNode('text', { x: (left + right) / 2, y: 190, 'text-anchor': 'middle', class: 'axis-title' }, '左上格频数 O₁₁（圆点标出当前观测值）'));
+      svg.append(svgTextParts({ x: (left + right) / 2, y: 188, 'text-anchor': 'middle', class: 'axis-title' }, ['左上格频数 O', { sub: '11' }, '（圆点标出当前观测值）']));
     }
 
     presetEl.addEventListener('change', () => {

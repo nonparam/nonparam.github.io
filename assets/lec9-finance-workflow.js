@@ -22,9 +22,22 @@
     return { svg, width };
   }
 
+  function appendRich(el, parts) {
+    if (!Array.isArray(parts)) { el.textContent = String(parts); return; }
+    el.replaceChildren();
+    for (const part of parts) {
+      if (typeof part === 'string') el.append(document.createTextNode(part));
+      else {
+        const node = document.createElement(part.tag);
+        node.textContent = part.text;
+        el.append(node);
+      }
+    }
+  }
+
   function addRow(body, values) {
     const row = body.insertRow();
-    for (const val of values) row.insertCell().textContent = String(val);
+    for (const val of values) appendRich(row.insertCell(), val);
   }
 
   function makeRng(seed) {
@@ -232,7 +245,7 @@
       const info = '样本量 n = ' + n + '，样本偏度 = ' + skew.toFixed(2) + '，超额峰度 = ' + exKurt.toFixed(2) +
         '（Jarque–Bera = ' + jb.toFixed(1) + '，p ' + (jbP < 1e-4 ? '< 0.0001' : '= ' + jbP.toFixed(4)) + '）。' +
         '在 ' + Math.round(conf * 100) + '% 水平下，历史 VaR = ' + (varHist * 100).toFixed(2) + '%，历史 CVaR (ES) = ' + (cvarHist * 100).toFixed(2) + '%；' +
-        (varCF > varHist * 1.35 ? '注意：极高峰度下 Cornish–Fisher 展开式发生显著过冲（' + (varCF * 100).toFixed(2) + '%），高分位处须与历史模拟/KDE 交叉核对！' :
+        (varCF > varHist * 1.35 ? '注意：极高峰度下 Cornish–Fisher 展开式发生显著过冲（' + (varCF * 100).toFixed(2) + '%），高分位处须与历史模拟或 KDE 方法联合校验！' :
           (underPct > 8 ? '正态参数法相对历史模拟低估了约 ' + underPct.toFixed(1) + '% 的尾部风险。' :
             '近正态防御资产下，参数法与非参数方法结论高度贴合。'));
       byId('l9-var-out').textContent = info;
@@ -389,7 +402,7 @@
         rollVar.push({ t, v: -q });
         rollCvar.push({ t, v: -(tail.reduce((s, v) => s + v, 0) / tail.length) });
       }
-      // Sliding two-sample KS between [t-W, t) and [t, t+W) on |returns| (volatility & distribution shift)
+      // Sliding two-sample KS between [t-W, t) and [t, t+W) on returns (distribution & volatility shift)
       const ksTrack = [];
       let bestKs = { t: W, d: 0, p: 1 };
       for (let t = W; t <= n - W; t++) {
@@ -430,15 +443,22 @@
       tbody.replaceChildren();
       addRow(tbody, ['滚动 95% 风险峰值', 'VaR = ' + (peakVar * 100).toFixed(2) + '%', 'CVaR = ' + (peakCvar * 100).toFixed(2) + '%', '窗口 W = ' + W + ' 日']);
       addRow(tbody, ['滑动 KS 最强变点', 't = 第 ' + bestKs.t + ' 日（真实切换 70/120）', 'D = ' + bestKs.d.toFixed(3), 'p = ' + (bestKs.p < 1e-4 ? bestKs.p.toExponential(1) : bestKs.p.toFixed(4))]);
-      addRow(tbody, ['经验 Copula 尾部依赖', '下尾 λ̂_L(15%) = ' + lamL.toFixed(3), '上尾 λ̂_U(15%) = ' + lamU.toFixed(3), 'Kendall τ = ' + tau.toFixed(3)]);
+      addRow(tbody, ['经验 Copula 尾部依赖', ['下尾 λ', { tag: 'sub', text: 'L' }, '(15%) = ' + lamL.toFixed(3)], ['上尾 λ', { tag: 'sub', text: 'U' }, '(15%) = ' + lamU.toFixed(3)], 'Kendall τ = ' + tau.toFixed(3)]);
       addRow(tbody, ['危机传染相关跃升', '平稳期 r = ' + rhoCalm.toFixed(3), '危机期 r = ' + rhoCrisis.toFixed(3), 'Δr = ' + (rhoCrisis - rhoCalm >= 0 ? '+' : '') + (rhoCrisis - rhoCalm).toFixed(3)]);
 
-      const info = view === 'changepoint'
-        ? '在 t = 70–120 日注入 ' + shock.toFixed(1) + '× 危机波动冲击。滑动两样本 KS 统计量在 t = ' + bestKs.t + ' 日达到峰值 D = ' + bestKs.d.toFixed(3) +
-          '（p = ' + (bestKs.p < 1e-4 ? bestKs.p.toExponential(1) : bestKs.p.toFixed(4)) + '），滚动 95% CVaR 攀升至 ' + (peakCvar * 100).toFixed(2) + '%。'
-        : '经秩变换至 [0,1]² 单位正方形后剥离边际分布：下尾联动 λ̂_L = ' + lamL.toFixed(3) + ' vs 上尾 λ̂_U = ' + lamU.toFixed(3) +
-          '，危机期相关性由 ' + rhoCalm.toFixed(2) + ' 跃升至 ' + rhoCrisis.toFixed(2) + '（Δr = ' + (rhoCrisis - rhoCalm >= 0 ? '+' : '') + (rhoCrisis - rhoCalm).toFixed(2) + '），重现市场暴跌时的非对称风险传染。';
-      byId('l9-reg-out').textContent = info;
+      let info;
+      if (view === 'changepoint') {
+        info = '在 t = 70–120 日注入 ' + shock.toFixed(1) + '× 危机波动冲击。滑动两样本 KS 统计量在 t = ' + bestKs.t + ' 日达到峰值 D = ' + bestKs.d.toFixed(3) +
+          '（p = ' + (bestKs.p < 1e-4 ? bestKs.p.toExponential(1) : bestKs.p.toFixed(4)) + '），滚动 95% CVaR 攀升至 ' + (peakCvar * 100).toFixed(2) + '%。';
+        byId('l9-reg-out').textContent = info;
+      } else {
+        const deltaStr = (rhoCrisis - rhoCalm >= 0 ? '+' : '') + (rhoCrisis - rhoCalm).toFixed(2);
+        const tailSuffix = '，危机期相关性由 ' + rhoCalm.toFixed(2) + ' 跃升至 ' + rhoCrisis.toFixed(2) + '（Δr = ' + deltaStr + '），重现市场暴跌时的非对称风险传染。';
+        info = '经秩变换至 [0,1]² 单位正方形后剥离边际分布：下尾经验依赖系数 = ' + lamL.toFixed(3) + ' vs 上尾经验依赖系数 = ' + lamU.toFixed(3) + tailSuffix;
+        appendRich(byId('l9-reg-out'), [
+          '经秩变换至 [0,1]', { tag: 'sup', text: '2' }, ' 单位正方形后剥离边际分布：下尾联动 λ', { tag: 'sub', text: 'L' }, ' = ' + lamL.toFixed(3) + ' vs 上尾 λ', { tag: 'sub', text: 'U' }, ' = ' + lamU.toFixed(3) + tailSuffix
+        ]);
+      }
 
       const { svg, width } = board('l9-reg-plot', info, 242);
       if (view === 'changepoint') {
@@ -488,7 +508,15 @@
         const yAt = v => bottom - v * size;
 
         svg.append(svgNode('text', { x: 8, y: 18, class: 'axis-title' }, small.matches ? '经验 Copula 伪观测' : '经验 Copula 伪观测 (U, V)：下尾联动 vs 上尾联动'));
-        svg.append(svgNode('text', { x: width - 8, y: 18, 'text-anchor': 'end', class: 'reference-label' }, 'λ̂_L=' + lamL.toFixed(2) + ' vs λ̂_U=' + lamU.toFixed(2)));
+        const tailHdr = svgNode('text', { x: width - 8, y: 18, 'text-anchor': 'end', class: 'reference-label' });
+        tailHdr.append(
+          document.createTextNode('λ'),
+          svgNode('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, 'L'),
+          document.createTextNode('=' + lamL.toFixed(2) + ' vs λ'),
+          svgNode('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, 'U'),
+          document.createTextNode('=' + lamU.toFixed(2))
+        );
+        svg.append(tailHdr);
 
         // Lower & upper tail 15% boxes
         const qBox = qTail * size;

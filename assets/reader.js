@@ -91,6 +91,60 @@
   }));
   updateReadingPosition();
 
+  function cloneCleanNodes(source) {
+    const frag = document.createDocumentFragment();
+    for (const child of source.childNodes) {
+      const copy = child.cloneNode(true);
+      if (copy.nodeType === Node.ELEMENT_NODE) {
+        copy.removeAttribute('id');
+        copy.querySelectorAll?.('[id]').forEach(el => el.removeAttribute('id'));
+      }
+      frag.append(copy);
+    }
+    while (frag.firstChild?.nodeType === Node.TEXT_NODE) {
+      const trimmed = frag.firstChild.nodeValue.replace(/^\s+/, '');
+      if (trimmed) {
+        frag.firstChild.nodeValue = trimmed;
+        break;
+      }
+      frag.firstChild.remove();
+    }
+    while (frag.lastChild?.nodeType === Node.TEXT_NODE) {
+      const trimmed = frag.lastChild.nodeValue.replace(/\s+$/, '');
+      if (trimmed) {
+        frag.lastChild.nodeValue = trimmed;
+        break;
+      }
+      frag.lastChild.remove();
+    }
+    return frag;
+  }
+
+  function plainTextWithoutMathML(node) {
+    if (!node) return '';
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll?.('.katex-mathml, .section-tag').forEach(el => el.remove());
+    return copy.textContent.trim();
+  }
+
+  function appendSlideTitle(target, slide) {
+    if (slide.titleNode) {
+      const frag = cloneCleanNodes(slide.titleNode);
+      frag.querySelectorAll?.('.section-tag').forEach(el => el.remove());
+      while (frag.firstChild?.nodeType === Node.TEXT_NODE) {
+        const trimmed = frag.firstChild.nodeValue.replace(/^\s+/, '');
+        if (trimmed) {
+          frag.firstChild.nodeValue = trimmed;
+          break;
+        }
+        frag.firstChild.remove();
+      }
+      target.append(frag);
+    } else {
+      target.append(document.createTextNode(slide.title));
+    }
+  }
+
   const quizzes = [...main.querySelectorAll('.quiz[data-answer]')];
   function updateScore() {
     const score = document.getElementById('quizScore');
@@ -103,6 +157,18 @@
     const choices = [...quiz.querySelectorAll(':scope > button')];
     const correct = Number(quiz.dataset.answer);
     if (!choices[correct]) return;
+    // Wrap button children into a single inline-flow container so CSS Grid on
+    // `.quiz > button` does not split inline KaTeX spans into separate cells.
+    const choiceBodies = choices.map(choice => {
+      let body = choice.querySelector(':scope > .quiz-choice-body');
+      if (!body) {
+        body = document.createElement('span');
+        body.className = 'quiz-choice-body';
+        body.append(...choice.childNodes);
+        choice.append(body);
+      }
+      return body;
+    });
     const feedback = document.createElement('p');
     feedback.className = 'quiz-feedback';
     feedback.setAttribute('role', 'status');
@@ -123,8 +189,18 @@
           option.classList.toggle('quiz-correct', j === correct);
           option.classList.toggle('quiz-incorrect', j === i && !isCorrect);
         });
-        const decision = isCorrect ? '回答正确。' : '回答有误。正确选项为「' + choices[correct].textContent.trim() + '」。';
-        feedback.textContent = decision + (quiz.dataset.explanation || '');
+        feedback.replaceChildren();
+        if (isCorrect) {
+          feedback.append('回答正确。');
+        } else {
+          const answerRef = document.createElement('span');
+          answerRef.className = 'quiz-answer-ref';
+          answerRef.append(cloneCleanNodes(choiceBodies[correct]));
+          feedback.append('回答有误。正确选项为「', answerRef, '」。');
+        }
+        const explanation = quiz.dataset.explanation || '';
+        if (explanation) feedback.append(document.createTextNode(explanation));
+        window.renderCourseMath?.(feedback);
         retry.hidden = false;
         updateScore();
       });
@@ -135,7 +211,7 @@
         option.disabled = false;
         option.classList.remove('quiz-correct', 'quiz-incorrect');
       });
-      feedback.textContent = '';
+      feedback.replaceChildren();
       retry.hidden = true;
       choices[0].focus({ preventScroll: true });
       updateScore();
@@ -149,7 +225,7 @@
     const slides = [];
     for (const section of modules) {
       const heading = section.querySelector(':scope > h2');
-      const sectionName = section.dataset.title || heading?.textContent || '';
+      const sectionName = (section.dataset.title || plainTextWithoutMathML(heading) || '').trim();
       let group = [];
       let chars = 0;
       const flush = () => {
@@ -157,8 +233,20 @@
         const first = group[0];
         const headingNode = first.matches('h3,h4') ? first : first.querySelector('h3,h4,summary');
         const chart = group.find(block => block.matches('figure[data-figure-title]'));
-        const title = (chart?.dataset.figureTitle || first.dataset.title || headingNode?.textContent || sectionName).trim();
-        slides.push({ section, title, blocks: group });
+        let title = '';
+        let titleNode = null;
+        if (chart?.dataset.figureTitle) {
+          title = chart.dataset.figureTitle.trim();
+        } else if (first.dataset.title) {
+          title = first.dataset.title.trim();
+        } else if (headingNode) {
+          titleNode = headingNode;
+          title = plainTextWithoutMathML(headingNode);
+        } else {
+          title = sectionName;
+          if (!section.dataset.title && heading) titleNode = heading;
+        }
+        slides.push({ section, title, titleNode, blocks: group });
         group = [];
         chars = 0;
       };
@@ -231,10 +319,12 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.slide = i;
-      button.textContent = String(i + 1).padStart(2, '0') + ' · ' + slide.section.dataset.label + ' ' + slide.title;
+      button.append(String(i + 1).padStart(2, '0') + ' · ' + slide.section.dataset.label + ' ');
+      appendSlideTitle(button, slide);
       item.append(button);
       entries.append(item);
     });
+    window.renderCourseMath?.(entries);
     dialog.addEventListener('click', e => {
       const btn = e.target.closest('button[data-action], button[data-slide]');
       if (!btn) return;
@@ -305,10 +395,15 @@
       }
     });
     const { dialog, content } = deck;
-    const sectionTitle = slide.section.dataset.title || '';
-    dialog.querySelector('.np-deck-section').textContent = '§ ' + slide.section.dataset.label +
+    const sectionTitle = (slide.section.dataset.title || '').trim();
+    const deckSection = dialog.querySelector('.np-deck-section');
+    deckSection.textContent = '§ ' + slide.section.dataset.label +
       (slide.title === sectionTitle ? '' : ' · ' + sectionTitle);
-    dialog.querySelector('.np-deck-title').textContent = slide.title;
+    const deckTitle = dialog.querySelector('.np-deck-title');
+    deckTitle.replaceChildren();
+    appendSlideTitle(deckTitle, slide);
+    window.renderCourseMath?.(deckSection);
+    window.renderCourseMath?.(deckTitle);
     dialog.querySelector('[data-action=prev]').disabled = index === 0;
     dialog.querySelector('[data-action=next]').disabled = index === deck.slides.length - 1;
     dialog.querySelectorAll('[data-slide]').forEach((button, i) => {
@@ -317,7 +412,7 @@
     });
     // Feature headings are already in the header when they are direct siblings.
     for (const block of slide.blocks) {
-      if (block.matches('h3,h4') && block.textContent.trim() === slide.title) {
+      if (block.matches('h3,h4') && (block === slide.titleNode || plainTextWithoutMathML(block) === slide.title)) {
         block.classList.remove('np-slide-member');
       }
     }

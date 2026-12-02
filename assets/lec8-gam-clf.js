@@ -17,6 +17,24 @@
     return node;
   }
 
+  function svgRichText(attrs, parts) {
+    const node = svgNode('text', attrs);
+    for (const part of parts) {
+      if (typeof part === 'string') {
+        node.append(document.createTextNode(part));
+      } else if (part.sub !== undefined) {
+        node.append(svgNode('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, part.sub));
+      } else if (part.sup !== undefined) {
+        node.append(svgNode('tspan', { 'baseline-shift': 'super', 'font-size': '75%' }, part.sup));
+      }
+    }
+    return node;
+  }
+
+  function renderMathSafe(el) {
+    if (el && typeof window.renderCourseMath === 'function') window.renderCourseMath(el);
+  }
+
   function board(container, name, height) {
     const width = small.matches ? 328 : 560;
     const svg = svgNode('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': name, class: 'stat-figure' });
@@ -223,7 +241,7 @@
       const n = train.y.length;
       const alphaHat = train.y.reduce((s, v) => s + v, 0) / n;
 
-      // Backfitting (Algorithm 8.1)
+      // Backfitting (Algorithm 8–1)
       const sm1 = buildSmoother(train.x1, lambda);
       const sm2 = buildSmoother(train.x2, lambda);
       let f1 = new Array(n).fill(0);
@@ -283,20 +301,22 @@
       addRow(tbody, ['多元线性回归（OLS）', '3.00', trainRmseOls.toFixed(3), testRmseOls.toFixed(3), gcvOls.toFixed(3)]);
 
       const gain = ((testRmseOls - testRmseAm) / testRmseOls * 100);
-      let msg = '向后拟合经 ' + iters + ' 轮收敛（总有效自由度 df = ' + dfAm.toFixed(2) + '）。';
+      let msg = '向后拟合经 ' + iters + ' 轮收敛（总有效自由度 \\(\\mathrm{df} = ' + dfAm.toFixed(2) + '\\)）。';
       if (mode === 'linear') {
-        msg += '真实关系本为线性，OLS 测试 RMSE 为 ' + testRmseOls.toFixed(3) + '；增大惩罚 λ 后可加模型自动退化贴近 OLS。';
+        msg += '真实关系本为线性，OLS 测试 RMSE 为 ' + testRmseOls.toFixed(3) + '；增大惩罚 \\(\\lambda\\) 后可加模型自动退化贴近 OLS。';
       } else if (inter >= 0.5) {
-        msg += '交互项强度 γ = ' + inter.toFixed(1) + ' 较大，纯可加结构存在模型偏误，测试 RMSE 升至 ' + testRmseAm.toFixed(3) + '（但仍优于线性模型 ' + testRmseOls.toFixed(3) + '）。';
+        msg += '交互项强度 \\(\\gamma = ' + inter.toFixed(1) + '\\) 较大，纯可加结构存在模型偏误，测试 RMSE 升至 ' + testRmseAm.toFixed(3) + '（但仍优于线性模型 ' + testRmseOls.toFixed(3) + '）。';
       } else {
         msg += '相对 OLS，可加模型将测试 RMSE 从 ' + testRmseOls.toFixed(3) + ' 降至 ' + testRmseAm.toFixed(3) + '（降幅 ' + gain.toFixed(1) + '%）。';
       }
-      byId('l8-gam-out').textContent = msg;
+      const outEl = byId('l8-gam-out');
+      outEl.textContent = msg;
+      renderMathSafe(outEl);
 
       // Draw 2-panel SVG (side-by-side on desktop, stacked on mobile)
       const stacked = small.matches;
       const height = stacked ? 390 : 236;
-      const { svg, width } = board('l8-gam-plot', '可加模型分项平滑效应 f₁(x₁) 与 f₂(x₂) 对比线性回归。' + msg, height);
+      const { svg, width } = board('l8-gam-plot', '可加模型两个分项平滑效应对比线性回归', height);
 
       // Center true curves on training sample for fair overlay
       const true1Mean = train.x1.reduce((s, x) => s + trueEffects(mode, x, 0).f1, 0) / n;
@@ -304,7 +324,7 @@
 
       const panels = [
         {
-          title: '分项效应 f₁(x₁)',
+          titleParts: ['分项效应 f', { sub: '1' }, '(x', { sub: '1' }, ')'],
           xs: train.x1,
           presid: train.y.map((yi, i) => yi - alphaHat - f2[i]),
           evalAm: x => sm1.evalAt(x, b1),
@@ -313,7 +333,7 @@
           box: stacked ? { x0: 44, x1: width - 14, y0: 26, y1: 176 } : { x0: 42, x1: 264, y0: 30, y1: 194 }
         },
         {
-          title: '分项效应 f₂(x₂)',
+          titleParts: ['分项效应 f', { sub: '2' }, '(x', { sub: '2' }, ')'],
           xs: train.x2,
           presid: train.y.map((yi, i) => yi - alphaHat - f1[i]),
           evalAm: x => sm2.evalAt(x, b2),
@@ -342,7 +362,7 @@
         const xAt = x => x0 + ((x + 2) / 4) * (x1 - x0);
         const yAt = y => y1 - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * (y1 - y0);
 
-        svg.append(svgNode('text', { x: x0, y: y0 - 11, class: 'axis-title', 'font-size': 13 }, p.title));
+        svg.append(svgRichText({ x: x0, y: y0 - 11, class: 'axis-title', 'font-size': 13 }, p.titleParts));
         svg.append(svgNode('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'none', stroke: gridInk, 'stroke-width': 1 }));
         svg.append(svgNode('line', { x1: x0, y1: yAt(0), x2: x1, y2: yAt(0), class: 'plot-grid' }));
 
@@ -444,7 +464,7 @@
       return Math.exp(-gamma * (d1 * d1 + d2 * d2));
     }
 
-    // Simplified Platt SMO solver (Algorithm 8.4)
+    // Simplified Platt SMO solver (Algorithm 8–4)
     function trainSmo(train, C, kernelType, gamma) {
       const n = train.length;
       const Kmat = Array.from({ length: n }, (_, i) =>
@@ -610,39 +630,42 @@
       const tbody = byId('l8-clf-table');
       tbody.replaceChildren();
       addRow(tbody, [
-        'kNN（k=' + k + ', ' + (metric === 'l1' ? 'Manhattan L₁' : 'Euclid L₂') + '）' + (model === 'knn' ? ' ★' : ''),
+        'kNN（\\(k=' + k + '\\)，' + (metric === 'l1' ? 'Manhattan \\(L_1\\)' : 'Euclid \\(L_2\\)') + '）' + (model === 'knn' ? ' ★' : ''),
         (train.filter(p => (altKnn(p) >= 0 ? 1 : -1) === p.y).length / train.length * 100).toFixed(1) + '%',
         (test.filter(p => (altKnn(p) >= 0 ? 1 : -1) === p.y).length / test.length * 100).toFixed(1) + '%',
         '无显式参数（惰性学习）'
       ]);
       addRow(tbody, [
-        '线性软间隔 SVM（C=' + C + '）' + (model === 'svm_linear' ? ' ★' : ''),
+        '线性软间隔 SVM（\\(C=' + C + '\\)）' + (model === 'svm_linear' ? ' ★' : ''),
         (train.filter(p => (altLin.decision(p) >= 0 ? 1 : -1) === p.y).length / train.length * 100).toFixed(1) + '%',
         (test.filter(p => (altLin.decision(p) >= 0 ? 1 : -1) === p.y).length / test.length * 100).toFixed(1) + '%',
         altLin.svIndices.length + ' 个支持向量（间隔内/错分 ' + altLin.marginViol + '）'
       ]);
       addRow(tbody, [
-        'RBF 核 SVM（C=' + C + ', γ=' + gamma + '）' + (model === 'svm_rbf' ? ' ★' : ''),
+        'RBF 核 SVM（\\(C=' + C + ',\\,\\gamma=' + gamma + '\\)）' + (model === 'svm_rbf' ? ' ★' : ''),
         (train.filter(p => (altRbf.decision(p) >= 0 ? 1 : -1) === p.y).length / train.length * 100).toFixed(1) + '%',
         (test.filter(p => (altRbf.decision(p) >= 0 ? 1 : -1) === p.y).length / test.length * 100).toFixed(1) + '%',
         altRbf.svIndices.length + ' 个支持向量（间隔内/错分 ' + altRbf.marginViol + '）'
       ]);
+      renderMathSafe(tbody);
 
       let msg = '';
       if (model === 'knn') {
-        msg = '当前展示 kNN（k = ' + k + '，' + (metric === 'l1' ? 'Manhattan 距离' : 'Euclid 距离') + '）：训练准确率 ' +
+        msg = '当前展示 kNN（\\(k = ' + k + '\\)，' + (metric === 'l1' ? 'Manhattan 距离' : 'Euclid 距离') + '）：训练准确率 ' +
           (trAcc * 100).toFixed(1) + '%，测试准确率 ' + (teAcc * 100).toFixed(1) + '%。' +
-          (k <= 3 ? '较小 k 值紧紧贴合局部噪声点，容易出现孤岛状过拟合边界。' : (k >= 17 ? '较大 k 值使边界高度平滑，但可能抹平弯曲细节。' : '中等 k 值在抑制错标噪声与保留弯折结构间取得折中。'));
+          (k <= 3 ? '较小 \\(k\\) 值紧紧贴合局部噪声点，容易出现孤岛状过拟合边界。' : (k >= 17 ? '较大 \\(k\\) 值使边界高度平滑，但可能抹平弯曲细节。' : '中等 \\(k\\) 值在抑制错标噪声与保留弯折结构间取得折中。'));
       } else {
-        msg = '当前展示 ' + (model === 'svm_linear' ? '线性软间隔' : 'Gauss 核') + ' SVM（C = ' + C + (model === 'svm_rbf' ? ', γ = ' + gamma : '') +
-          '）：支持向量 ' + svCount + ' / ' + train.length + ' 个，训练准确率 ' + (trAcc * 100).toFixed(1) + '%，测试准确率 ' + (teAcc * 100).toFixed(1) + '%。' +
-          (kind === 'circles' && model === 'svm_linear' ? '同心圆数据在原空间线性不可分，线性超平面准确率接近随机猜测；切换为 RBF 核即可圈出闭合边界。' : '外圈高亮的样本即 αᵢ > 0 的支持向量，虚线为 f(x) = ±1 间隔边界。');
+        msg = '当前展示 ' + (model === 'svm_linear' ? '线性软间隔' : 'Gauss 核') + ' SVM（\\(C = ' + C + (model === 'svm_rbf' ? ',\\,\\gamma = ' + gamma : '') +
+          '\\)）：支持向量 ' + svCount + ' / ' + train.length + ' 个，训练准确率 ' + (trAcc * 100).toFixed(1) + '%，测试准确率 ' + (teAcc * 100).toFixed(1) + '%。' +
+          (kind === 'circles' && model === 'svm_linear' ? '同心圆数据在原空间线性不可分，线性超平面准确率接近随机猜测；切换为 RBF 核即可圈出闭合边界。' : '外圈高亮的样本即 \\(\\alpha_i > 0\\) 的支持向量，虚线为 \\(f(\\mathbf{x}) = \\pm 1\\) 间隔边界。');
       }
-      byId('l8-clf-out').textContent = msg;
+      const outEl = byId('l8-clf-out');
+      outEl.textContent = msg;
+      renderMathSafe(outEl);
 
       // Render 2D decision plot
       const height = small.matches ? 260 : 284;
-      const { svg, width } = board('l8-clf-plot', '二维非参数分类决策边界与支持向量。' + msg, height);
+      const { svg, width } = board('l8-clf-plot', '二维非参数分类决策边界与支持向量', height);
       const x0 = 42, x1 = width - 16, y0 = 28, y1 = height - 30;
       const dom = 2.05;
       const xAt = v => x0 + ((v + dom) / (2 * dom)) * (x1 - x0);

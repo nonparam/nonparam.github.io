@@ -22,9 +22,22 @@
     return { svg, width };
   }
 
+  function appendRich(el, parts) {
+    if (!Array.isArray(parts)) { el.textContent = String(parts); return; }
+    el.replaceChildren();
+    for (const part of parts) {
+      if (typeof part === 'string') el.append(document.createTextNode(part));
+      else {
+        const node = document.createElement(part.tag);
+        node.textContent = part.text;
+        el.append(node);
+      }
+    }
+  }
+
   function addRow(body, values) {
     const row = body.insertRow();
-    for (const val of values) row.insertCell().textContent = String(val);
+    for (const val of values) appendRich(row.insertCell(), val);
   }
 
   function formatP(p) {
@@ -214,7 +227,7 @@
       tbody.replaceChildren();
       addRow(tbody, ['Spearman 秩相关 ρ', rho.toFixed(4) + (dropName === 'none' ? '（基准）' : '（Δρ=' + (dRho >= 0 ? '+' : '') + dRho.toFixed(4) + '）'), '单调关联（稳健抗杠杆）']);
       addRow(tbody, ['Pearson 线性相关 r', rLin.toFixed(4) + '（OLS 斜率 ' + b1.toFixed(4) + '）', '易受上海高 GDP 杠杆拉升']);
-      addRow(tbody, ['配对 Wilcoxon 符号秩', 'W = ' + wx.W.toFixed(1) + '，精确 p = ' + formatP(wx.p), 'n = ' + wx.n + ' 省，r_rb = ' + wx.rRb.toFixed(3)]);
+      addRow(tbody, ['配对 Wilcoxon 符号秩', 'W = ' + wx.W.toFixed(1) + '，精确 p = ' + formatP(wx.p), ['n = ' + wx.n + ' 省，', { tag: 'i', text: 'r' }, { tag: 'sub', text: 'rb' }, ' = ' + wx.rRb.toFixed(3)]]);
       addRow(tbody, ['城乡中位数对比', '城镇 ' + median(uArr).toFixed(3) + ' vs 农村 ' + median(rArr).toFixed(3), '城镇中位数高 +' + (median(uArr) - median(rArr)).toFixed(3)]);
 
       let info;
@@ -224,13 +237,15 @@
           (dropName !== 'none' ? '（相对全样本 0.2500 变化 ' + (dRho >= 0 ? '+' : '') + dRho.toFixed(4) + '）' : '') +
           '；' + (frac <= 0.35 ? '注意：窗口过窄（≤0.35）时在 7–12 万元稀疏区间剧烈震荡，暴露小样本局部过拟合风险！' :
             '在 4–8 万元区间斜率放缓并趋于平稳，直观呈现省级“伊斯特林饱和平台”。');
+        byId('l9-swb-out').textContent = info;
       } else {
         const bwScale = frac / 0.60;
-        info = '城乡配对核密度视图（n = ' + wx.n + ' 个含完整城乡数据省份，带宽缩放 ' + bwScale.toFixed(2) + '×）。' +
+        const prefix = '城乡配对核密度视图（n = ' + wx.n + ' 个含完整城乡数据省份，带宽缩放 ' + bwScale.toFixed(2) + '×）。' +
           '城镇分布整体右移且更集中（中位数 ' + median(uArr).toFixed(3) + '），农村更分散（中位数 ' + median(rArr).toFixed(3) +
-          '），配对 Wilcoxon 符号秩 W = ' + wx.W.toFixed(1) + '，精确 p = ' + formatP(wx.p) + '，r_rb = ' + wx.rRb.toFixed(3) + '。';
+          '），配对 Wilcoxon 符号秩 W = ' + wx.W.toFixed(1) + '，精确 p = ' + formatP(wx.p) + '，';
+        info = prefix + '秩双列相关系数 = ' + wx.rRb.toFixed(3) + '。';
+        appendRich(byId('l9-swb-out'), [prefix, { tag: 'i', text: 'r' }, { tag: 'sub', text: 'rb' }, ' = ' + wx.rRb.toFixed(3) + '。']);
       }
-      byId('l9-swb-out').textContent = info;
 
       const { svg, width } = board('l9-swb-plot', info, 232);
       if (view === 'lowess') {
@@ -488,8 +503,8 @@
       tbody.replaceChildren();
       addRow(tbody, [cfg.g1, 'n = ' + T1.length + '（删失 ' + E1.filter(e => e === 0).length + '）', m1 ? m1 + ' 天' : '未达', (km1.atTime(180) * 100).toFixed(1) + '% / ' + (km1.atTime(365) * 100).toFixed(1) + '%', rmst1.toFixed(1) + ' 天']);
       addRow(tbody, [cfg.g2, 'n = ' + T2.length + '（删失 ' + E2.filter(e => e === 0).length + '）', m2 ? m2 + ' 天' : '未达', (km2.atTime(180) * 100).toFixed(1) + '% / ' + (km2.atTime(365) * 100).toFixed(1) + '%', rmst2.toFixed(1) + ' 天']);
-      addRow(tbody, ['Log-rank 检验', '等权（比例风险最优）', 'χ²₁ = ' + lr.stat.toFixed(3), 'p = ' + formatP(lr.p), lr.p < 0.05 ? '拒绝同生存曲线' : '未达 5% 显著']);
-      addRow(tbody, ['Gehan–Breslow 检验', '风险集 nⱼ 加权（偏重早期）', 'χ²₁ = ' + br.stat.toFixed(3), 'p = ' + formatP(br.p), '1年 RMST 差 ' + (rmst1 - rmst2 >= 0 ? '+' : '') + (rmst1 - rmst2).toFixed(1) + ' 天']);
+      addRow(tbody, ['Log-rank 检验', '等权（比例风险最优）', ['χ', { tag: 'sup', text: '2' }, { tag: 'sub', text: '1' }, ' = ' + lr.stat.toFixed(3)], 'p = ' + formatP(lr.p), lr.p < 0.05 ? '拒绝同生存曲线' : '未达 5% 显著']);
+      addRow(tbody, ['Gehan–Breslow 检验', ['风险集 ', { tag: 'i', text: 'n' }, { tag: 'sub', text: 'j' }, ' 加权（偏重早期）'], ['χ', { tag: 'sup', text: '2' }, { tag: 'sub', text: '1' }, ' = ' + br.stat.toFixed(3)], 'p = ' + formatP(br.p), '1年 RMST 差 ' + (rmst1 - rmst2 >= 0 ? '+' : '') + (rmst1 - rmst2).toFixed(1) + ' 天']);
 
       const info = '总样本 N = ' + (T1.length + T2.length) + '（实际右删失占比 ' + (obsCens * 100).toFixed(1) + '%）。' +
         '两组中位生存期：' + (m1 ? m1 + ' 天' : '未达中位') + ' vs ' + (m2 ? m2 + ' 天' : '未达中位') +

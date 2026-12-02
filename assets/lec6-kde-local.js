@@ -84,7 +84,7 @@
 
     const specs = {
       bimodal: {
-        name: '双峰混合（例 6.1 比例）',
+        name: '双峰混合（例 6–1 比例）',
         xMin: -3.5, xMax: 6.5, ticks: [-3, -1, 1, 3, 5],
         pdf: x => (400 / 550) * normPdf(x, 0, 1) + (150 / 550) * normPdf(x, 4, 0.5),
         draw: rng => rng() < 400 / 550 ? randNormal(rng) : 4 + 0.5 * randNormal(rng)
@@ -288,8 +288,8 @@
     let curX = [], curY = [];
 
     const funcs = {
-      slope_sin: { name: '斜坡正弦（例 6.3）', f: x => Math.sin(x) + 0.3 * x },
-      sin: { name: '正弦波（例 6.2）', f: x => Math.sin(x) },
+      slope_sin: { name: '斜坡正弦（例 6–3）', f: x => Math.sin(x) + 0.3 * x },
+      sin: { name: '正弦波（例 6–2）', f: x => Math.sin(x) },
       quad_bump: { name: '斜坡单峰', f: x => 0.28 * x + 1.3 * Math.exp(-0.22 * (x - 5) * (x - 5)) }
     };
 
@@ -424,11 +424,15 @@
       addRow(tbody, ['Nadaraya–Watson（p = 0）', rmseAllNW.toFixed(4), rmseBndNW.toFixed(4), rmseMidNW.toFixed(4), curCV.nw.toFixed(4)]);
       addRow(tbody, ['局部线性回归（p = 1）', rmseAllLL.toFixed(4), rmseBndLL.toFixed(4), rmseMidLL.toFixed(4), curCV.ll.toFixed(4)]);
 
-      const info = fnObj.name + '（h = ' + h.toFixed(2) + '）：边界区 [0,1.5]∪[8.5,10] 上，NW 的 RMSE = ' + rmseBndNW.toFixed(3) +
-        '，局部线性 RMSE = ' + rmseBndLL.toFixed(3) + '；留一交叉验证最优带宽约 h_LL ≈ ' + bestHLL.toFixed(2) + '、h_NW ≈ ' + bestHNW.toFixed(2) + '。';
-      byId('l6-loc-out').textContent = info;
+      const info = fnObj.name + '（\\(h = ' + h.toFixed(2) + '\\)）：边界区 \\([0,1.5]\\cup[8.5,10]\\) 上，NW 的 RMSE 为 ' + rmseBndNW.toFixed(3) +
+        '，局部线性 RMSE 为 ' + rmseBndLL.toFixed(3) + '；留一交叉验证最优带宽约 \\(h_{\\mathrm{LL}} \\approx ' + bestHLL.toFixed(2) + '\\)、\\(h_{\\mathrm{NW}} \\approx ' + bestHNW.toFixed(2) + '\\)。';
+      const ariaInfo = fnObj.name + '（h = ' + h.toFixed(2) + '）：边界区上 NW 的 RMSE 为 ' + rmseBndNW.toFixed(3) +
+        '，局部线性 RMSE 为 ' + rmseBndLL.toFixed(3) + '；留一交叉验证局部线性最优带宽约 ' + bestHLL.toFixed(2) + '、NW 最优带宽约 ' + bestHNW.toFixed(2) + '。';
+      const outEl = byId('l6-loc-out');
+      outEl.textContent = info;
+      if (typeof window.renderCourseMath === 'function') window.renderCourseMath(outEl);
 
-      const { svg, width } = board('l6-loc-plot', 'NW 核回归与局部线性回归拟合曲线及留一交叉验证曲线。' + info, 396);
+      const { svg, width } = board('l6-loc-plot', 'NW 核回归与局部线性回归拟合曲线及留一交叉验证曲线。' + ariaInfo, 396);
       const left = 50, right = width - 16;
 
       // Top panel: Regression fit
