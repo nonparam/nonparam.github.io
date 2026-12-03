@@ -1,6 +1,6 @@
 /* The full-screen teaching view reuses the live lecture nodes. */
 .quiz-feedback:empty,.quiz-retry[hidden],#toTop[hidden],.np-deck [hidden]{display:none!important}
-.quiz .quiz-feedback {margin:.8em 0 0;color:var(--ink);font-weight:550}
+.quiz .quiz-feedback {margin:.8em 0 0;color:var(--ink);font-weight:600}
 .quiz .quiz-correct,.quiz .quiz-correct:disabled {background:#e2efe9;color:#144b3c;border:1px solid #538678;opacity:1}
 .quiz .quiz-incorrect,.quiz .quiz-incorrect:disabled {background:#f9e7de;color:#793f2d;border:1px solid #a97666;opacity:1}
 :root[data-theme=dark] .quiz .quiz-correct {background:#234a3d;color:#d5f5e4;border-color:#89b7a6}

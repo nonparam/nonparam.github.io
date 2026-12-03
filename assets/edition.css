@@ -3,7 +3,7 @@
   --line:#d1dbd7;--blue:#17655e;--accent:#145955;--teal:#17655e;--green-bg:#eaf4ee;--pale:#e5f0ea;--tint:#f0f5f1;--violet:#705481;
   --sea:#123f47;--ochre:#f2c572;--shadow:none;
   --sans:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
-  --serif:"Course Song","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
+  --serif:"Course Song","Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
   --head:var(--sans);--mono:Consolas,monospace;
 }
 :root[data-theme=dark]{

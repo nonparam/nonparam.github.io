@@ -45,11 +45,11 @@ html[data-theme="dark"] body[data-page="lecture"] {
 .sidehead .brand { gap: 10px; font: 700 18px/1.4 var(--reader-title); }
 .sidehead p {
   margin-top: 26px;
-  font: 550 14px/1.85 var(--reader-sans);
+  font: 600 14px/1.85 var(--reader-sans);
   color: var(--reader-soft);
 }
 .sidehead .current {
-  font: 650 12px/1.6 var(--reader-sans);
+  font: 700 12px/1.6 var(--reader-sans);
   color: var(--reader-sea);
   letter-spacing: .04em;
 }
@@ -114,7 +114,7 @@ body[data-lecture="6"] { --title-figure:url("vignette-6.svg"); }
 body[data-lecture="7"] { --title-figure:url("vignette-7.svg"); }
 body[data-lecture="8"] { --title-figure:url("vignette-8.svg"); }
 body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
-.readwrap .lesson-head :is(.kicker,.range) { font: 550 13px/1.6 var(--reader-sans); }
+.readwrap .lesson-head :is(.kicker,.range) { font: 600 13px/1.6 var(--reader-sans); }
 .readwrap .lesson-head .kicker { color: var(--reader-sea); letter-spacing: .06em; }
 .readwrap .lesson-head .range { color: var(--reader-soft); }
 .readwrap .lesson-head h1 {
@@ -171,6 +171,9 @@ body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
   margin:0 14px 0 0;
   vertical-align:baseline;
   font-variant-numeric:lining-nums;
+}
+.readwrap .module h2 .section-tag-label {
+  font:600 .87em/1.2 var(--reader-title);
 }
 .readwrap .module .pageref {
   float:right;
