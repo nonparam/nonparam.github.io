@@ -778,12 +778,62 @@ samples = [
 <p>先用数据生成方式说明为何样本独立、配对或可交换；再写清楚要辨认的分布性质、零假设及备择方向。标出统计量在零假设下的参照来源——是精确枚举、中心化重抽，还是大样本渐近近似。最后将效应估计、置信区间、\(p\) 值与显著性水平写在一起。不拒绝时，进一步追问：这个样本量对研究中实际重要的差异，有多少检出机会？这将本讲的假设检验逻辑重新连回<a href="lec2.html">第 2 讲</a>的分布泛函与<a href="lec3.html">第 3 讲</a>的估计与不确定性量化，也为<a href="lec5.html">第 5 讲（非参数假设检验）</a>沿秩、列联表与分布函数三条主线系统构建检验工具奠定统一基础。</p>
 
 <h4 id="s4-exercises">精选经典习题</h4>
-<div aria-labelledby="s4-ex-1-head" class="mathbox" data-kind="example" data-title="习题 4–1 · 离散符号检验的精确 p 值与实际水平" id="s4-ex-1" role="group"><div class="mathbox-head" id="s4-ex-1-head"><span class="mathbox-kind">习题 4–1</span><span class="mathbox-title">离散符号检验的精确 \(p\) 值与实际水平</span></div><p>将一枚硬币独立抛掷 \(n=20\) 次，观察到 \(S=14\) 次正面。设单次正面概率为 \(p\)。（1）检验双侧假设 \(H_0:p=1/2\) 对 \(H_1:p\ne 1/2\)，按距零期望 \(10\) 的绝对距离定义极端程度，求精确双侧 \(p\) 值，并在 \(\alpha=0.10\) 水平下作出决策；（2）若试验前已预先指定单侧备择 \(H_1:p&gt;1/2\)（零假设 \(H_0:p\le 1/2\)）与显著性水平 \(\alpha=0.05\)，求右侧精确 \(p\) 值、确定非随机化拒绝域 \(S\ge c\) 及其实际水平 \(\sup_{p\le 1/2}P_p(S\ge c)\)，并说明为何离散非随机化检验的实际水平常严格小于名义水平。</p><details class="walkthrough"><summary>思考提示</summary><p>在 \(H_0\) 边界 \(p=1/2\) 下 \(S\sim\mathrm{Bin}(20,1/2)\)。第（1）问计算 \(P_0(S\le 6)+P_0(S\ge 14)=2\sum_{k=14}^{20}\binom{20}{k}2^{-20}\)；第（2）问比较 \(P_0(S\ge 14)\) 与 \(P_0(S\ge 15)\) 同 \(0.05\) 的大小关系，也可在 4.1.3 节交互实验中调至 \(n=20,\alpha=0.05\) 直观验证。</p></details></div>
+<div aria-labelledby="s4-ex-1-head" class="mathbox" data-kind="example" data-title="习题 4–1 · 离散符号检验的精确 p 值与实际水平" id="s4-ex-1" role="group"><div class="mathbox-head" id="s4-ex-1-head"><span class="mathbox-kind">习题 4–1</span><span class="mathbox-title">离散符号检验的精确 \(p\) 值与实际水平</span></div>
+<p>将一枚硬币独立抛掷 \(n=20\) 次，观察到 \(S=14\) 次正面。设单次正面概率为 \(p\)。</p>
+<ol>
+<li>检验双侧假设 \(H_0:p=1/2\) 对 \(H_1:p\ne 1/2\)，按距零期望 \(10\) 的绝对距离定义极端程度，求精确双侧 \(p\) 值，并在 \(\alpha=0.10\) 水平下作出决策；</li>
+<li>若试验前已预先指定单侧备择 \(H_1:p&gt;1/2\)（零假设 \(H_0:p\le 1/2\)）与显著性水平 \(\alpha=0.05\)，求右侧精确 \(p\) 值、确定非随机化拒绝域 \(S\ge c\) 及其实际水平 \(\sup_{p\le 1/2}P_p(S\ge c)\)，并说明为何离散非随机化检验的实际水平常严格小于名义水平。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>在 \(H_0\) 边界 \(p=1/2\) 下 \(S\sim\mathrm{Bin}(20,1/2)\)，计算 \(P_0(S\le 6)+P_0(S\ge 14)=2\sum_{k=14}^{20}\binom{20}{k}2^{-20}\)；</li>
+<li>比较 \(P_0(S\ge 14)\) 与 \(P_0(S\ge 15)\) 同 \(0.05\) 的大小关系以确定最小整数临界值 \(c\)，也可在 4.1.3 节交互实验中调至 \(n=20,\alpha=0.05\) 直观验证。</li>
+</ol>
+</details></div>
 
-<div aria-labelledby="s4-ex-2-head" class="mathbox" data-kind="example" data-title="习题 4–2 · Noether 功效因子与 Laplace 误差下的相对效率" id="s4-ex-2" role="group"><div class="mathbox-head" id="s4-ex-2-head"><span class="mathbox-kind">习题 4–2</span><span class="mathbox-title">Noether 功效因子与 Laplace 误差下的相对效率</span></div><p>在单样本位置平移模型 \(X_i=\theta+\varepsilon_i\) 中，设独立同分布误差 \(\varepsilon_i\) 服从尺度参数为 \(b&gt;0\) 的对称 Laplace 分布，密度为 \(f(x)=\frac{1}{2b}\exp(-|x|/b)\)。检验 \(H_0:\theta=0\) 对 \(H_1:\theta&gt;0\)。（1）直接积分计算方差 \(\sigma^2=\operatorname{Var}(\varepsilon_i)\)、零点密度 \(f(0)\) 及平方积分 \(\int_{-\infty}^{\infty}f(x)^2\,\mathrm{d}x\)；（2）利用定理 4–1 推导单样本 \(t\) 检验、符号检验 \(S\) 与 Wilcoxon 符号秩检验 \(W\) 的功效因子以及 \(\operatorname{ARE}(S,t)\)、\(\operatorname{ARE}(W,t)\)；（3）结合分布形状解释为何此时出现 \(\operatorname{ARE}(S,t)&gt;\operatorname{ARE}(W,t)&gt;1\)，并说明为何样本中位数的局部功效因子与符号检验相同。</p><details class="walkthrough"><summary>思考提示</summary><p>利用偶函数对称性将积分化到 \([0,\infty)\) 上计算，可先验算结果与尺度参数 \(b\) 无关；第（3）问对照样本中位数 \(\widetilde X_n\) 的渐近正态方差 \(1/[4n f(0)^2]\) 代入 Noether 功效因子公式。</p></details></div>
+<div aria-labelledby="s4-ex-2-head" class="mathbox" data-kind="example" data-title="习题 4–2 · Noether 功效因子与 Laplace 误差下的相对效率" id="s4-ex-2" role="group"><div class="mathbox-head" id="s4-ex-2-head"><span class="mathbox-kind">习题 4–2</span><span class="mathbox-title">Noether 功效因子与 Laplace 误差下的相对效率</span></div>
+<p>在单样本位置平移模型 \(X_i=\theta+\varepsilon_i\) 中，设独立同分布误差 \(\varepsilon_i\) 服从尺度参数为 \(b&gt;0\) 的对称 Laplace 分布，密度为 \(f(x)=\frac{1}{2b}\exp(-|x|/b)\)。检验 \(H_0:\theta=0\) 对 \(H_1:\theta&gt;0\)。</p>
+<ol>
+<li>直接积分计算方差 \(\sigma^2=\operatorname{Var}(\varepsilon_i)\)、零点密度 \(f(0)\) 及平方积分 \(\int_{-\infty}^{\infty}f(x)^2\,\mathrm{d}x\)；</li>
+<li>利用定理 4–1 推导单样本 \(t\) 检验、符号检验 \(S\) 与 Wilcoxon 符号秩检验 \(W\) 的功效因子以及 \(\operatorname{ARE}(S,t)\)、\(\operatorname{ARE}(W,t)\)；</li>
+<li>结合分布形状解释为何此时出现 \(\operatorname{ARE}(S,t)&gt;\operatorname{ARE}(W,t)&gt;1\)，并说明为何样本中位数的局部功效因子与符号检验相同。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>利用偶函数对称性将积分化到 \([0,\infty)\) 上计算，结合伽马积分 \(\int_0^\infty x^k e^{-\lambda x}\,\mathrm{d}x = k!/\lambda^{k+1}\)；</li>
+<li>依次代入 \(e(t)=1/\sigma^2\)、\(e(S)=4f(0)^2\) 与 \(e(W)=12\bigl(\int f(x)^2\,\mathrm{d}x\bigr)^2\)，可先验算所得相对效率与尺度参数 \(b\) 无关；</li>
+<li>Laplace 分布兼具“尖峰”与“重尾”特征；对照样本中位数 \(\widetilde X_n\) 的渐近正态方差 \(1/[4n f(0)^2]\) 代入 Noether 功效因子公式即可。</li>
+</ol>
+</details></div>
 
-<div aria-labelledby="s4-ex-3-head" class="mathbox" data-kind="example" data-title="习题 4–3 · 符号秩条件枚举、自助重抽与刀切中位数边界" id="s4-ex-3" role="group"><div class="mathbox-head" id="s4-ex-3-head"><span class="mathbox-kind">习题 4–3</span><span class="mathbox-title">符号秩条件枚举、自助重抽与刀切中位数边界</span></div><p>测得 \(5\) 份独立样本的化学含量读数为 \(4.8, 5.2, 5.1, 4.7, 5.3\,\mathrm{mg}\)，假定总体连续且关于中心对称，拟检验 \(H_0:\theta=5.0\) 对双侧备择 \(H_1:\theta\ne 5.0\)。（1）计算各差值 \(d_i=x_i-5.0\) 及绝对值的平均秩，求 \(W^+\)、\(W^-\) 并在固定绝对差条件下枚举全部 \(2^5=32\) 种等可能正负号配置，给出条件精确双侧 \(p\) 值；（2）说明上述“固定绝对差翻符号”与“从对称绝对差池有放回自助抽样”两种零分布构造的本质区别；（3）若改用普通删一刀切法（4.3.2 节）估计这批数据的样本中位数标准误，请说明为何大样本下删一刀切法对中位数的方差估计通常不具一致性。</p><details class="walkthrough"><summary>思考提示</summary><p>第（1）问先将差值乘以 \(10\) 化为整数 \(-2, 2, 1, -3, 3\) 以精确保留并列结，观察最小可能偏离 \(|W^+-7.5|\) 的取值；第（3）问从删一后留一中位数仅在相邻两个次序统计量间跳跃的离散特征切入。</p></details></div>
+<div aria-labelledby="s4-ex-3-head" class="mathbox" data-kind="example" data-title="习题 4–3 · 符号秩条件枚举、自助重抽与刀切中位数边界" id="s4-ex-3" role="group"><div class="mathbox-head" id="s4-ex-3-head"><span class="mathbox-kind">习题 4–3</span><span class="mathbox-title">符号秩条件枚举、自助重抽与刀切中位数边界</span></div>
+<p>测得 \(5\) 份独立样本的化学含量读数为 \(4.8, 5.2, 5.1, 4.7, 5.3\,\mathrm{mg}\)，假定总体连续且关于中心对称，拟检验 \(H_0:\theta=5.0\) 对双侧备择 \(H_1:\theta\ne 5.0\)。</p>
+<ol>
+<li>计算各差值 \(d_i=x_i-5.0\) 及绝对值的平均秩，求 \(W^+\)、\(W^-\) 并在固定绝对差条件下枚举全部 \(2^5=32\) 种等可能正负号配置，给出条件精确双侧 \(p\) 值；</li>
+<li>说明上述“固定绝对差翻符号”与“从对称绝对差池有放回自助抽样”两种零分布构造的本质区别；</li>
+<li>若改用普通删一刀切法（4.3.2 节）估计这批数据的样本中位数标准误，请说明为何大样本下删一刀切法对中位数的方差估计通常不具一致性。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>先将差值乘以 \(10\) 化为整数 \(-2, 2, 1, -3, 3\) 以精确保留并列结，观察最小可能偏离 \(|W^+-7.5|\) 的取值；</li>
+<li>区分“条件于观测绝对值集合的无放回精确置换”与“以经验分布为代理的有放回大样本近似”在有限样本水平控制上的差别；</li>
+<li>从删一后留一中位数仅在相邻两个次序统计量间跳跃的离散特征（局部非光滑）切入。</li>
+</ol>
+</details></div>
 
-<div aria-labelledby="s4-ex-4-head" class="mathbox" data-kind="example" data-title="习题 4–4 · 二项模型三大似然检验与不拒绝的统计解释" id="s4-ex-4" role="group"><div class="mathbox-head" id="s4-ex-4-head"><span class="mathbox-kind">习题 4–4</span><span class="mathbox-title">二项模型三大似然检验与“不拒绝”的统计解释</span></div><p>对一枚硬币独立抛掷 \(n=20\) 次，观察到 \(k=15\) 次正面，检验双侧假设 \(H_0:p=0.5\) 对 \(H_1:p\ne 0.5\)（水平 \(\alpha=0.05\)，\(\chi^2_1\) 上侧 \(5\%\) 临界值为 \(3.8415\)）。（1）分别计算似然比 \(LR\)、Wald \(W\) 与得分 \(LM\) 统计量的精确值及其基于 \(\chi^2_1\) 的渐近判决，并与精确双侧二项 \(p\) 值比较；（2）若极端样本出现 \(k=20\)，说明三个统计量中哪一个会失效以及原因；（3）若另一次独立试验在检验 \(H_0:p=0.5\) 时得到双侧 \(p=0.18\)，请阐明为何应当报告“在 \(5\%\) 水平下未拒绝 \(H_0\)”，而不能表述为“接受 \(H_0\)”或“\(H_0\) 为真的概率为 \(18\%\)”。</p><details class="walkthrough"><summary>思考提示</summary><p>代入 \(\hat p=15/20=0.75\) 与 \(p_0=0.5\) 直接求得三个统计量（可在 4.4.1 节交互实验中设为 \(n=20,k=15,p_0=0.50\) 核验）；第（3）问可结合功效、区间反演与 \(p\) 值的条件概率定义展开。</p></details></div>
+<div aria-labelledby="s4-ex-4-head" class="mathbox" data-kind="example" data-title="习题 4–4 · 二项模型三大似然检验与不拒绝的统计解释" id="s4-ex-4" role="group"><div class="mathbox-head" id="s4-ex-4-head"><span class="mathbox-kind">习题 4–4</span><span class="mathbox-title">二项模型三大似然检验与“不拒绝”的统计解释</span></div>
+<p>对一枚硬币独立抛掷 \(n=20\) 次，观察到 \(k=15\) 次正面，检验双侧假设 \(H_0:p=0.5\) 对 \(H_1:p\ne 0.5\)（水平 \(\alpha=0.05\)，\(\chi^2_1\) 上侧 \(5\%\) 临界值为 \(3.8415\)）。</p>
+<ol>
+<li>分别计算似然比 \(LR\)、Wald \(W\) 与得分 \(LM\) 统计量的精确值及其基于 \(\chi^2_1\) 的渐近判决，并与精确双侧二项 \(p\) 值比较；</li>
+<li>若极端样本出现 \(k=20\)，说明三个统计量中哪一个会失效以及原因；</li>
+<li>若另一次独立试验在检验 \(H_0:p=0.5\) 时得到双侧 \(p=0.18\)，请阐明为何应当报告“在 \(5\%\) 水平下未拒绝 \(H_0\)”，而不能表述为“接受 \(H_0\)”或“\(H_0\) 为真的概率为 \(18\%\)”。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>代入 \(\hat p=15/20=0.75\) 与 \(p_0=0.5\) 直接求得三个统计量（可在 4.4.1 节交互实验中设为 \(n=20,k=15,p_0=0.50\) 核验）；</li>
+<li>考察 \(\hat p=1\) 时各统计量分母中方差估计 \(\hat p(1-\hat p)/n\) 是否退化为零；</li>
+<li>结合统计功效、置信区间反演以及 \(p\) 值作为“零假设条件下的样本极端概率”的定义展开。</li>
+</ol>
+</details></div>
 </section>
 </main><nav class="lesson-nav" aria-label="讲间导航"><a href="lec3.html">上一讲</a><a href="lec5.html">下一讲</a></nav><footer class="sourcefoot"><span id="quizScore"></span></footer></div><div class="reader-tools"><button id="toTop" aria-label="返回页首" hidden>↑</button><button type="button" id="deckToggle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M5 4v12h14V4M12 16v3m-4 2 4-2 4 2"/></svg>课堂投影</button></div><script src="assets/shared.js"></script><script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/math.js"></script><script src="assets/lec4-power-are.js"></script><script src="assets/lec4-resampling-likelihood.js"></script><script src="assets/lab-code.js"></script><script src="assets/reader.js"></script></body></html>

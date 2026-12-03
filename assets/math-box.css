@@ -68,8 +68,19 @@
 #main .module .mathbox > :where(p,ul,ol) {
   margin-block: 0.48em;
 }
-#main .module .mathbox > .formula {
-  margin: 0.6em 0;
+#main .module .mathbox:not([data-kind="algorithm"]) > :where(ol,ul) {
+  padding-inline-start: 1.65em;
+}
+#main .module .mathbox:not([data-kind="algorithm"]) > :where(ol,ul) > li + li {
+  margin-top: 0.48em;
+}
+#main .module .mathbox:not([data-kind="algorithm"]) > :where(ol,ul) > li::marker {
+  color: var(--box-accent);
+  font-weight: 650;
+}
+#main .module .mathbox > .formula,
+#main .module .mathbox li > .formula {
+  margin: 0.55em 0;
   padding: 0.15em 0;
   border: 0;
   background: transparent;

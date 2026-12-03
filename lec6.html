@@ -139,7 +139,10 @@ c_rule = {<span class="py-string">"epanechnikov"</span>: <span class="py-number"
 <li>已知二阶非负对称核的最小 \(\mathrm{AMISE}\) 正比于尺度不变泛函 \(J(K)=c_K^{4/5}d_K^{2/5}\)。说明为何在约束 \(K(u)\ge 0\)、\(\int K(u)\,\mathrm{d}u=1\) 与 \(\int u^2 K(u)\,\mathrm{d}u=d_K\) 下极小化 \(\int K^2(u)\,\mathrm{d}u\) 会唯一导出 Epanechnikov 核 \(K^*(u)=\frac{3}{4}(1-u^2)\mathbf{1}(|u|\le 1)\)。</li>
 </ol>
 <details class="walkthrough"><summary>思考提示</summary>
-<p>（1）将箱内期望 \(\frac{1}{h}\int_{B_j}f(u)\,\mathrm{d}u\) 在 \(x\) 处作一阶 Taylor 展开，平方后在箱内积分利用 \(\int_{-h/2}^{h/2}s^2\,\mathrm{d}s=\frac{h^3}{12}\)；正态密度满足 \(R(\phi')=\int(\phi'(x))^2\,\mathrm{d}x=\frac{1}{4\sqrt{\pi}\sigma^3}\)。（2）由尺度不变性可固定 \(d_K\)，引入 Lagrange 乘子极小化 \(\int [K^2(u)-2\lambda_1 K(u)+2\lambda_2 u^2 K(u)]\,\mathrm{d}u\)，结合非负约束即见最优核呈截断二次抛物线形。</p>
+<ol>
+<li>将箱内期望 \(\frac{1}{h}\int_{B_j}f(u)\,\mathrm{d}u\) 在 \(x\) 处作一阶 Taylor 展开，平方后在箱内积分利用 \(\int_{-h/2}^{h/2}s^2\,\mathrm{d}s=\frac{h^3}{12}\)；正态密度满足 \(R(\phi')=\int(\phi'(x))^2\,\mathrm{d}x=\frac{1}{4\sqrt{\pi}\sigma^3}\)；</li>
+<li>由尺度不变性可固定 \(d_K\)，引入 Lagrange 乘子极小化 \(\int [K^2(u)-2\lambda_1 K(u)+2\lambda_2 u^2 K(u)]\,\mathrm{d}u\)，结合非负约束即见最优核呈截断二次抛物线形。</li>
+</ol>
 </details>
 </section>
 
@@ -206,7 +209,7 @@ best_h = hs[<span class="py-builtin">int</span>(<span class="py-type">np</span>.
 
 <div aria-labelledby="s6-2-box4-head" class="mathbox" data-kind="definition" data-title="定义 6–3 · 局部线性估计的显式线性光滑器权重" id="s6-2-box4" role="group"><div class="mathbox-head" id="s6-2-box4-head"><span class="mathbox-kind">定义 6–3</span><span class="mathbox-title">局部线性估计（\(p = 1\)）</span></div><p>展开 \(2\times 2\) 矩阵 \((X_x^{\mathsf T}W_x X_x)^{-1}\)，局部线性回归估计量可显式写为线性光滑器 \(\hat m_{\mathrm{L}}(x)=\sum_{i=1}^n W_{ni}^{\mathrm{L}}(x)Y_i\)，其中</p><div class="formula">\[W_{ni}^{\mathrm{L}}(x)=\frac{K_h(X_i-x)\bigl[S_{n,2}(x)-(X_i-x)S_{n,1}(x)\bigr]}{n\bigl[S_{n,0}(x)S_{n,2}(x)-S_{n,1}^2(x)\bigr]},\qquad S_{n,j}(x)=\frac{1}{n}\sum_{i=1}^n (X_i-x)^j K_h(X_i-x)\quad (j=0,1,2).\]</div><p>直接求和可验证它严格满足两条有限样本恒等式：<strong>权和归一</strong> \(\sum_{i=1}^n W_{ni}^{\mathrm{L}}(x)=1\)，以及<strong>一阶矩为零</strong> \(\sum_{i=1}^n W_{ni}^{\mathrm{L}}(x)(X_i-x)=0\)。正是第二条恒等式让局部线性回归对任意线性函数完全无偏，既彻底消除了内部的设计偏差 \(2m'f'/f\)，又自动消除了边界的 \(O(h)\) 偏差！</p></div>
 
-<div aria-labelledby="s6-2-box5-head" class="mathbox" data-kind="theorem" data-title="定理 6–4 · 局部多项式估计的渐近偏差、方差与奇偶阶律" id="s6-2-box5" role="group"><div class="mathbox-head" id="s6-2-box5-head"><span class="mathbox-kind">定理 6–4</span><span class="mathbox-title">局部多项式估计的渐近偏差与方差</span></div><p>设 \(m\) 在 \(x\) 处 \(p+1\) 阶连续可微，\(f(x)&gt;0\) 且 \(f,\sigma^2\) 在 \(x\) 处连续，\(K\) 为对称紧支撑于 \([-1,1]\) 的概率密度，\(h_n\to 0,\,nh_n\to\infty\)。记设计点生成 \(\sigma\)-代数为 \(\mathcal{F}_n\)，矩常数 \(\mu_j=\int u^j K(u)\,\mathrm{d}u\)、\(\nu_j=\int u^j K^2(u)\,\mathrm{d}u\)，矩阵 \(S=(\mu_{j+l})_{0\le j,l\le p}\)、\(S^*=(\nu_{j+l})_{0\le j,l\le p}\) 及向量 \(\mathbf{c}_p=(\mu_{p+1},\dots,\mu_{2p+1})^{\mathsf T}\)。则</p><div class="formula">\[\operatorname{Bias}\!\bigl(\hat m^{(\nu)}(x)\mid \mathcal{F}_n\bigr)=\mathbf{e}_{\nu+1}^{\mathsf T}S^{-1}\mathbf{c}_p\cdot\frac{\nu!\,m^{(p+1)}(x)}{(p+1)!}\,h_n^{p+1-\nu}+o_P(h_n^{p+1-\nu}),\]</div><div class="formula">\[\operatorname{Var}\!\bigl(\hat m^{(\nu)}(x)\mid \mathcal{F}_n\bigr)=\mathbf{e}_{\nu+1}^{\mathsf T}S^{-1}S^* S^{-1}\mathbf{e}_{\nu+1}\cdot\frac{(\nu!)^2\sigma^2(x)}{f(x)n h_n^{1+2\nu}}+o_P\!\left(\frac{1}{n h_n^{1+2\nu}}\right).\]</div><p><strong>三大结构性推论</strong>：① <strong>奇偶阶律（Odd World）</strong>：当 \(p-\nu\) 为奇数（如局部线性估计函数值 \(p=1,\nu=0\) 或局部二次估计一阶导数 \(p=2,\nu=1\)）时偏差首项非零且表达式不含 \(f'(x)/f(x)\)，极小化 AMSE 得 \(h_{\mathrm{opt}}\propto n^{-1/(2p+3)}\)；当 \(p-\nu\) 为偶数（如 \(p=0,\nu=0\) 或 \(p=2,\nu=0\)）时内部点首项因对称性消去、次项又牵扯设计密度梯度 \(f'\)，而在边界处对称性破缺退化一阶；此外从偶数阶 \(p\) 升至奇数阶 \(p+1\) 往往<strong>不增加内部渐近方差</strong>却带来边界自适应！② <strong>边界自适应</strong>：局部线性在边界无需修改核函数即自动保持 \(O(h_n^2)\) 偏差。③ <strong>高阶导数代价</strong>：方差分母为 \(nh_n^{1+2\nu}\)，估计导数（\(\nu\ge 1\)）比估计函数本身难得多，需更大带宽稳住方差。</p></div>
+<div aria-labelledby="s6-2-box5-head" class="mathbox" data-kind="theorem" data-title="定理 6–4 · 局部多项式估计的渐近偏差、方差与奇偶阶律" id="s6-2-box5" role="group"><div class="mathbox-head" id="s6-2-box5-head"><span class="mathbox-kind">定理 6–4</span><span class="mathbox-title">局部多项式估计的渐近偏差与方差</span></div><p>设 \(m\) 在 \(x\) 处 \(p+1\) 阶连续可微，\(f(x)&gt;0\) 且 \(f,\sigma^2\) 在 \(x\) 处连续，\(K\) 为对称紧支撑于 \([-1,1]\) 的概率密度，\(h_n\to 0,\,nh_n\to\infty\)。记设计点生成 \(\sigma\)-代数为 \(\mathcal{F}_n\)，矩常数 \(\mu_j=\int u^j K(u)\,\mathrm{d}u\)、\(\nu_j=\int u^j K^2(u)\,\mathrm{d}u\)，矩阵 \(S=(\mu_{j+l})_{0\le j,l\le p}\)、\(S^*=(\nu_{j+l})_{0\le j,l\le p}\) 及向量 \(\mathbf{c}_p=(\mu_{p+1},\dots,\mu_{2p+1})^{\mathsf T}\)。则</p><div class="formula">\[\operatorname{Bias}\!\bigl(\hat m^{(\nu)}(x)\mid \mathcal{F}_n\bigr)=\mathbf{e}_{\nu+1}^{\mathsf T}S^{-1}\mathbf{c}_p\cdot\frac{\nu!\,m^{(p+1)}(x)}{(p+1)!}\,h_n^{p+1-\nu}+o_P(h_n^{p+1-\nu}),\]</div><div class="formula">\[\operatorname{Var}\!\bigl(\hat m^{(\nu)}(x)\mid \mathcal{F}_n\bigr)=\mathbf{e}_{\nu+1}^{\mathsf T}S^{-1}S^* S^{-1}\mathbf{e}_{\nu+1}\cdot\frac{(\nu!)^2\sigma^2(x)}{f(x)n h_n^{1+2\nu}}+o_P\!\left(\frac{1}{n h_n^{1+2\nu}}\right).\]</div><p><strong>三大结构性推论</strong>：</p><ol><li><strong>奇偶阶律（Odd World）</strong>：当 \(p-\nu\) 为奇数（如局部线性估计函数值 \(p=1,\nu=0\) 或局部二次估计一阶导数 \(p=2,\nu=1\)）时偏差首项非零且表达式不含 \(f'(x)/f(x)\)，极小化 AMSE 得 \(h_{\mathrm{opt}}\propto n^{-1/(2p+3)}\)；当 \(p-\nu\) 为偶数（如 \(p=0,\nu=0\) 或 \(p=2,\nu=0\)）时内部点首项因对称性消去、次项又牵扯设计密度梯度 \(f'\)，而在边界处对称性破缺退化一阶；此外从偶数阶 \(p\) 升至奇数阶 \(p+1\) 往往<strong>不增加内部渐近方差</strong>却带来边界自适应；</li><li><strong>边界自适应</strong>：局部线性在边界无需修改核函数即自动保持 \(O(h_n^2)\) 偏差；</li><li><strong>高阶导数代价</strong>：方差分母为 \(nh_n^{1+2\nu}\)，估计导数（\(\nu\ge 1\)）比估计函数本身难得多，需更大带宽稳住方差。</li></ol></div>
 
 <p>把局部多项式估计写回观测值的加权和 \(\hat m^{(\nu)}(x)=\sum_{i=1}^n K_\nu^*(x,X_i)Y_i\)，其中有限样本<strong>等价核</strong>为</p>
 <div class="formula">\[K_\nu^*(x,u)=\nu!\,\mathbf{e}_{\nu+1}^{\mathsf T}(X_x^{\mathsf T}W_x X_x)^{-1}\bigl(1,\,u-x,\,\dots,\,(u-x)^p\bigr)^{\mathsf T}K_h(u-x).\]</div>
@@ -319,7 +322,10 @@ left_nw, left_ll = <span class="py-fn">fit_point</span>(X, Y, X[<span class="py-
 <li>在均匀设计（\(f'(x)=0\)）的一维 Nadaraya–Watson 核回归中，最优带宽满足 \(h_{\mathrm{opt}}\propto |m''(x)|^{-2/5}\)。若真实曲率为 \(m''(x)=1\)，而插入式带宽选择将其误估为 \(\widehat{m''}(x)=1.5\)，记误估带宽为 \(r h_{\mathrm{opt}}\)。推导 \(\mathrm{AMSE}(r h_{\mathrm{opt}})/\mathrm{AMSE}(h_{\mathrm{opt}})=\frac{1}{5}r^4+\frac{4}{5}r^{-1}\)，据此量化曲率误估 \(50\%\) 所引起的渐近均方误差增幅。</li>
 </ol>
 <details class="walkthrough"><summary>思考提示</summary>
-<p>（1）将分子按 \(S_{n,2}(x)\) 与 \(S_{n,1}(x)\) 拆成两项分别对 \(i=1,\dots,n\) 求和，对照 \(S_{n,j}(x)=\frac{1}{n}\sum_i (X_i-x)^j K_h(X_i-x)\) 直接约去分母即可。（2）记 \(\mathrm{AMSE}(h)=Ah^4+Bh^{-1}\)，由一阶最优条件 \(4Ah_{\mathrm{opt}}^3=Bh_{\mathrm{opt}}^{-2}\) 可知最优点处偏差平方与方差之比恒为 \(1:4\)，代入 \(r=1.5^{-2/5}\) 即可评估相对增幅。</p>
+<ol>
+<li>将分子按 \(S_{n,2}(x)\) 与 \(S_{n,1}(x)\) 拆成两项分别对 \(i=1,\dots,n\) 求和，对照 \(S_{n,j}(x)=\frac{1}{n}\sum_i (X_i-x)^j K_h(X_i-x)\) 直接约去分母即可；</li>
+<li>记 \(\mathrm{AMSE}(h)=Ah^4+Bh^{-1}\)，由一阶最优条件 \(4Ah_{\mathrm{opt}}^3=Bh_{\mathrm{opt}}^{-2}\) 可知最优点处偏差平方与方差之比恒为 \(1:4\)，代入 \(r=1.5^{-2/5}\) 即可评估相对增幅。</li>
+</ol>
 </details>
 </section>
 
@@ -379,7 +385,7 @@ folds = <span class="py-type">np</span>.<span class="py-fn">array_split</span>(r
 <h3 id="s6-3-2">6.3.2　样条回归与 B-样条基</h3>
 <p>若数据不是周期信号，而是像药物浓度随时间“迅速吸收—达峰—缓慢代谢”这样分阶段演化的过程，单个高次全局多项式容易在区间两端产生剧烈的 Runge 振荡。<strong>样条函数（spline）</strong>采取“分而治之 + 光滑缝合”的策略：用一组有序<strong>节点（knots）</strong>把定义域切分为若干子区间，每段只用低次多项式（最经典是三次多项式），但在节点处强迫函数值及低阶导数连续拼接。</p>
 
-<div aria-labelledby="s6-3-box3-head" class="mathbox" data-kind="definition" data-title="定义 6–5 与定理 6–6 · 样条空间与截断幂基" id="s6-3-box3" role="group"><div class="mathbox-head" id="s6-3-box3-head"><span class="mathbox-kind">定义 6–5 &amp; 定理 6–6</span><span class="mathbox-title">\(m\) 次样条空间与截断幂函数基</span></div><p>设节点序列 \(\Delta:a=t_0&lt;t_1&lt;\cdots&lt;t_K&lt;t_{K+1}=b\) 将 \([a,b]\) 分为 \(K+1\) 个子区间。<strong>\(m\) 次样条空间 \(\mathcal{S}_m(\Delta)\)</strong> 由满足以下两条件的函数 \(s(x)\) 构成：① 在每个子区间 \([t_i,t_{i+1}]\) 上为次数 \(\le m\) 的多项式；② 整体 \(s\in C^{m-1}[a,b]\)（内部节点处 0 至 \(m-1\) 阶导数连续）。</p><p><strong>自由度计数</strong>：\(K+1\) 段各有 \(m+1\) 个系数，减去 \(K\) 个内部节点上各 \(m\) 个连续性约束，得空间维数为 \((K+1)(m+1)-Km = K+m+1\)。<strong>定理 6–6</strong>：全体<strong>截断幂基函数</strong>（其中 \((x-t_k)_+^m=\max(x-t_k,0)^m\)）</p><div class="formula">\[\bigl\{1,\,x,\,\dots,\,x^m,\,(x-t_1)_+^m,\,\dots,\,(x-t_K)_+^m\bigr\}\]</div><p>恰好线性无关且均属于 \(\mathcal{S}_m(\Delta)\)，构成其一组基底。构造 \(n\times(K+m+1)\) 设计矩阵 \(Z\)，最小二乘解 \(\hat{\boldsymbol\beta}=(Z^{\mathsf T}Z)^{-1}Z^{\mathsf T}Y\) 即得样条估计 \(\hat s(x)\)，拟合值 \(\hat Y=Z\hat{\boldsymbol\beta}\) 仍是线性光滑器。</p></div>
+<div aria-labelledby="s6-3-box3-head" class="mathbox" data-kind="definition" data-title="定义 6–5 与定理 6–6 · 样条空间与截断幂基" id="s6-3-box3" role="group"><div class="mathbox-head" id="s6-3-box3-head"><span class="mathbox-kind">定义 6–5 &amp; 定理 6–6</span><span class="mathbox-title">\(m\) 次样条空间与截断幂函数基</span></div><p>设节点序列 \(\Delta:a=t_0&lt;t_1&lt;\cdots&lt;t_K&lt;t_{K+1}=b\) 将 \([a,b]\) 分为 \(K+1\) 个子区间。<strong>\(m\) 次样条空间 \(\mathcal{S}_m(\Delta)\)</strong> 由满足以下两条件的函数 \(s(x)\) 构成：</p><ol><li>在每个子区间 \([t_i,t_{i+1}]\) 上为次数 \(\le m\) 的多项式；</li><li>整体 \(s\in C^{m-1}[a,b]\)（内部节点处 \(0\) 至 \(m-1\) 阶导数连续）。</li></ol><p><strong>自由度计数</strong>：\(K+1\) 段各有 \(m+1\) 个系数，减去 \(K\) 个内部节点上各 \(m\) 个连续性约束，得空间维数为 \((K+1)(m+1)-Km = K+m+1\)。<strong>定理 6–6</strong>：全体<strong>截断幂基函数</strong>（其中 \((x-t_k)_+^m=\max(x-t_k,0)^m\)）</p><div class="formula">\[\bigl\{1,\,x,\,\dots,\,x^m,\,(x-t_1)_+^m,\,\dots,\,(x-t_K)_+^m\bigr\}\]</div><p>恰好线性无关且均属于 \(\mathcal{S}_m(\Delta)\)，构成其一组基底。构造 \(n\times(K+m+1)\) 设计矩阵 \(Z\)，最小二乘解 \(\hat{\boldsymbol\beta}=(Z^{\mathsf T}Z)^{-1}Z^{\mathsf T}Y\) 即得样条估计 \(\hat s(x)\)，拟合值 \(\hat Y=Z\hat{\boldsymbol\beta}\) 仍是线性光滑器。</p></div>
 
 <details class="walkthrough"><summary>展开定理 6–6 的分段归纳线性无关证明</summary>
 <p>设 \(\sum_{j=0}^m \beta_j x^j+\sum_{k=1}^K \gamma_k (x-t_k)_+^m\equiv 0\) 对全体 \(x\in[a,b]\) 成立。先看最左段 \([a,t_1)\)：所有截断项均为零，故多项式 \(\sum_{j=0}^m \beta_j x^j\equiv 0\implies \beta_0=\cdots=\beta_m=0\)。移至 \([t_1,t_2)\)：仅首项 \((x-t_1)_+^m\) 被激活，得 \(\gamma_1(x-t_1)^m\equiv 0\implies \gamma_1=0\)。依此逐段向右数学归纳，即得 \(\gamma_1=\cdots=\gamma_K=0\)。再结合基函数个数恰好等于空间维数 \(K+m+1\)，证毕。</p>
@@ -437,7 +443,11 @@ y = <span class="py-type">np</span>.<span class="py-fn">sin</span>(x) + <span cl
 <li>构造 \(\beta_2\) 的 \(95\%\) 置信区间（提示：自由度为 2 的双侧 \(t\) 分布临界值 \(t_{0.975}(2)\approx 4.3027\)），据此检验在 \(x=1\) 处引入斜率折变节点是否统计显著。</li>
 </ol>
 <details class="walkthrough"><summary>思考提示</summary>
-<p>（1）在 5 个观测中仅 \(x=2\) 使截断项 \((x-1)_+\) 非零（取值为 1），因此设计矩阵第三列仅末位为 1，\(Z^{\mathsf T}Z\) 呈稀疏对称结构易于手算求逆；\(\beta_2\) 度量越过节点 \(x=1\) 后的斜率变化量。（2）自由度为 \(n-p=5-3=2\)，\(\hat\sigma^2=\mathrm{RSS}/2\)。（3）\(\mathrm{SE}(\hat\beta_2)=\sqrt{\hat\sigma^2\cdot[(Z^{\mathsf T}Z)^{-1}]_{33}}\)，检查置信区间是否包含 0 即可完成显著性判断。</p>
+<ol>
+<li>在 5 个观测中仅 \(x=2\) 使截断项 \((x-1)_+\) 非零（取值为 1），因此设计矩阵第三列仅末位为 1，\(Z^{\mathsf T}Z\) 呈稀疏对称结构易于手算求逆；\(\beta_2\) 度量越过节点 \(x=1\) 后的斜率变化量；</li>
+<li>自由度为 \(n-p=5-3=2\)，\(\hat\sigma^2=\mathrm{RSS}/2\)；</li>
+<li>\(\mathrm{SE}(\hat\beta_2)=\sqrt{\hat\sigma^2\cdot[(Z^{\mathsf T}Z)^{-1}]_{33}}\)，检查置信区间是否包含 0 即可完成显著性判断。</li>
+</ol>
 </details>
 </section>
 
@@ -448,7 +458,7 @@ y = <span class="py-type">np</span>.<span class="py-fn">sin</span>(x) + <span cl
 <h3 id="s6-4-1">6.4.1　自然样条与光滑样条回归</h3>
 <p>在引出光滑样条之前，先看传统多项式样条的一个软肋：它与核回归恰好形成鲜明对偶——<strong>核回归在边界苦于高偏差，而普通样条在边界苦于高方差</strong>（边界外侧缺乏数据牵制，高次多项式尾部极易剧烈甩动）。解决之道是在最外端节点之外强制<strong>降阶外推</strong>。</p>
 
-<div aria-labelledby="s6-4-box1-head" class="mathbox" data-kind="definition" data-title="定义 6–6 · 自然样条与自由度恒等于节点数" id="s6-4-box1" role="group"><div class="mathbox-head" id="s6-4-box1-head"><span class="mathbox-kind">定义 6–6</span><span class="mathbox-title">奇数次自然样条（Natural Spline）</span></div><p>对奇数次 \(k\) 与有序节点 \(t_1&lt;t_2&lt;\cdots&lt;t_r\)（\(r\ge (k+1)/2\)），实轴上的<strong>\(k\) 次自然样条</strong>满足：① 内部区间 \([t_j,t_{j+1}]\) 上为 \(k\) 次多项式；② 外部边界区间 \((-\infty,t_1]\) 与 \([t_r,+\infty)\) 上降阶为 \((k-1)/2\) 次多项式；③ 所有节点处直至 \(k-1\) 阶导数连续。特别地，\(k=3\) 的<strong>自然三次样条</strong>在两端外推退化为直线（\(f''(t_1)=f''(t_r)=0\)）。</p><p><strong>令人惊奇的维数公式</strong>：内部 \((k+1)(r-1)\) 个参数 + 两侧外区间 \(2\bigl(\frac{k-1}{2}+1\bigr)\) 个参数 − 节点处 \(kr\) 个连续约束，恰好抵消 \(k\) 而恒等于节点个数 \(r\)！</p><div class="formula">\[(k+1)(r-1)+2\!\left(\frac{k-1}{2}+1\right)-kr=r.\]</div></div>
+<div aria-labelledby="s6-4-box1-head" class="mathbox" data-kind="definition" data-title="定义 6–6 · 自然样条与自由度恒等于节点数" id="s6-4-box1" role="group"><div class="mathbox-head" id="s6-4-box1-head"><span class="mathbox-kind">定义 6–6</span><span class="mathbox-title">奇数次自然样条（Natural Spline）</span></div><p>对奇数次 \(k\) 与有序节点 \(t_1&lt;t_2&lt;\cdots&lt;t_r\)（\(r\ge (k+1)/2\)），实轴上的<strong>\(k\) 次自然样条</strong>满足：</p><ol><li>内部区间 \([t_j,t_{j+1}]\) 上为 \(k\) 次多项式；</li><li>外部边界区间 \((-\infty,t_1]\) 与 \([t_r,+\infty)\) 上降阶为 \((k-1)/2\) 次多项式；</li><li>所有节点处直至 \(k-1\) 阶导数连续。</li></ol><p>特别地，\(k=3\) 的<strong>自然三次样条</strong>在两端外推退化为直线（\(f''(t_1)=f''(t_r)=0\)）。</p><p><strong>令人惊奇的维数公式</strong>：内部 \((k+1)(r-1)\) 个参数 + 两侧外区间 \(2\bigl(\frac{k-1}{2}+1\bigr)\) 个参数 − 节点处 \(kr\) 个连续约束，恰好抵消 \(k\) 而恒等于节点个数 \(r\)！</p><div class="formula">\[(k+1)(r-1)+2\!\left(\frac{k-1}{2}+1\right)-kr=r.\]</div></div>
 
 <p>现在把视角提升到无限维函数空间：不预先指定节点，直接在全体二阶导数平方可积的函数 \(f\) 中求解带曲率惩罚的泛函极小化问题。</p>
 
@@ -474,7 +484,12 @@ y = <span class="py-type">np</span>.<span class="py-fn">sin</span>(x) + <span cl
 <div class="formula">\[\langle f,\,k(\cdot,x)\rangle_{\mathcal{H}}=f(x),\qquad \forall f\in\mathcal{H},\ x\in\mathcal{X},\]</div>
 则称 \(\mathcal{H}\) 为再生核 Hilbert 空间。由再生性立得<strong>定理 6–8</strong>：\(k(x,y)=\langle k(\cdot,x),k(\cdot,y)\rangle_{\mathcal{H}}\)，即 \(\phi(x)=k(\cdot,x)\) 本身就是合法特征映射（核技巧之源）。</li></ul></div>
 
-<p><strong>常见正定核函数（\(\mathcal{X}=\mathbb{R}^d\)）</strong>：① 多项式核 \(k(x,y)=(1+x^{\mathsf T}y)^m\)；② 指数核 \(k(x,y)=\exp(-\|x-y\|_2/\sigma)\)；③ Gauss（RBF）核 \(k(x,y)=\exp(-\|x-y\|_2^2/\sigma^2)\)。在 <code>scikit-learn</code> 等工具库中，RBF 核常写作 \(\exp(-\gamma\|x-y\|_2^2)\)，令 \(\gamma=1/\sigma^2\) 即与上式等价。</p>
+<p><strong>常见正定核函数（\(\mathcal{X}=\mathbb{R}^d\)）</strong>：</p>
+<ul>
+<li><strong>多项式核</strong>：\(k(x,y)=(1+x^{\mathsf T}y)^m\)；</li>
+<li><strong>指数核</strong>：\(k(x,y)=\exp(-\|x-y\|_2/\sigma)\)；</li>
+<li><strong>Gauss（RBF）核</strong>：\(k(x,y)=\exp(-\|x-y\|_2^2/\sigma^2)\)（在 <code>scikit-learn</code> 等工具库中常写作 \(\exp(-\gamma\|x-y\|_2^2)\)，令 \(\gamma=1/\sigma^2\) 即与之等价）。</li>
+</ul>
 <p>在 RKHS 中求解惩罚最小二乘 \(\min_{f\in\mathcal{H}}\sum_{i=1}^n (y_i-f(x_i))^2+\alpha\|f\|_{\mathcal{H}}^2\)（称为<strong>核岭回归 Kernel Ridge Regression</strong>），广义表示定理保证了无限维解必落在 \(n\) 维子空间 \(\operatorname{span}\{k(\cdot,x_1),\dots,k(\cdot,x_n)\}\) 内：\(f(x)=\sum_{j=1}^n c_j k(x,x_j)\)。代入得闭式解 \(\hat{\mathbf{c}}=(K+\alpha I_n)^{-1}Y\)，训练点拟合值 \(\hat Y=K(K+\alpha I_n)^{-1}Y\)，有效自由度 \(\mathrm{df}_\alpha=\operatorname{tr}\bigl(K(K+\alpha I_n)^{-1}\bigr)\)。</p>
 
 <div aria-labelledby="s6-4-box5-head" class="mathbox" data-kind="example" data-title="例 6–7 · RBF 核岭回归实测" id="s6-4-box5" role="group"><div class="mathbox-head" id="s6-4-box5-head"><span class="mathbox-kind">例 6–7</span><span class="mathbox-title">再生核空间回归（KernelRidge）</span></div><p>在例 6–6 相同的含噪正弦数据上拟合 <code>KernelRidge(kernel="rbf", gamma=1.0, alpha=0.1)</code>。模型自动在 \(100\times 100\) 核矩阵上给出闭式线性光滑器 \(\hat Y=K(K+\alpha I_n)^{-1}Y\)，有效自由度 \(\mathrm{df}=15.34\)，对真实曲线 \(\mathrm{RMSE}=0.1011\)，边界与波峰贴合自然。</p></div>
@@ -582,7 +597,10 @@ df_k = <span class="py-builtin">float</span>(<span class="py-type">np</span>.<sp
 <li>在互异节点 \(x_1&lt;\cdots&lt;x_n\) 上记自然三次样条的节点函数值向量为 \(\mathbf{g}=(f(x_1),\dots,f(x_n))^{\mathsf T}\)、内部节点二阶导数向量为 \(\boldsymbol\gamma=(f''(x_2),\dots,f''(x_{n-1}))^{\mathsf T}\)。已知二者满足带状三对角约束 \(Q^{\mathsf T}\mathbf{g}=R\boldsymbol\gamma\)（其中 \(Q\in\mathbb{R}^{n\times(n-2)}\)、\(R\in\mathbb{R}^{(n-2)\times(n-2)}\) 均为三对角矩阵且 \(R\) 对称正定），且弯曲惩罚项等于 \(\boldsymbol\gamma^{\mathsf T}R\boldsymbol\gamma\)。试推导 Reinsch 五对角方程组 \((R+\lambda Q^{\mathsf T}Q)\boldsymbol\gamma=Q^{\mathsf T}Y\) 与 \(\mathbf{g}=Y-\lambda Q\boldsymbol\gamma\)，并说明该算法为何可将求解的时间与空间复杂度从稠密求逆的 \(O(n^3)\) 降至 \(O(n)\)。</li>
 </ol>
 <details class="walkthrough"><summary>思考提示</summary>
-<p>（1）对任意 \(f\in\mathcal{H}_1\)，由 \(f(0)=f'(0)=0\) 与一阶 Taylor 积分余项写出 \(f(x)=\int_0^1 (x-t)_+ f''(t)\,\mathrm{d}t\)，将其与内积定义 \(\langle f, k_1(\cdot,x)\rangle_{\mathcal{H}_1}=\int_0^1 f''(t)\frac{\partial^2}{\partial t^2}k_1(t,x)\,\mathrm{d}t\) 比对即可确定 \(k_1\)。（2）将 \(\boldsymbol\gamma=R^{-1}Q^{\mathsf T}\mathbf{g}\) 代入目标函数 \(\|Y-\mathbf{g}\|_2^2+\lambda\mathbf{g}^{\mathsf T}QR^{-1}Q^{\mathsf T}\mathbf{g}\) 对 \(\mathbf{g}\) 求梯度为零，整理出 \(\mathbf{g}=Y-\lambda Q\boldsymbol\gamma\) 再左乘 \(Q^{\mathsf T}\) 即得五对角正定系统，对其作带状 Cholesky 分解每步仅需常数次运算。</p>
+<ol>
+<li>对任意 \(f\in\mathcal{H}_1\)，由 \(f(0)=f'(0)=0\) 与一阶 Taylor 积分余项写出 \(f(x)=\int_0^1 (x-t)_+ f''(t)\,\mathrm{d}t\)，将其与内积定义 \(\langle f, k_1(\cdot,x)\rangle_{\mathcal{H}_1}=\int_0^1 f''(t)\frac{\partial^2}{\partial t^2}k_1(t,x)\,\mathrm{d}t\) 比对即可确定 \(k_1\)；</li>
+<li>将 \(\boldsymbol\gamma=R^{-1}Q^{\mathsf T}\mathbf{g}\) 代入目标函数 \(\|Y-\mathbf{g}\|_2^2+\lambda\mathbf{g}^{\mathsf T}QR^{-1}Q^{\mathsf T}\mathbf{g}\) 对 \(\mathbf{g}\) 求梯度为零，整理出 \(\mathbf{g}=Y-\lambda Q\boldsymbol\gamma\) 再左乘 \(Q^{\mathsf T}\) 即得五对角正定系统，对其作带状 Cholesky 分解每步仅需常数次运算。</li>
+</ol>
 </details>
 </section>
 

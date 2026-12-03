@@ -234,11 +234,13 @@ n_req = <span class="py-type">math</span>.<span class="py-fn">ceil</span>(<span 
 <p>对一组观测排序之后，我们可以沿着两个互补方向提取信息：一方面保留排序后的原始数值与量纲，得到<strong>次序统计量</strong>（它是构造分位数与稳健位置估计的基石）；另一方面剥离具体数值、只保留每个观测在全体样本中的相对排位，得到<strong>秩</strong>（它是构造分布自由检验的钥匙）。</p>
 
 <div aria-labelledby="s2-3-def1-head" class="mathbox" data-kind="definition" data-title="定义 2–3 · 次序统计量、秩与结值平均秩" id="s2-3-def1" role="group"><div class="mathbox-head" id="s2-3-def1-head"><span class="mathbox-kind">定义 2–3</span><span class="mathbox-title">次序统计量、秩与秩统计量</span></div>
-<p><strong>（1）次序统计量：</strong>将样本 \(X_1,\dots,X_n\) 按非降序重排为 \(X_{(1)}\le X_{(2)}\le\cdots\le X_{(n)}\)，称 \(X_{(k)}\) 为第 \(k\) 个<strong>次序统计量</strong>（\(k=1,\dots,n\)）。</p>
-<p><strong>（2）秩与经验分布的桥梁：</strong>当样本观测互不相等（无结值）时，观测 \(X_i\) 的<strong>秩（rank）</strong>定义为不超过它的样本个数，恰好等于经验分布函数乘以样本量：</p>
+<ol>
+<li><strong>次序统计量</strong>：将样本 \(X_1,\dots,X_n\) 按非降序重排为 \(X_{(1)}\le X_{(2)}\le\cdots\le X_{(n)}\)，称 \(X_{(k)}\) 为第 \(k\) 个<strong>次序统计量</strong>（\(k=1,\dots,n\)）。</li>
+<li><strong>秩与经验分布的桥梁</strong>：当样本观测互不相等（无结值）时，观测 \(X_i\) 的<strong>秩（rank）</strong>定义为不超过它的样本个数，恰好等于经验分布函数乘以样本量：
 <div class="formula">\[R_i=\sum_{j=1}^n \mathbf{1}\{X_j\le X_i\}=n\widehat F_n(X_i)\qquad(\text{无结情形}).\]</div>
-<p>向量 \(\mathbf{R}=(R_1,\dots,R_n)^{\mathsf T}\) 称为<strong>秩向量</strong>，仅依赖 \(\mathbf{R}\) 构造的统计量称为<strong>秩统计量</strong>。</p>
-<p><strong>（3）结值（ties）的平均秩：</strong>若多个观测数值相等、共同占据升序后的第 \(a\) 至第 \(b\) 位，统计惯例为给它们统一赋予<strong>平均秩（midrank）</strong> \((a+b)/2\)。此时 \(n\widehat F_n(X_i)\) 给出该结值组的<em>最大秩</em> \(b\)，而平均秩能确保全体观测的秩总和恒等于 \(\sum_{i=1}^n R_i=\frac{n(n+1)}{2}\)。</p>
+向量 \(\mathbf{R}=(R_1,\dots,R_n)^{\mathsf T}\) 称为<strong>秩向量</strong>，仅依赖 \(\mathbf{R}\) 构造的统计量称为<strong>秩统计量</strong>。</li>
+<li><strong>结值（ties）的平均秩</strong>：若多个观测数值相等、共同占据升序后的第 \(a\) 至第 \(b\) 位，统计惯例为给它们统一赋予<strong>平均秩（midrank）</strong> \((a+b)/2\)。此时 \(n\widehat F_n(X_i)\) 给出该结值组的<em>最大秩</em> \(b\)，而平均秩能确保全体观测的秩总和恒等于 \(\sum_{i=1}^n R_i=\frac{n(n+1)}{2}\)。</li>
+</ol>
 </div>
 
 <p>把 \(R_i/n=\widehat F_n(X_i)\) 与概率积分变换 \(U_i=F(X_i)\sim U(0,1)\) 对照，便一眼看透了秩的数学本质：<strong>归一化秩就是概率积分变换的经验离散版本</strong>。因为连续总体的精确分布函数 \(F\) 未知，我们无法直接计算 \(F(X_i)\)，便用经验分布 \(\widehat F_n(X_i)\) 代劳，既摆脱了原始尺度与分布形状的影响，又把全部数据压到了均匀刻度 \(\{1/n,2/n,\dots,1\}\) 上。</p>
@@ -524,33 +526,61 @@ ci_low, ci_high = g_hat - z_crit * se_hat, g_hat + z_crit * se_hat
 
 <h4 id="s2-exercises">精选经典习题</h4>
 <div aria-labelledby="s2-ex-1-head" class="mathbox" data-kind="example" data-title="习题 2–1 · 含结值经验分布构造与两点协方差证明" id="s2-ex-1" role="group"><div class="mathbox-head" id="s2-ex-1-head"><span class="mathbox-kind">习题 2–1</span><span class="mathbox-title">含结值经验分布与两点协方差结构</span></div>
-<p><strong>（1）</strong>给定一组含重复值的观测样本 \(\{-0.5,\,0.2,\,0.2,\,0.7,\,1.3,\,2.1\}\)，写出其经验分布函数 \(\widehat F_6(x)\) 的完整分段表达式，并分别求出 \(\widehat F_6(0)\)、\(\widehat F_6(0.2^-)\)、\(\widehat F_6(0.2)\)、\(\widehat F_6(3)\) 以及在 \(x=0.2\) 处的跳跃高度。</p>
-<p><strong>（2）</strong>设 \(X_1,\dots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)。对任意固定阈值 \(s\le t\)，证明</p>
+<ol>
+<li>给定一组含重复值的观测样本 \(\{-0.5,\,0.2,\,0.2,\,0.7,\,1.3,\,2.1\}\)，写出其经验分布函数 \(\widehat F_6(x)\) 的完整分段表达式，并分别求出 \(\widehat F_6(0)\)、\(\widehat F_6(0.2^-)\)、\(\widehat F_6(0.2)\)、\(\widehat F_6(3)\) 以及在 \(x=0.2\) 处的跳跃高度；</li>
+<li>设 \(X_1,\dots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)。对任意固定阈值 \(s\le t\)，证明
 <div class="formula">\[\operatorname{Cov}\bigl(\widehat F_n(s),\,\widehat F_n(t)\bigr)=\frac{F(s)\bigl[1-F(t)\bigr]}{n},\]</div>
-<p>并由此写出 \(0&lt;F(s)\le F(t)&lt;1\) 时的相关系数 \(\operatorname{Corr}(\widehat F_n(s),\widehat F_n(t))\)，讨论当 \(F(s)\to 0\) 或 \(F(t)\to 1\) 时协方差的极限行为。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问按升序断点划分为 6 个左闭右开区间，注意两个 \(0.2\) 在同一点叠加跳跃 \(2/6\)；第（2）问把协方差展开为 \(\frac{1}{n^2}\sum_{i,j}\operatorname{Cov}(\mathbf{1}\{X_i\le s\},\mathbf{1}\{X_j\le t\})\)，交叉项 \(i\ne j\) 因独立性为零，对角项 \(i=j\) 利用当 \(s\le t\) 时恒等式 \(\mathbf{1}\{X_i\le s\}\mathbf{1}\{X_i\le t\}=\mathbf{1}\{X_i\le s\}\) 即可。</p></details>
+并由此写出 \(0&lt;F(s)\le F(t)&lt;1\) 时的相关系数 \(\operatorname{Corr}(\widehat F_n(s),\widehat F_n(t))\)，讨论当 \(F(s)\to 0\) 或 \(F(t)\to 1\) 时协方差的极限行为。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>按升序断点划分为 \(6\) 个左闭右开区间，注意两个 \(0.2\) 在同一点叠加跳跃 \(2/6\)；</li>
+<li>把协方差展开为 \(\frac{1}{n^2}\sum_{i,j}\operatorname{Cov}(\mathbf{1}\{X_i\le s\},\mathbf{1}\{X_j\le t\})\)，交叉项 \(i\ne j\) 因独立性为零，对角项 \(i=j\) 利用当 \(s\le t\) 时恒等式 \(\mathbf{1}\{X_i\le s\}\mathbf{1}\{X_i\le t\}=\mathbf{1}\{X_i\le s\}\) 即可。</li>
+</ol>
+</details>
 </div>
 
 <div aria-labelledby="s2-ex-2-head" class="mathbox" data-kind="example" data-title="习题 2–2 · 概率积分变换的分布自由性与 DKW 置信带设计" id="s2-ex-2" role="group"><div class="mathbox-head" id="s2-ex-2-head"><span class="mathbox-kind">习题 2–2</span><span class="mathbox-title">DKW 分布自由性与同时置信带样本量设计</span></div>
 <p>设 \(X_1,\dots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)，其中 \(F\) 连续且严格递增。令 \(U_i=F(X_i)\)，记 \(U_1,\dots,U_n\) 的经验分布函数为 \(\widehat G_n(u)=\frac{1}{n}\sum_{i=1}^n \mathbf{1}\{U_i\le u\}\)。</p>
-<p><strong>（1）</strong>证明 \(\sup_{x\in\mathbb{R}}|\widehat F_n(x)-F(x)|=\sup_{u\in[0,1]}|\widehat G_n(u)-u|\)，并据此说明为什么 Glivenko–Cantelli 定理与 DKW 不等式在连续分布类上具有分布自由性；</p>
-<p><strong>（2）</strong>当 \(n=200\)、置信水平 \(1-\alpha=0.95\) 时，计算 DKW 同时置信带半宽 \(\varepsilon_n=\sqrt{\frac{1}{2n}\ln\frac{2}{\alpha}}\)；若要求整条 95% 同时置信带的总宽度 \(2\varepsilon_n\) 处处不超过 \(0.10\)，至少需要多大的样本量 \(n\)？与同精度下中位处（\(F(x)=0.5\)）逐点正态置信区间所需样本量相比，多付出的样本量换来了什么保证？</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问利用 \(F\) 严格递增可得等价事件 \(\{X_i\le x\}\Leftrightarrow\{U_i\le F(x)\}\)，同时注意到 \(F(\mathbb{R})=(0,1)\) 且两端极限为 \(0\) 与 \(1\)；第（2）问注意题设要求的是<em>总宽度</em> \(2\varepsilon_n\le 0.10\)，即半宽 \(\varepsilon_n\le 0.05\)，切勿误代 \(\varepsilon=0.10\)。</p></details>
+<ol>
+<li>证明 \(\sup_{x\in\mathbb{R}}|\widehat F_n(x)-F(x)|=\sup_{u\in[0,1]}|\widehat G_n(u)-u|\)，并据此说明为什么 Glivenko–Cantelli 定理与 DKW 不等式在连续分布类上具有分布自由性；</li>
+<li>当 \(n=200\)、置信水平 \(1-\alpha=0.95\) 时，计算 DKW 同时置信带半宽 \(\varepsilon_n=\sqrt{\frac{1}{2n}\ln\frac{2}{\alpha}}\)；若要求整条 95% 同时置信带的总宽度 \(2\varepsilon_n\) 处处不超过 \(0.10\)，至少需要多大的样本量 \(n\)？与同精度下中位处（\(F(x)=0.5\)）逐点正态置信区间所需样本量相比，多付出的样本量换来了什么保证？</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>利用 \(F\) 严格递增可得等价事件 \(\{X_i\le x\}\Leftrightarrow\{U_i\le F(x)\}\)，同时注意到 \(F(\mathbb{R})=(0,1)\) 且两端极限为 \(0\) 与 \(1\)；</li>
+<li>注意题设要求的是<em>总宽度</em> \(2\varepsilon_n\le 0.10\)，即半宽 \(\varepsilon_n\le 0.05\)，切勿误代 \(\varepsilon=0.10\)。</li>
+</ol>
+</details>
 </div>
 
 <div aria-labelledby="s2-ex-3-head" class="mathbox" data-kind="example" data-title="习题 2–3 · 秩向量的协方差与次序统计量密度推导" id="s2-ex-3" role="group"><div class="mathbox-head" id="s2-ex-3-head"><span class="mathbox-kind">习题 2–3</span><span class="mathbox-title">秩的负相关性与次序统计量的 Beta 结构</span></div>
 <p>设 \(X_1,\dots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)，其中 \(F\) 绝对连续、严格递增且密度函数为 \(f\)，记 \(R_i\) 为 \(X_i\) 的秩，\(X_{(k)}\) 为第 \(k\) 个次序统计量。</p>
-<p><strong>（1）</strong>由秩向量 \(\mathbf{R}\) 在全部 \(n!\) 个排列上均匀分布出发，推导 \(\mathbb{E}[R_i]=\frac{n+1}{2}\)、\(\operatorname{Var}(R_i)=\frac{n^2-1}{12}\) 以及当 \(i\ne j\) 时的协方差 \(\operatorname{Cov}(R_i,R_j)=-\frac{n+1}{12}\)，并从直观上解释为什么任意两个不同观测的秩必然负相关；</p>
-<p><strong>（2）</strong>将实数轴划分为 \((-\infty,x)\)、\([x,x+\mathrm{d}x)\)、\([x+\mathrm{d}x,+\infty)\) 三段，利用多项分布思想推导第 \(k\) 个次序统计量的密度 \(f_{X_{(k)}}(x)\)，并证明对任意连续严格递增分布 \(F\)，均有 \(\mathbb{E}[F(X_{(k)})]=\frac{k}{n+1}\) 与 \(\operatorname{Var}(F(X_{(k)}))=\frac{k(n-k+1)}{(n+1)^2(n+2)}\)。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问中，利用恒等式 \(\sum_{i=1}^n R_i=\frac{n(n+1)}{2}\) 为确定常数，对其两边取方差并结合对称性 \(n\operatorname{Var}(R_1)+n(n-1)\operatorname{Cov}(R_1,R_2)=0\) 即可一步得出协方差；第（2）问中先证明 \(F(X_{(k)})=U_{(k)}\sim\mathrm{Beta}(k,n-k+1)\)，再套用 Beta 分布的均值与方差公式。</p></details>
+<ol>
+<li>由秩向量 \(\mathbf{R}\) 在全部 \(n!\) 个排列上均匀分布出发，推导 \(\mathbb{E}[R_i]=\frac{n+1}{2}\)、\(\operatorname{Var}(R_i)=\frac{n^2-1}{12}\) 以及当 \(i\ne j\) 时的协方差 \(\operatorname{Cov}(R_i,R_j)=-\frac{n+1}{12}\)，并从直观上解释为什么任意两个不同观测的秩必然负相关；</li>
+<li>将实数轴划分为 \((-\infty,x)\)、\([x,x+\mathrm{d}x)\)、\([x+\mathrm{d}x,+\infty)\) 三段，利用多项分布思想推导第 \(k\) 个次序统计量的密度 \(f_{X_{(k)}}(x)\)，并证明对任意连续严格递增分布 \(F\)，均有 \(\mathbb{E}[F(X_{(k)})]=\frac{k}{n+1}\) 与 \(\operatorname{Var}(F(X_{(k)}))=\frac{k(n-k+1)}{(n+1)^2(n+2)}\)。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>利用恒等式 \(\sum_{i=1}^n R_i=\frac{n(n+1)}{2}\) 为确定常数，对其两边取方差并结合对称性 \(n\operatorname{Var}(R_1)+n(n-1)\operatorname{Cov}(R_1,R_2)=0\) 即可一步得出协方差；</li>
+<li>先证明 \(F(X_{(k)})=U_{(k)}\sim\mathrm{Beta}(k,n-k+1)\)，再套用 Beta 分布的均值与方差公式。</li>
+</ol>
+</details>
 </div>
 
 <div aria-labelledby="s2-ex-4-head" class="mathbox" data-kind="example" data-title="习题 2–4 · 三类统计泛函的影响函数与代入方差渐近分布" id="s2-ex-4" role="group"><div class="mathbox-head" id="s2-ex-4-head"><span class="mathbox-kind">习题 2–4</span><span class="mathbox-title">影响函数计算与代入估计量的渐近方差</span></div>
 <p>设总体分布 \(F\) 具有有限四阶中心矩 \(\mu_4=\mathbb{E}[(X-\mu)^4]&lt;\infty\)，均值 \(\mu\)，方差 \(\sigma^2&gt;0\)。考虑三个统计泛函：均值 \(T_1(F)=\int x\,\mathrm{d}F(x)\)、方差 \(T_2(F)=\int (x-\mu(F))^2\,\mathrm{d}F(x)\) 与固定阈值处的分布值 \(T_3(F)=F(x_0)\)。</p>
-<p><strong>（1）</strong>直接由定义 2–5（令 \(F_\eta=(1-\eta)F+\eta\delta_z\) 并对 \(\eta\downarrow 0\) 求右导数）分别证明：</p>
-<div class="formula">\[\mathrm{IF}(z;T_1,F)=z-\mu,\qquad \mathrm{IF}(z;T_2,F)=(z-\mu)^2-\sigma^2,\qquad \mathrm{IF}(z;T_3,F)=\mathbf{1}\{z\le x_0\}-F(x_0);\]</div>
-<p><strong>（2）</strong>分别计算三个影响函数的方差 \(\operatorname{Var}_F(\mathrm{IF}(X;T_k,F))\)，验证由此通过定理 2–3 得到的渐近正态分布与经典中心极限定理（均值、二项比例）以及代入方差 \(\widehat\sigma^2\) 的渐近方差 \(\mu_4-\sigma^4\) 一致，并比较三者对单个极端观测的稳健性。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>计算 \(T_2(F_\eta)\) 时，先写出扰动后的均值 \(\mu(F_\eta)=\mu+\eta(z-\mu)\)，再把 \((x-\mu(F_\eta))^2\) 按 \([(x-\mu)-\eta(z-\mu)]^2\) 展开，保留 \(\eta\) 的一次项、舍去 \(O(\eta^2)\) 高阶项即可干净得出 \((z-\mu)^2-\sigma^2\)。</p></details>
+<ol>
+<li>直接由定义 2–5（令 \(F_\eta=(1-\eta)F+\eta\delta_z\) 并对 \(\eta\downarrow 0\) 求右导数）分别证明：
+<div class="formula">\[\mathrm{IF}(z;T_1,F)=z-\mu,\qquad \mathrm{IF}(z;T_2,F)=(z-\mu)^2-\sigma^2,\qquad \mathrm{IF}(z;T_3,F)=\mathbf{1}\{z\le x_0\}-F(x_0);\]</div></li>
+<li>分别计算三个影响函数的方差 \(\operatorname{Var}_F(\mathrm{IF}(X;T_k,F))\)，验证由此通过定理 2–3 得到的渐近正态分布与经典中心极限定理（均值、二项比例）以及代入方差 \(\widehat\sigma^2\) 的渐近方差 \(\mu_4-\sigma^4\) 一致，并比较三者对单个极端观测的稳健性。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>\(T_1,T_3\) 为线性泛函可直接求导；计算 \(T_2(F_\eta)\) 时，先写出扰动后的均值 \(\mu(F_\eta)=\mu+\eta(z-\mu)\)，再把 \((x-\mu(F_\eta))^2\) 按 \([(x-\mu)-\eta(z-\mu)]^2\) 展开，保留 \(\eta\) 的一次项、舍去 \(O(\eta^2)\) 高阶项即可干净得出 \((z-\mu)^2-\sigma^2\)；</li>
+<li>由于 \(\mathbb{E}_F[\mathrm{IF}(X;T_k,F)]=0\)，直接求二阶矩 \(\mathbb{E}_F[\mathrm{IF}^2]\) 即得渐近方差，并观察三者在 \(|z|\to\infty\) 时的增长阶（线性、二次与有界）。</li>
+</ol>
+</details>
 </div>
 </section>
 </main><nav class="lesson-nav" aria-label="讲间导航"><a href="lec1.html">上一讲</a><a href="lec3.html">下一讲</a></nav><footer class="sourcefoot"><span id="quizScore"></span></footer></div><div class="reader-tools"><button id="toTop" aria-label="返回页首" hidden>↑</button><button type="button" id="deckToggle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M5 4v12h14V4M12 16v3m-4 2 4-2 4 2"/></svg>课堂投影</button></div><script src="assets/shared.js"></script><script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/math.js"></script><script src="assets/lec2-edf-dkw.js"></script><script src="assets/lec2-rank-plugin.js"></script><script src="assets/lab-code.js"></script><script src="assets/reader.js"></script></body></html>

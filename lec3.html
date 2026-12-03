@@ -570,7 +570,13 @@ se = <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(<span cla
 </ul>
 
 <details class="walkthrough"><summary>固定设计回归中，残差自助法如何操作？</summary>
-<p>在自变量设计点 \(x_1,\ldots,x_n\) 固定、响应满足 \(y_i=x_i^{\mathsf T}\beta+\varepsilon_i\)（误差独立同分布）的回归模型中，若想评估在相同设计点重复实验时最小二乘估计 \(\widehat\beta\) 的波动，可采用<strong>残差自助法</strong>：（1）拟合原模型得拟合值 \(\widehat y_i\) 与残差 \(e_i=y_i-\widehat y_i\)（含截距项时残差天然均值归零）；（2）从 \(\{e_1,\ldots,e_n\}\) 中有放回抽取 \(e_1^*,\ldots,e_n^*\)，合成新响应 \(y_i^*=\widehat y_i+e_i^*\)；（3）在原设计点上重新最小二乘拟合得 \(\widehat\beta^*\)。例如设计点 \(x=(0,1,2)\)、响应 \(y=(1,4,4)\) 拟合得 \(\widehat y=1.5+1.5x\)，残差为 \((-0.5,1,-0.5)\)；若某轮抽得残差 \((1,1,-0.5)\)，则新响应为 \((2.5,4,4)\)，拟合斜率变为 \(0.75\)。需警惕的是：合池重抽残差依赖同方差假定，若数据存在显著异方差，应改用成对重抽或 3.5.3 节介绍的乘数（Wild）自助法。</p>
+<p>在自变量设计点 \(x_1,\ldots,x_n\) 固定、响应满足 \(y_i=x_i^{\mathsf T}\beta+\varepsilon_i\)（误差独立同分布）的回归模型中，若想评估在相同设计点重复实验时最小二乘估计 \(\widehat\beta\) 的波动，可采用<strong>残差自助法</strong>：</p>
+<ol>
+<li>拟合原模型得拟合值 \(\widehat y_i\) 与残差 \(e_i=y_i-\widehat y_i\)（含截距项时残差天然均值归零）；</li>
+<li>从 \(\{e_1,\ldots,e_n\}\) 中有放回抽取 \(e_1^*,\ldots,e_n^*\)，合成新响应 \(y_i^*=\widehat y_i+e_i^*\)；</li>
+<li>在原设计点上重新最小二乘拟合得 \(\widehat\beta^*\)。</li>
+</ol>
+<p>例如设计点 \(x=(0,1,2)\)、响应 \(y=(1,4,4)\) 拟合得 \(\widehat y=1.5+1.5x\)，残差为 \((-0.5,1,-0.5)\)；若某轮抽得残差 \((1,1,-0.5)\)，则新响应为 \((2.5,4,4)\)，拟合斜率变为 \(0.75\)。需警惕的是：合池重抽残差依赖同方差假定，若数据存在显著异方差，应改用成对重抽或 3.5.3 节介绍的乘数（Wild）自助法。</p>
 </details>
 
 <div aria-labelledby="quiz-4-question" class="quiz" data-answer="1" data-explanation="Pearson 相关系数衡量的是同一个体的两个指标之间的配对关联。按整对 \((X_i,Y_i)\) 有放回抽样才能保留联合分布结构；若两列各自独立抽样，则会人为制造零相关的假象。" id="quiz-4" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 4 题 / 共 7 题</span></div><h3 id="quiz-4-question">用自助法估计一批学生身高 \(X_i\) 与体重 \(Y_i\) 的相关系数 \(\rho\) 时，应如何抽样？</h3><button type="button">在身高列与体重列中各自独立有放回抽取 \(n\) 次</button><button type="button">把同一名学生的 \((X_i,Y_i)\) 视作一个单位整对有放回抽取 \(n\) 次</button><button type="button">将两列数值混合成 \(2n\) 个数后再分成两组</button></div>
@@ -794,7 +800,12 @@ ci_long = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(
 
 <section class="module" data-label="3.5" data-title="进阶：自助法理论与乘数自助法" id="s3-5">
 <h2><span class="section-tag">3.5</span>进阶：自助法理论与乘数自助法</h2>
-<p>自助法操作起来如此轻巧，但它的数学地基究竟有多牢靠？本节聚焦三个核心理论与前沿问题：<strong>（1）一致性与失效边界</strong>——自助分布何时必然收敛到真实抽样分布，又会在什么统计量上彻底失灵？<strong>（2）渐近精度</strong>——不同自助区间方法的收敛速度究竟相差多少？<strong>（3）Gauss 乘数自助法</strong>——面对高维同时推断时，如何跳过有放回抽样循环，借助高斯随机权重与矩阵乘法实现两个数量级的加速？</p>
+<p>自助法操作起来如此轻巧，但它的数学地基究竟有多牢靠？本节聚焦三个核心理论与前沿问题：</p>
+<ol>
+<li><strong>一致性与失效边界</strong>——自助分布何时必然收敛到真实抽样分布，又会在什么统计量上彻底失灵？</li>
+<li><strong>渐近精度</strong>——不同自助区间方法的收敛速度究竟相差多少？</li>
+<li><strong>Gauss 乘数自助法</strong>——面对高维同时推断时，如何跳过有放回抽样循环，借助高斯随机权重与矩阵乘法实现两个数量级的加速？</li>
+</ol>
 
 <h3 id="s3-5-1">3.5.1　自助法的一致性与失效边界</h3>
 <div aria-labelledby="s3-5-thm3-head" class="mathbox" data-kind="theorem" data-title="定理 3–3 · 自助分布的一致性" id="s3-5-thm3" role="group"><div class="mathbox-head" id="s3-5-thm3-head"><span class="mathbox-kind">定理 3–3</span><span class="mathbox-title">自助分布的一致性</span></div>
@@ -1049,30 +1060,60 @@ dt_mul = time.<span class="py-fn">perf_counter</span>() - t1
 <h4 id="s3-exercises">精选经典习题</h4>
 
 <div aria-labelledby="s3-ex-1-head" class="mathbox" data-kind="example" data-title="习题 3–1 · 二阶 U 统计量的精确方差与一阶退化核" id="s3-ex-1" role="group"><div class="mathbox-head" id="s3-ex-1-head"><span class="mathbox-kind">习题 3–1</span><span class="mathbox-title">二阶 \(U\) 统计量的精确方差与一阶退化核</span></div>
-<p>设 \(X_1,\ldots,X_n\) 为独立同分布随机样本。（1）记 \(p=P(X_1&gt;0)\)，对二次参数 \(\theta=p(1-p)\) 构造阶为 \(2\) 的对称核 \(h(x,y)\) 及对应的 \(U\) 统计量 \(U_n\)，计算 \(\xi_1,\xi_2\)、精确方差 \(\operatorname{Var}(U_n)\) 以及当 \(p\ne 1/2\) 时 \(\sqrt n(U_n-\theta)\) 的渐近方差；说明当 \(p=1/2\) 时会发生什么现象？（2）设 \(X_1\) 分布关于原点对称，\(\sigma^2=\operatorname{Var}(X_1)&gt;0\) 且 \(\mathbb E(X_1^4)&lt;\infty\)，考虑对称核 \(h(x,y)=xy+(x^2-\sigma^2)(y^2-\sigma^2)\)，证明其对应的 \(U\) 统计量是一阶退化的，并将 \(h(x,y)\) 写成正交特征函数展开 \(\lambda_1\phi_1(x)\phi_1(y)+\lambda_2\phi_2(x)\phi_2(y)\)，进而写出 \(nU_n\) 的极限分布。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问取指示变量 \(I_i=\mathbf 1\{X_i&gt;0\}\)，先写出非对称核 \(I_1(1-I_2)\) 再对称化得 \(h(x,y)=\frac{1}{2}\bigl[\mathbf 1\{x&gt;0\}\mathbf 1\{y\le 0\}+\mathbf 1\{x\le 0\}\mathbf 1\{y&gt;0\}\bigr]\)，代入 \(\widehat p=\frac{1}{n}\sum I_i\) 可化简为 \(U_n=\frac{n}{n-1}\widehat p(1-\widehat p)\)；检查 \(h_1(x)\) 在 \(p=1/2\) 时是否退化为常数。第（2）问由原点对称性知 \(\mathbb E(X_1)=\mathbb E(X_1^3)=0\)，直接验证 \(\mathbb E[h(x,X_2)]=0\) 且 \(X_1\) 与 \(X_1^2-\sigma^2\) 互不正交相关，归一化后即得两个独立正态平方和形式的极限分布。</p></details>
+<p>设 \(X_1,\ldots,X_n\) 为独立同分布随机样本。</p>
+<ol>
+<li>记 \(p=P(X_1&gt;0)\)，对二次参数 \(\theta=p(1-p)\) 构造阶为 \(2\) 的对称核 \(h(x,y)\) 及对应的 \(U\) 统计量 \(U_n\)，计算 \(\xi_1,\xi_2\)、精确方差 \(\operatorname{Var}(U_n)\) 以及当 \(p\ne 1/2\) 时 \(\sqrt n(U_n-\theta)\) 的渐近方差；说明当 \(p=1/2\) 时会发生什么现象？</li>
+<li>设 \(X_1\) 分布关于原点对称，\(\sigma^2=\operatorname{Var}(X_1)&gt;0\) 且 \(\mathbb E(X_1^4)&lt;\infty\)，考虑对称核 \(h(x,y)=xy+(x^2-\sigma^2)(y^2-\sigma^2)\)，证明其对应的 \(U\) 统计量是一阶退化的，并将 \(h(x,y)\) 写成正交特征函数展开 \(\lambda_1\phi_1(x)\phi_1(y)+\lambda_2\phi_2(x)\phi_2(y)\)，进而写出 \(nU_n\) 的极限分布。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>取指示变量 \(I_i=\mathbf 1\{X_i&gt;0\}\)，先写出非对称核 \(I_1(1-I_2)\) 再对称化得 \(h(x,y)=\frac{1}{2}\bigl[\mathbf 1\{x&gt;0\}\mathbf 1\{y\le 0\}+\mathbf 1\{x\le 0\}\mathbf 1\{y&gt;0\}\bigr]\)，代入 \(\widehat p=\frac{1}{n}\sum I_i\) 可化简为 \(U_n=\frac{n}{n-1}\widehat p(1-\widehat p)\)；检查 \(h_1(x)\) 在 \(p=1/2\) 时是否退化为常数；</li>
+<li>由原点对称性知 \(\mathbb E(X_1)=\mathbb E(X_1^3)=0\)，直接验证 \(\mathbb E[h(x,X_2)]=0\) 且 \(X_1\) 与 \(X_1^2-\sigma^2\) 互不相关（正交），归一化后即得两个独立正态平方和形式的极限分布。</li>
+</ol>
+</details>
 </div>
 
 <div aria-labelledby="s3-ex-2-head" class="mathbox" data-kind="example" data-title="习题 3–2 · 两样本 Mann–Whitney U 统计量的渐近零分布与小样本计算" id="s3-ex-2" role="group"><div class="mathbox-head" id="s3-ex-2-head"><span class="mathbox-kind">习题 3–2</span><span class="mathbox-title">两样本 Mann–Whitney \(U\) 统计量的渐近零分布与小样本计算</span></div>
 <p>设两独立样本 \(X_1,\ldots,X_{n_1}\overset{\mathrm{i.i.d.}}{\sim}F\) 与 \(Y_1,\ldots,Y_{n_2}\overset{\mathrm{i.i.d.}}{\sim}G\) 来自处处连续的一维分布，定义 \(U_{n_1,n_2}=\frac{1}{n_1n_2}\sum_{i=1}^{n_1}\sum_{j=1}^{n_2}\mathbf 1\{X_i&lt;Y_j\}\)。</p>
-<p>（1）在零假设 \(H_0:F=G\) 下，利用概率积分变换 \(F(X_1)\sim U(0,1)\) 证明一阶投影方差满足 \(\xi_{1,0}=\xi_{0,1}=\frac{1}{12}\)，并由定理 3–2 推出当 \(n_1/(n_1+n_2)\to\lambda\in(0,1)\) 时，</p>
-<div class="formula">\[\frac{U_{n_1,n_2}-\tfrac{1}{2}}{\sqrt{\dfrac{n_1+n_2}{12\,n_1n_2}}}\ \overset{d}{\longrightarrow}\ N(0,1).\]</div>
-<p>（2）在某项新工艺耐磨测试中，旧工艺磨损量 \(X=\{14.2,\,16.8,\,15.5,\,18.0\}\) 毫克，新工艺磨损量 \(Y=\{11.9,\,13.4,\,14.8,\,12.6,\,15.1\}\) 毫克（越小越耐磨）。计算跨组胜出比例 \(U_{4,5}\)（新工艺磨损量更小的比例）与旧工艺组秩和 \(W_X\)，并在 \(\alpha=0.05\) 水平下讨论双侧精确排列 \(p\) 值与上述渐近正态近似的差异。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问在 \(F=G\) 连续下计算 \(h_{1,0}(x)=P(x&lt;Y_1)=1-F(x)\) 与 \(h_{0,1}(y)=P(X_1&lt;y)=F(y)\)，再利用标准均匀分布方差 \(1/12\) 即得 \(\xi_{1,0}=\xi_{0,1}=1/12\)。第（2）问 \(4\times 5=20\) 个跨组对无结值，合并样本仅 \(9\) 个数（总排列数 \(\binom{9}{4}=126\)），可直接手算精确尾部排列数并与正态近似对比。</p></details>
+<ol>
+<li>在零假设 \(H_0:F=G\) 下，利用概率积分变换 \(F(X_1)\sim U(0,1)\) 证明一阶投影方差满足 \(\xi_{1,0}=\xi_{0,1}=\frac{1}{12}\)，并由定理 3–2 推出当 \(n_1/(n_1+n_2)\to\lambda\in(0,1)\) 时，
+<div class="formula">\[\frac{U_{n_1,n_2}-\tfrac{1}{2}}{\sqrt{\dfrac{n_1+n_2}{12\,n_1n_2}}}\ \overset{d}{\longrightarrow}\ N(0,1).\]</div></li>
+<li>在某项新工艺耐磨测试中，旧工艺磨损量 \(X=\{14.2,\,16.8,\,15.5,\,18.0\}\) 毫克，新工艺磨损量 \(Y=\{11.9,\,13.4,\,14.8,\,12.6,\,15.1\}\) 毫克（越小越耐磨）。计算跨组胜出比例 \(U_{4,5}\)（新工艺磨损量更小的比例）与旧工艺组秩和 \(W_X\)，并在 \(\alpha=0.05\) 水平下讨论双侧精确排列 \(p\) 值与上述渐近正态近似的差异。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>在 \(F=G\) 连续下计算 \(h_{1,0}(x)=P(x&lt;Y_1)=1-F(x)\) 与 \(h_{0,1}(y)=P(X_1&lt;y)=F(y)\)，再利用标准均匀分布方差 \(1/12\) 即得 \(\xi_{1,0}=\xi_{0,1}=1/12\)；</li>
+<li>\(4\times 5=20\) 个跨组对无结值，合并样本仅 \(9\) 个数（总排列数 \(\binom{9}{4}=126\)），可直接手算精确尾部排列数并与正态近似对比。</li>
+</ol>
+</details>
 </div>
 
 <div aria-labelledby="s3-ex-3-head" class="mathbox" data-kind="example" data-title="习题 3–3 · 自助均值的条件方差与极值统计量的失效边界" id="s3-ex-3" role="group"><div class="mathbox-head" id="s3-ex-3-head"><span class="mathbox-kind">习题 3–3</span><span class="mathbox-title">自助均值的条件方差与极值统计量的失效边界</span></div>
 <p>设 \(X_1,\ldots,X_n\) 为独立同分布样本，均值 \(\mu\)、方差 \(\sigma^2\in(0,\infty)\)，\((X_1^*,\ldots,X_n^*)\) 为给定原样本的一组非参数自助样本，记 \(\bar X^*=\frac{1}{n}\sum_{i=1}^n X_i^*\) 与无偏样本方差 \(S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2\)。</p>
-<p>（1）推导条件期望 \(\mathbb E(\bar X^*\mid \mathbf X)\)、条件方差 \(\operatorname{Var}(\bar X^*\mid \mathbf X)\)，以及无条件期望 \(\mathbb E(\bar X^*)\) 与无条件方差 \(\operatorname{Var}(\bar X^*)\)，解释为何 \(\operatorname{Var}(\bar X^*)\) 约为原始样本均值方差 \(\sigma^2/n\) 的两倍；</p>
-<p>（2）若总体为均匀分布 \(U(0,\theta)\)（\(\theta&gt;0\)），用样本最大值 \(M_n=\max_i X_i\) 估计 \(\theta\)。证明对任意 \(t\ge 0\)，真实缩放误差 \(n(\theta-M_n)\) 依分布收敛于 \(\mathrm{Exp}(1/\theta)\)，而自助缩放误差 \(n(M_n-M_n^*)\) 满足 \(P^*(n(M_n-M_n^*)=0)\to 1-e^{-1}\)，从而严格论证普通百分位数置信区间覆盖 \(\theta\) 时必然失败。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问先算单个自助抽样 \(X_1^*\) 在给定 \(\mathbf X\) 下的条件均值 \(\bar X\) 与条件方差 \(\frac{1}{n}\sum(X_i-\bar X)^2=\frac{n-1}{n}S^2\)，再用全方差公式 \(\operatorname{Var}(\bar X^*)=\mathbb E[\operatorname{Var}(\bar X^*\mid\mathbf X)]+\operatorname{Var}(\mathbb E[\bar X^*\mid\mathbf X])\) 合并两项。第（2）问分别写出 \(P(n(\theta-M_n)&gt;t)=(1-t/(n\theta))^n\) 与 \(P^*(M_n^*&lt;M_n)=(1-1/n)^n\) 取极限即可。</p></details>
+<ol>
+<li>推导条件期望 \(\mathbb E(\bar X^*\mid \mathbf X)\)、条件方差 \(\operatorname{Var}(\bar X^*\mid \mathbf X)\)，以及无条件期望 \(\mathbb E(\bar X^*)\) 与无条件方差 \(\operatorname{Var}(\bar X^*)\)，解释为何 \(\operatorname{Var}(\bar X^*)\) 约为原始样本均值方差 \(\sigma^2/n\) 的两倍；</li>
+<li>若总体为均匀分布 \(U(0,\theta)\)（\(\theta&gt;0\)），用样本最大值 \(M_n=\max_i X_i\) 估计 \(\theta\)。证明对任意 \(t\ge 0\)，真实缩放误差 \(n(\theta-M_n)\) 依分布收敛于 \(\mathrm{Exp}(1/\theta)\)，而自助缩放误差 \(n(M_n-M_n^*)\) 满足 \(P^*(n(M_n-M_n^*)=0)\to 1-e^{-1}\)，从而严格论证普通百分位数置信区间覆盖 \(\theta\) 时必然失败。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>先算单个自助抽样 \(X_1^*\) 在给定 \(\mathbf X\) 下的条件均值 \(\bar X\) 与条件方差 \(\frac{1}{n}\sum(X_i-\bar X)^2=\frac{n-1}{n}S^2\)，再用全方差公式 \(\operatorname{Var}(\bar X^*)=\mathbb E[\operatorname{Var}(\bar X^*\mid\mathbf X)]+\operatorname{Var}(\mathbb E[\bar X^*\mid\mathbf X])\) 合并两项；</li>
+<li>分别写出 \(P(n(\theta-M_n)&gt;t)=(1-t/(n\theta))^n\) 与 \(P^*(M_n^*&lt;M_n)=(1-1/n)^n\) 取极限即可。</li>
+</ol>
+</details>
 </div>
 
 <div aria-labelledby="s3-ex-4-head" class="mathbox" data-kind="example" data-title="习题 3–4 · Gauss 乘数自助法的条件协方差与多维同时检验" id="s3-ex-4" role="group"><div class="mathbox-head" id="s3-ex-4-head"><span class="mathbox-kind">习题 3–4</span><span class="mathbox-title">Gauss 乘数自助法的条件协方差与多维同时检验</span></div>
 <p>设 \(\mathbf X_1,\ldots,\mathbf X_n\in\mathbb R^p\) 为独立同分布随机向量，样本均值为 \(\bar{\mathbf X}_n\)，经验协方差矩阵为 \(\widehat{\boldsymbol\Sigma}_n=\frac{1}{n}\sum_{i=1}^n(\mathbf X_i-\bar{\mathbf X}_n)(\mathbf X_i-\bar{\mathbf X}_n)^{\mathsf T}\)。给定独立于数据的标准正态乘数 \(\xi_1,\ldots,\xi_n\overset{\mathrm{i.i.d.}}{\sim}N(0,1)\)，构造 \(p\) 维乘数向量 \(\mathbf Z^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_i(\mathbf X_i-\bar{\mathbf X}_n)\)。</p>
-<p>（1）证明在给定原始数据 \(\{\mathbf X_1,\ldots,\mathbf X_n\}\) 的条件下，\(\mathbf Z^*\sim N_p(\mathbf 0,\,\widehat{\boldsymbol\Sigma}_n)\)；</p>
-<p>（2）若误将第 \(j\) 个坐标改用相互独立的乘数序列 \(\{\xi_{ij}\}_{i=1}^n\)（即 \(\widetilde Z_j^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_{ij}(X_{ij}-\bar X_{n,j})\)），求此时 \(\widetilde{\mathbf Z}^*\) 的条件协方差矩阵，并结合“各坐标高度正相关（例如 \(\rho=0.95\)）”的情形，分析按列独立生成乘数会对最大统计量 \(T_n=\max_{1\le j\le p}|\sqrt n\bar X_{n,j}|\) 的 \(95\%\) 临界值及检验功效造成怎样的扭曲。</p>
-<details class="walkthrough"><summary>思考提示</summary><p>第（1）问利用独立高斯随机变量的线性组合仍服从多元正态分布，直接计算 \(\mathbb E(\mathbf Z^*\mid\mathbf X)\) 与 \(\mathbb E(\mathbf Z^*\mathbf Z^{*\mathsf T}\mid\mathbf X)\)。第（2）问证明 \(\widetilde{\mathbf Z}^*\) 条件协方差退化为对角阵，抹去了全部非对角相关系数；在强正相关下，独立坐标的最大值分布比真实联合最大值明显右移，从而人为抬高临界值并导致检验过度保守、损失功效。</p></details>
+<ol>
+<li>证明在给定原始数据 \(\{\mathbf X_1,\ldots,\mathbf X_n\}\) 的条件下，\(\mathbf Z^*\sim N_p(\mathbf 0,\,\widehat{\boldsymbol\Sigma}_n)\)；</li>
+<li>若误将第 \(j\) 个坐标改用相互独立的乘数序列 \(\{\xi_{ij}\}_{i=1}^n\)（即 \(\widetilde Z_j^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_{ij}(X_{ij}-\bar X_{n,j})\)），求此时 \(\widetilde{\mathbf Z}^*\) 的条件协方差矩阵，并结合“各坐标高度正相关（例如 \(\rho=0.95\)）”的情形，分析按列独立生成乘数会对最大统计量 \(T_n=\max_{1\le j\le p}|\sqrt n\bar X_{n,j}|\) 的 \(95\%\) 临界值及检验功效造成怎样的扭曲。</li>
+</ol>
+<details class="walkthrough"><summary>思考提示</summary>
+<ol>
+<li>利用独立高斯随机变量的线性组合仍服从多元正态分布，直接计算 \(\mathbb E(\mathbf Z^*\mid\mathbf X)\) 与 \(\mathbb E(\mathbf Z^*\mathbf Z^{*\mathsf T}\mid\mathbf X)\)；</li>
+<li>证明 \(\widetilde{\mathbf Z}^*\) 条件协方差退化为对角阵，抹去了全部非对角相关系数；在强正相关下，独立坐标的最大值分布比真实联合最大值明显右移，从而人为抬高临界值并导致检验过度保守、损失功效。</li>
+</ol>
+</details>
 </div>
 </section>
 

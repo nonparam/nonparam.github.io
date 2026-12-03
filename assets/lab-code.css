@@ -100,7 +100,9 @@
 #main details.walkthrough {margin:1em 0 1.35em;padding:0 0 0 14px;border-left:2px solid var(--reader-margin);color:var(--reader-ink)}
 #main details.walkthrough > summary {cursor:pointer;padding:5px 0;font-weight:650;color:var(--teal)}
 #main details.walkthrough[open] > summary {margin-bottom:8px}
-#main details.walkthrough p:last-child {margin-bottom:0}
+#main details.walkthrough :is(ol,ul) {margin:0.45em 0;padding-left:1.55em}
+#main details.walkthrough li + li {margin-top:0.4em}
+#main details.walkthrough :is(p,ol,ul):last-child {margin-bottom:0}
 .np-deck #main .module .lab .lab-heading {justify-content:flex-end;margin:0 0 10px;padding:0;background:none}
 .np-deck #main .lab-heading h3 {display:none}
 .np-deck #main .lab .py-toggle {color:var(--reader-ink);border-color:var(--reader-rule);background:var(--reader-paper)}
