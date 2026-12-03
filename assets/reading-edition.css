@@ -181,6 +181,10 @@ body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
   color:var(--reader-ink); font:650 22px/1.55 var(--reader-title);
   margin:28px 0 11px;
 }
+.readwrap .module > h4 {
+  color:var(--reader-ink); font:650 18.5px/1.55 var(--reader-title);
+  margin:22px 0 8px;
+}
 .readwrap .module p { margin:12px 0; }
 .readwrap .module > :is(p,ul,ol) { max-width: 46em; }
 .readwrap .module :is(ol,ul) { margin:13px 0; padding-left:1.55em; }
@@ -328,6 +332,7 @@ html[data-theme="dark"] .readwrap .quiz > button.quiz-incorrect { background:#50
   .readwrap .module h2 {margin-bottom:14px;font-size:24px;line-height:1.48;}
   .readwrap .module h2 .section-tag {margin-right:9px;}
   .readwrap .module > h3 {font-size:20px;}
+  .readwrap .module > h4 {font-size:17.5px;}
   .readwrap .module :is(.note,.example){margin:16px 0;}
   .readwrap .module .note {padding:12px 14px;}
   .readwrap .module .example {padding-left:14px;}

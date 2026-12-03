@@ -396,9 +396,11 @@
     });
     const { dialog, content } = deck;
     const sectionTitle = (slide.section.dataset.title || '').trim();
+    const label = (slide.section.dataset.label || '').trim();
+    const prefix = label ? (/^\d/.test(label) ? '§ ' + label : label) : '';
     const deckSection = dialog.querySelector('.np-deck-section');
-    deckSection.textContent = '§ ' + slide.section.dataset.label +
-      (slide.title === sectionTitle ? '' : ' · ' + sectionTitle);
+    deckSection.textContent = [prefix, slide.title === sectionTitle ? '' : sectionTitle]
+      .filter(Boolean).join(' · ') || sectionTitle;
     const deckTitle = dialog.querySelector('.np-deck-title');
     deckTitle.replaceChildren();
     appendSlideTitle(deckTitle, slide);

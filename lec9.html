@@ -193,7 +193,7 @@ ci_lo, ci_hi = <span class="py-type">np</span>.<span class="py-fn">nanpercentile
 
 <div aria-labelledby="quiz-2-question" class="quiz" data-answer="2" data-explanation="16 省子集中上海为孤岛、另有 5 省仅 1 个邻居，稀疏的空间权重矩阵显著降低了检验功效；遵循第 4 讲“不拒绝零假设 \(\neq\) 接受零假设”原则，应表述为当前稀疏样本下未能可靠检出显著空间自相关。" id="quiz-2" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 2 题 / 共 7 题</span></div><h3 id="quiz-2-question">对 16 省幸福感比例做全局 Moran \(I\) 置换检验得 \(I = 0.3069\)、\(p = 0.0845\)，最严谨的统计结论是？</h3><button>已严格证明中国省级居民幸福感在空间上完全随机、不存在聚集效应</button><button>因 \(I &gt; 0\)，可直接宣布存在显著的正向空间聚集效应</button><button>点估计呈正向聚集倾向，但 16 省邻接矩阵高度稀疏致检验功效不足，当前不足以在 5% 水平拒绝空间随机假设</button></div>
 
-<h4 id="s9-1-ex">9.1 精选习题</h4>
+<h3 id="s9-1-ex">9.1 精选习题</h3>
 <p><strong>习题 9–1（序数尺度推断、小样本功效与多维稳健诊断）</strong>　某全国社会调查采集了 \(n = 16\) 个省份共 \(m = 5579\) 名受访者的五点有序幸福感量表得分（\(1 =\) 非常不幸福，\(\dots\)，\(5 =\) 非常幸福），省级层面按“得分 \(\ge 4\)”构造幸福感比例（见表 9–1，其中 14 省含完整城乡样本）并匹配各省人均 GDP。前期分析给出四组结果：</p>
 <ul>
 <li>省级幸福感比例（\(n = 16\)）的 Shapiro–Wilk 检验得 \(p = 0.629\)，而个体得分（\(m = 5579\)）偏度 \(-0.98\)、正态性检验 \(p &lt; 0.001\)；</li>
@@ -388,7 +388,7 @@ b_med, b_180, b_365 = [], [], []
 
 <div aria-labelledby="quiz-4-question" class="quiz" data-answer="0" data-explanation="标准 Log-rank 对所有事件时刻赋予相等权重 \(w_j = 1\)，当两条生存曲线交叉时，早期与晚期的 \(d_{1j} - E_{1j}\) 正负抵消，导致统计量变小、功效大跌；此时可结合 Gehan–Breslow 加权检验或无比例风险依赖的 RMST 之差。" id="quiz-4" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 4 题 / 共 7 题</span></div><h3 id="quiz-4-question">某免疫疗法在早期死亡风险略高于化疗，但 6 个月后长生存比例反超，导致两组生存曲线明显交叉。此时标准 Log-rank 检验会面临什么问题？</h3><button>早晚期的正负残差在总和里相互抵消，导致检验功效大幅下降，宜辅以加权检验或 RMST 差</button><button>标准 Log-rank 检验在零假设下不再有效，必然发生第一类错误严重膨胀</button><button>因为 Log-rank 依赖正态分布假定，所以无法计算统计量</button></div>
 
-<h4 id="s9-2-ex">9.2 精选习题</h4>
+<h3 id="s9-2-ex">9.2 精选习题</h3>
 <p><strong>习题 9–2（高删失、交叉风险与竞争风险下的临床生存分析设计）</strong>　某多中心肿瘤随机对照试验共入组 \(N = 240\) 名患者，按 \(1:1\) 随机分配至免疫联合治疗组与标准化疗组，最长随访期为 \(\tau = 24\) 个月。期中分析呈现出三项复杂特征：</p>
 <ul>
 <li>全队列右删失比例高达 \(55\%\)，免疫组在随访终点时 Kaplan–Meier 生存估计仍维持在 \(\widehat S(24) = 0.54\) 之上；</li>
@@ -630,7 +630,7 @@ hurst = <span class="py-builtin">float</span>(<span class="py-type">np</span>.<s
 
 <div aria-labelledby="quiz-6-question" class="quiz" data-answer="0" data-explanation="经验 Copula 通过边际秩变换剥离了各资产各自的边际分布；所有行业配对下尾依赖 \(\lambda_L\) 系统高于上尾依赖 \(\lambda_U\)，说明市场暴跌时多板块同步下跌的概率远超常规线性相关预期，导致投资组合的分散化保护在最需要时减弱。" id="quiz-6" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 6 题 / 共 7 题</span></div><h3 id="quiz-6-question">在 9.3 节五大行业 ETF 的经验 Copula 分析中，所有配对均满足下尾依赖 \(\lambda_L\) 大于上尾依赖 \(\lambda_U\)（\(\lambda_L &gt; \lambda_U\)）。这对组合风险管理意味着什么？</h3><button>市场暴跌时行业间共跌同步性高于上涨期，危机中传统线性分散化效益会显著弱化，需引入低相关防御资产或尾部对冲</button><button>各行业边际收益率呈右偏分布，因此下跌风险小于上涨收益</button><button>说明行业间近似独立，只要等权配置五只 ETF 即可消除系统性风险</button></div>
 
-<h4 id="s9-3-ex">9.3 精选习题</h4>
+<h3 id="s9-3-ex">9.3 精选习题</h3>
 <p><strong>习题 9–3（厚尾风险度量失灵、非对称尾部依赖与动态风控）</strong>　某投资组合涵盖标普 500 指数、能源行业 ETF 与 7–10 年期美债（表 9–3）。实证显示：</p>
 <ul>
 <li>能源 ETF 日收益率偏度 \(S = -0.39\)、超额峰度 \(K = 10.01\)，其 99% 日度 VaR 在参数正态法、历史模拟法与 Cornish–Fisher 校正法下依次为 \(4.07\%\)、\(4.55\%\) 与 \(8.67\%\)；</li>
