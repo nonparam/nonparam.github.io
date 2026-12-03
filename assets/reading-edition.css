@@ -105,7 +105,6 @@ html[data-theme="dark"] body[data-page="lecture"] {
   background: var(--title-figure) right center / contain no-repeat;
   pointer-events: none;
 }
-body[data-lecture="0"] { --title-figure:url("vignette-0.svg"); }
 body[data-lecture="1"] { --title-figure:url("vignette-1.svg"); }
 body[data-lecture="2"] { --title-figure:url("vignette-2.svg"); }
 body[data-lecture="3"] { --title-figure:url("vignette-3.svg"); }

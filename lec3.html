@@ -1,25 +1,350 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自助法与重抽样推断 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="3"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
-    <div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第三讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
-    <aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第三讲</span>　第三章下<br>自助法与重抽样推断</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s3-3">3.3　自助法</a><a class="sub" href="#s3-3-1">3.3.1　用经验分布模拟总体</a><a class="sub" href="#s3-3-reading1">先手算一轮，再看直方图</a><a class="sub" href="#s3-3-2">3.3.2　算法、标准误与百分位数区间</a><a class="sub" href="#s3-3-3">3.3.3　从参数区间到未来观测的预测区间</a><a class="sub" href="#s3-3-reading2">重抽哪一行，取决于研究是怎样做的</a><a class="section-link" href="#s3-4">3.4　综合案例分析</a><a class="sub" href="#s3-4-dist">先看联合分布，再比较分组</a><a class="sub" href="#s3-4-est">从分布形状转到参数估计</a><a class="section-link" href="#s3-5">3.5　进阶</a><a class="sub" href="#s3-5-1">3.5.1　自助法的一致性</a><a class="sub" href="#s3-5-2">3.5.2　自助法的渐近精度</a><a class="sub" href="#s3-5-3">3.5.3　Gauss 乘数自助法</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
-    <div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第三讲</span>　<span class="range">第三章下　§3.3–3.5</span><h1>自助法与重抽样推断</h1><p class="lead">用有放回重抽样估计不确定性，结合间歇泉观测解释区间与检验。</p><div class="lesson-stats"><span><b>3</b> 节</span><span><b>3</b> 个实验</span><span><b>3</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（3）</summary><ol><li><a href="#fig-bootstrap-draw">五次有放回抽样如何产生一个中位数</a></li><li><a href="#fig-faithful-intervals">一次等待的差异与均值的不确定性</a></li><li><a href="#fig-endpoint-gap">最大值的自助分布为何留有一个跳点</a></li></ol></details></header><section class="module" data-label="3.3" data-title="自助法" id="s3-3">
-  <h2><span class="section-tag">3.3</span>自助法</h2>
-  <p>一组样本只给出一个中位数。如果重复整个抽样过程，中位数会变动多少？在无法反复从总体取得同样大小样本时，Efron 的自助法用已经观测到的数据构造一个可以反复抽样的总体。</p>
-  <p>想象把五个观测分别写在五张签上。抽一张，抄下数值，放回并摇匀，再抽下一张。抄满五次，取这五个数的中位数，在纸上画一个点。重新开始，画第二个点。第一轮五个读数之间的差异来自个体；纸上许多点之间的差异则来自<strong>重新取样以后估计会改变多少</strong>。自助标准误衡量的是后一种差异。</p>
-  <div class="table-scroll"><table><caption>照着教材图 3.1 读两条抽样路径</caption><thead><tr><th scope="col">从哪里抽</th><th scope="col">每一轮做什么</th><th scope="col">用哪个量作中心</th></tr></thead><tbody><tr><th scope="row">未知总体</th><td>重新观察 n 个个体，算一次估计值</td><td>未知的总体参数</td></tr><tr><th scope="row">已知的经验分布</th><td>有放回抽 n 个下标，重算同一个估计量</td><td>原样本给出的插入估计值</td></tr></tbody></table></div>
-  <h3 id="s3-3-1">3.3.1　用经验分布模拟总体</h3>
-  <div aria-labelledby="s3-3-box1-head" class="mathbox" data-kind="definition" data-title="非参数自助样本" id="s3-3-box1" role="group"><div class="mathbox-head" id="s3-3-box1-head"><span class="mathbox-kind">定义</span><span class="mathbox-title">非参数自助样本</span></div>
-    <p>设原样本独立同分布于 \(F\)，目标为 \(\theta=T(F)\)。给每个样本下标赋予 \(1/n\) 的概率，就得到了经验分布 \(\widehat F_n\)。给定原数据，独立抽取 \(n\) 次下标，得到一组大小始终为 \(n\) 的自助样本。同一观测可以出现多次，也可以一次都未被抽到。</p>
-    <div class="formula">\[\widehat F_n=\frac1n\sum_{i=1}^n\delta_{X_i},\qquad X_1^*,\ldots,X_n^*\mid X_1,\ldots,X_n\ \overset{\mathrm{iid}}{\sim}\ \widehat F_n.\]</div>
-  </div>
-  <p>对每组新数据完整重算原统计量。在适当条件下，自助统计量围绕原估计的波动可以近似原估计围绕总体真值的波动。独立两样本应各自在组内重抽；估计成对观测的相关系数时应以整对为抽样单位。</p>
-  <h4 id="s3-3-reading1">先手算一轮，再看直方图</h4>
-  <p>沿用教材第 57 页的五个数，依次给 2、4、10、9、1 编号为 1 到 5。原样本中位数是 4，均值是 5.2。假设课堂抽到了下标 5、2、2、4、5。先写出这轮的五个读数，再分别算中位数和均值；后面的网页实验用自己的随机种子，第一轮通常会抽到另一组下标。</p>
-  <details class="walkthrough"><summary>展开手算，并解释图上为什么只有五个可能的中位数</summary>
-    <p>抄下的读数依次是 1、4、4、9、1；排序后为 1、1、4、4、9。第三个数是 4，均值是 19/5 = 3.8。抽到同一个下标两次，两次都要参与统计量的计算。这一轮在中位数直方图上给 4 增加一次，在均值直方图上则给 3.8 所在区间增加一次。</p>
-    <p>每个位置有五种选择，共有 5⁵ = 3125 种等可能的有序抽法。枚举后，中位数为 1、2、4、9、10 的次数依次是 181、811、1141、811、181。以最小值 1 为例，五次至少三次抽中 1 才能使它居中，概率为 181/3125，约 5.8%。因此最左边应该有一根矮柱，即使把重复次数增加十倍，这根柱也不会消失。</p>
-  </details>
-  <figure aria-labelledby="fig-bootstrap-draw-name" class="teaching-figure" data-figure-title="五次有放回抽样如何产生一个中位数" id="fig-bootstrap-draw">
-<div class="figure-panels">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>非参数估计技术 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="3"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
+<div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第三讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
+<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第三讲</span>　3.1–3.5 节<br>非参数估计技术</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s3-1">3.1　单样本 U 统计量</a><a class="sub" href="#s3-1-reading1">从两团康复观测说起</a><a class="sub" href="#s3-1-1">3.1.1　定义与基本概念</a><a class="sub" href="#s3-1-2">3.1.2　无偏性、精确方差与渐近正态性</a><a class="section-link" href="#s3-2">3.2　两样本 U 统计量</a><a class="sub" href="#s3-2-1">3.2.1　定义、投影分解与渐近正态</a><a class="sub" href="#s3-2-2">3.2.2　从跨组胜出比例到秩和</a><a class="sub" href="#s3-2-bridge">从解析投影走向重抽样</a><a class="section-link" href="#s3-3">3.3　自助法</a><a class="sub" href="#s3-3-1">3.3.1　用经验分布模拟总体</a><a class="sub" href="#s3-3-2">3.3.2　算法、标准误与百分位数区间</a><a class="sub" href="#s3-3-3">3.3.3　预测区间与抽样单位</a><a class="section-link" href="#s3-4">3.4　综合案例分析：老忠实间歇泉</a><a class="sub" href="#s3-4-dist">3.4.1　联合分布探索与分组比较</a><a class="sub" href="#s3-4-est">3.4.2　参数估计、自助区间与解读</a><a class="section-link" href="#s3-5">3.5　进阶：自助法理论与乘数自助法</a><a class="sub" href="#s3-5-1">3.5.1　自助法的一致性与失效边界</a><a class="sub" href="#s3-5-2">3.5.2　自助法的渐近精度</a><a class="sub" href="#s3-5-3">3.5.3　Gauss 乘数自助法</a><a class="sub" href="#s3-5-summary">方法选择与本讲总览</a><a class="sub" href="#s3-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
+<div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第三讲</span>　<span class="range">3.1–3.5 节</span><h1>非参数估计技术</h1><p class="lead">用对称组合核构造低方差无偏的 \(U\) 统计量，再以有放回重抽样与高斯乘数自助法量化复杂估计的不确定性。</p><div class="lesson-stats"><span><b>5</b> 节</span><span><b>5</b> 个实验</span><span><b>7</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（7）</summary><ol><li><a href="#fig-3-u-overlap">四张卡片，哪些配对共享观测？</a></li><li><a href="#fig-3-u-degenerate">一阶投影消失，核平均仍然波动</a></li><li><a href="#fig-3-rat-permutation">白鼠增重：从原始数据到精确置换分布</a></li><li><a href="#fig-3-boot-world">现实世界与自助世界的平行路径</a></li><li><a href="#fig-3-bootstrap-draw">五次有放回抽样如何产生一个中位数</a></li><li><a href="#fig-3-faithful-intervals">一次等待的差异与均值的不确定性</a></li><li><a href="#fig-3-endpoint-gap">最大值的自助分布为何留有一个跳点</a></li></ol></details></header>
+
+<section class="module" data-label="3.1" data-title="单样本 U 统计量" id="s3-1">
+<h2><span class="section-tag">3.1</span>单样本 \(U\) 统计量</h2>
+<p>第 2 讲用经验分布函数 \(\widehat F_n\) 与 plug-in 原理建立了非参数点估计的通用入口：把未知总体 \(F\) 换成 \(\widehat F_n\)，立刻得到分布泛函 \(T(\widehat F_n)\)。不过，直接代入往往带有小样本偏差——例如总体方差的 plug-in 估计分母是 \(n\) 而非 \(n-1\)。如果希望在不假定参数分布族的前提下，系统构造<strong>严格无偏且充分压缩抽样方差</strong>的点估计量，就需要引入 <strong>\(U\) 统计量（U-statistics）</strong>。</p>
+<p>拿到一组数据，想估计两次独立观测之间的典型差距，可以怎样把样本信息用足？任挑一对求差就有一个无偏答案，换一对往往又得到另一个答案。\(U\) 统计量的核心思想简洁而深刻：把所有符合阶数要求的观测下标组合各计算一次，再取等权平均，既保持无偏性，又通过对称化把方差压到更低。</p>
+
+<h4 id="s3-1-reading1">从两团康复观测说起</h4>
+<p>想象一批患者的术后康复时间分成两团：一部分人很快康复，另一部分人恢复较慢。为便于手算，先以四条教学示例记录 \(1, 2, 5, 6\) 天代表这两团观测。样本均值是 \(3.5\) 天，恰好落在两团之间的空隙里。均值仍然刻画了总体中心；但如果医生更关心“任意两名患者康复天数之间通常相差几天”，就需要新的刻画量。</p>
+<p>把四位患者的记录分别写在四张卡片上，每次随机抽出两张不同卡片，记下两人天数之差的绝对值。抽到 \(1\) 天与 \(2\) 天时差 \(1\) 天，抽到 \(1\) 天与 \(6\) 天时差 \(5\) 天。把全部 \(\binom{4}{2}=6\) 种抽法的结果平均，就回答了“从这四人中任选两人，平均相差几天”。当这四人是总体的独立随机样本时，这个平均数正是总体中两次独立观测平均绝对差 \(\mathbb E|X_1-X_2|\) 的无偏估计。整个构造只依赖三件事：<strong>抽几张卡</strong>、<strong>如何计分</strong>、<strong>对全部组合求平均</strong>。</p>
+
+<figure aria-labelledby="fig-3-u-overlap-name" class="teaching-figure" data-figure-title="四张卡片，哪些配对共享观测？" id="fig-3-u-overlap"><div class="figure-panels"><svg aria-labelledby="u-overlap-edges-t u-overlap-edges-d" role="img" viewBox="0 0 340 244"><title id="u-overlap-edges-t">四张卡片的六种配对</title><desc id="u-overlap-edges-d">圆中的1至4是样本下标，对应1、2、5、6天。固定金色实线的下标对(1,2)，四条青线与它重合一个观测，虚线(3,4)与它不重合。</desc><text fill="var(--fig-ink)" font-size="18" font-weight="650" text-anchor="start" x="10" y="23">四张卡片的六种配对</text><line stroke="var(--fig-secondary)" stroke-width="4" x1="73.00" x2="261.00" y1="72.00" y2="72.00"></line><line stroke="var(--fig-primary)" stroke-width="2" x1="73.00" x2="73.00" y1="72.00" y2="163.00"></line><line stroke="var(--fig-primary)" stroke-width="2" x1="73.00" x2="261.00" y1="72.00" y2="163.00"></line><line stroke="var(--fig-primary)" stroke-width="2" x1="261.00" x2="73.00" y1="72.00" y2="163.00"></line><line stroke="var(--fig-primary)" stroke-width="2" x1="261.00" x2="261.00" y1="72.00" y2="163.00"></line><line stroke="var(--fig-muted)" stroke-dasharray="5 4" stroke-width="1.8" x1="73.00" x2="261.00" y1="163.00" y2="163.00"></line><circle cx="73.00" cy="72.00" fill="var(--fig-paper)" r="17" stroke="var(--fig-secondary)" stroke-width="1.8"></circle><text fill="var(--fig-ink)" font-size="17" font-weight="650" text-anchor="middle" x="73" y="78">1</text><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="73" y="48">1 天</text><circle cx="261.00" cy="72.00" fill="var(--fig-paper)" r="17" stroke="var(--fig-secondary)" stroke-width="1.8"></circle><text fill="var(--fig-ink)" font-size="17" font-weight="650" text-anchor="middle" x="261" y="78">2</text><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="261" y="48">2 天</text><circle cx="73.00" cy="163.00" fill="var(--fig-paper)" r="17" stroke="var(--fig-primary)" stroke-width="1.8"></circle><text fill="var(--fig-ink)" font-size="17" font-weight="650" text-anchor="middle" x="73" y="169">3</text><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="73" y="201">5 天</text><circle cx="261.00" cy="163.00" fill="var(--fig-paper)" r="17" stroke="var(--fig-primary)" stroke-width="1.8"></circle><text fill="var(--fig-ink)" font-size="17" font-weight="650" text-anchor="middle" x="261" y="169">4</text><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="261" y="201">6 天</text><line stroke="var(--fig-secondary)" stroke-width="4" x1="20.00" x2="44.00" y1="224.00" y2="224.00"></line><text fill="var(--fig-ink)" font-size="14" text-anchor="start" x="50" y="229">固定 (1,2)</text><line stroke="var(--fig-primary)" stroke-width="2" x1="140.00" x2="168.00" y1="224.00" y2="224.00"></line><text fill="var(--fig-ink)" font-size="14" text-anchor="start" x="174" y="229">重合一张</text><line stroke="var(--fig-muted)" stroke-dasharray="4 3" stroke-width="2" x1="250.00" x2="277.00" y1="224.00" y2="224.00"></line><text fill="var(--fig-ink)" font-size="14" text-anchor="start" x="283" y="229">无重合</text></svg>
+<svg aria-labelledby="u-overlap-array-t u-overlap-array-d" role="img" viewBox="0 0 340 244"><title id="u-overlap-array-t">六个下标对的重叠矩阵</title><desc id="u-overlap-array-d">行列均按12、13、14、23、24、34排列。每个格子的数是两个下标集合的交集大小。每行有一个2、四个1和一个0。</desc><text fill="var(--fig-ink)" font-size="18" font-weight="650" text-anchor="start" x="10" y="23">每两对之间，共用几张卡？</text><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="71.5" y="47">12</text><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="40" y="70">12</text><rect fill="var(--fig-warm)" height="24.000" rx="0" width="43.00" x="50.00" y="53.00"></rect><text fill="var(--fig-secondary)" font-size="15" font-weight="650" text-anchor="middle" x="71.5" y="70">2</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="95.00" y="53.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="116.5" y="70">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="140.00" y="53.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="161.5" y="70">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="185.00" y="53.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="206.5" y="70">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="230.00" y="53.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="251.5" y="70">1</text><rect fill="var(--fig-paper)" height="24.000" rx="0" width="43.00" x="275.00" y="53.00"></rect><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="296.5" y="70">0</text><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="116.5" y="47">13</text><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="40" y="96">13</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="50.00" y="79.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="71.5" y="96">1</text><rect fill="var(--fig-warm)" height="24.000" rx="0" width="43.00" x="95.00" y="79.00"></rect><text fill="var(--fig-secondary)" font-size="15" font-weight="650" text-anchor="middle" x="116.5" y="96">2</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="140.00" y="79.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="161.5" y="96">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="185.00" y="79.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="206.5" y="96">1</text><rect fill="var(--fig-paper)" height="24.000" rx="0" width="43.00" x="230.00" y="79.00"></rect><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="251.5" y="96">0</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="275.00" y="79.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="296.5" y="96">1</text><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="161.5" y="47">14</text><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="40" y="122">14</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="50.00" y="105.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="71.5" y="122">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="95.00" y="105.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="116.5" y="122">1</text><rect fill="var(--fig-warm)" height="24.000" rx="0" width="43.00" x="140.00" y="105.00"></rect><text fill="var(--fig-secondary)" font-size="15" font-weight="650" text-anchor="middle" x="161.5" y="122">2</text><rect fill="var(--fig-paper)" height="24.000" rx="0" width="43.00" x="185.00" y="105.00"></rect><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="206.5" y="122">0</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="230.00" y="105.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="251.5" y="122">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="275.00" y="105.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="296.5" y="122">1</text><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="206.5" y="47">23</text><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="40" y="148">23</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="50.00" y="131.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="71.5" y="148">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="95.00" y="131.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="116.5" y="148">1</text><rect fill="var(--fig-paper)" height="24.000" rx="0" width="43.00" x="140.00" y="131.00"></rect><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="161.5" y="148">0</text><rect fill="var(--fig-warm)" height="24.000" rx="0" width="43.00" x="185.00" y="131.00"></rect><text fill="var(--fig-secondary)" font-size="15" font-weight="650" text-anchor="middle" x="206.5" y="148">2</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="230.00" y="131.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="251.5" y="148">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="275.00" y="131.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="296.5" y="148">1</text><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="251.5" y="47">24</text><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="40" y="174">24</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="50.00" y="157.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="71.5" y="174">1</text><rect fill="var(--fig-paper)" height="24.000" rx="0" width="43.00" x="95.00" y="157.00"></rect><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="116.5" y="174">0</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="140.00" y="157.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="161.5" y="174">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="185.00" y="157.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="206.5" y="174">1</text><rect fill="var(--fig-warm)" height="24.000" rx="0" width="43.00" x="230.00" y="157.00"></rect><text fill="var(--fig-secondary)" font-size="15" font-weight="650" text-anchor="middle" x="251.5" y="174">2</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="275.00" y="157.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="296.5" y="174">1</text><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="296.5" y="47">34</text><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="40" y="200">34</text><rect fill="var(--fig-paper)" height="24.000" rx="0" width="43.00" x="50.00" y="183.00"></rect><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="71.5" y="200">0</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="95.00" y="183.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="116.5" y="200">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="140.00" y="183.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="161.5" y="200">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="185.00" y="183.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="206.5" y="200">1</text><rect fill="var(--fig-soft)" height="24.000" rx="0" width="43.00" x="230.00" y="183.00"></rect><text fill="var(--fig-primary)" font-size="15" text-anchor="middle" x="251.5" y="200">1</text><rect fill="var(--fig-warm)" height="24.000" rx="0" width="43.00" x="275.00" y="183.00"></rect><text fill="var(--fig-secondary)" font-size="15" font-weight="650" text-anchor="middle" x="296.5" y="200">2</text><text fill="var(--fig-muted)" font-size="14" text-anchor="start" x="14" y="231">12 表示下标对 (1,2)；每行恰有四个 1。</text></svg></div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–1</span><strong id="fig-3-u-overlap-name">四张卡片，哪些配对共享观测？</strong></span>左图每条连线代表一次二元核函数计算，右图把任意两条连线共享的观测数填进 \(6\times 6\) 重叠矩阵。改动一张卡片会同时影响与它相连的多条边；推导平均核值的方差时，必须计入这些共享观测带来的协方差。</figcaption></figure>
+
+<h3 id="s3-1-1">3.1.1　定义与基本概念</h3>
+<div aria-labelledby="s3-1-def1-head" class="mathbox" data-kind="definition" data-title="定义 3–1 · 可估参数与单样本 U 统计量" id="s3-1-def1" role="group"><div class="mathbox-head" id="s3-1-def1-head"><span class="mathbox-kind">定义 3–1</span><span class="mathbox-title">可估参数与单样本 \(U\) 统计量</span></div>
+<p>设 \(X_1,\ldots,X_n\) 独立同分布于分布族 \(\mathcal F\) 中的未知分布 \(F\)。若存在不依赖于 \(F\) 的函数 \(h:\mathbb R^m\to\mathbb R\)，使对每个 \(F\in\mathcal F\) 均有 \(\theta(F)=\mathbb E_F[h(X_1,\ldots,X_m)]\)，则称 \(\theta(F)\) 为<strong>可估参数</strong>，\(h\) 为<strong>核函数</strong>，能实现该表示的最小整数 \(m\) 称为参数 \(\theta(F)\) 的<strong>阶</strong>。对任意核 \(h\) 的 \(m\) 个自变量作全排列平均，总可得到期望不变的<strong>对称核</strong>：</p>
+<div class="formula">\[h_{\mathrm{sym}}(x_1,\ldots,x_m)=\frac{1}{m!}\sum_{\pi\in S_m}h(x_{\pi(1)},\ldots,x_{\pi(m)}).\]</div>
+<p>给定对称核 \(h\)（阶为 \(m\)），当样本量 \(n\ge m\) 时，对应的<strong>单样本 \(U\) 统计量</strong>定义为全部 \(\binom{n}{m}\) 个无序下标组合上核值的算术平均：</p>
+<div class="formula">\[U_n=\frac{1}{\binom{n}{m}}\sum_{1\le i_1&lt;\cdots&lt;i_m\le n}h(X_{i_1},\ldots,X_{i_m}),\qquad n\ge m.\]</div>
+<p>求和遍历的是样本的<strong>不同下标</strong>。即便两个观测恰好取相同数值，它们仍作为不同下标入选组合；同一个下标在一个组合内只出现一次，分母正是全部不重复组合的总数。</p>
+</div>
+
+<p>选定配对规则后，只要更换计分核函数，就能估计不同的总体特征。设两次独立康复时间 \(X_1,X_2\) 有共同均值 \(\mu\) 与有限方差 \(\sigma^2\)，将差值写为 \((X_1-\mu)-(X_2-\mu)\) 并平方取期望，由独立性知交叉项期望为零，故 \(\mathbb E(X_1-X_2)^2=2\sigma^2\)。因此用平方差的一半 \(h(x,y)=(x-y)^2/2\) 计分，平均结果无偏估计总体方差（单位为“天\(^2\)”）；改用绝对差 \(h(x,y)=|x-y|\) 计分，则直接估计与观测同量纲的平均绝对差（单位为“天”）。</p>
+
+<details class="walkthrough"><summary>手算四张卡片：两个核与 plug-in 方差各给出什么数？</summary>
+<div class="table-scroll"><table><caption>表 3–1　四条示例康复记录 \(1, 2, 5, 6\) 天的六个无序观测对核值</caption><thead><tr><th scope="col">两张卡的数值</th><th scope="col">绝对差 \(|x-y|\)（天）</th><th scope="col">平方差的一半 \((x-y)^2/2\)（天\(^2\)）</th></tr></thead><tbody>
+<tr><td>\(1\) 与 \(2\)</td><td>\(1\)</td><td>\(0.5\)</td></tr>
+<tr><td>\(1\) 与 \(5\)</td><td>\(4\)</td><td>\(8\)</td></tr>
+<tr><td>\(1\) 与 \(6\)</td><td>\(5\)</td><td>\(12.5\)</td></tr>
+<tr><td>\(2\) 与 \(5\)</td><td>\(3\)</td><td>\(4.5\)</td></tr>
+<tr><td>\(2\) 与 \(6\)</td><td>\(4\)</td><td>\(8\)</td></tr>
+<tr><td>\(5\) 与 \(6\)</td><td>\(1\)</td><td>\(0.5\)</td></tr>
+</tbody></table></div>
+<p>第二列总和为 \(18\)，除以 \(6\) 得 Gini 平均差 \(3\) 天。第三列总和为 \(34\)，除以 \(6\) 得 \(17/3\approx 5.6667\) 天\(^2\)。另按样本均值 \(\bar X=3.5\) 计算四个离差平方之和得 \(17\)，除以 \(n-1=3\) 恰好也是 \(17/3\)。若改为<strong>有放回</strong>抽取两张卡，共有 \(4^2=16\) 个等可能有序对：其中 \(4\) 个对角项抽到同一张卡、核值为 \(0\)，其余 \(12\) 项恰为上表每行重复两次，总和 \(68\) 除以 \(16\) 得 \(4.25\)——这正是第 2 讲将 \(\widehat F_n\) 代入总体方差得到的 plug-in 方差（\(V\) 统计量）。去掉零贡献对角项并用 \(12\) 项平均，立即还原出分母为 \(n-1\) 的无偏样本方差。</p>
+</details>
+
+<div aria-labelledby="s3-1-ex1-head" class="example mathbox" data-kind="example" data-title="例 3–1 · 三种常见估计目标与对称核" id="s3-1-ex1" role="group"><div class="mathbox-head" id="s3-1-ex1-head"><span class="mathbox-kind">例 3–1</span><h3 class="mathbox-title">三种常见估计目标与对称核</h3></div>
+<ul>
+<li><strong>总体均值（\(m=1\)）</strong>：取 \(h(x)=x\)，所有单点平均给出样本均值 \(U_n=\bar X=\frac{1}{n}\sum_{i=1}^n X_i\)。</li>
+<li><strong>总体方差（\(m=2\)）</strong>：取 \(h(x,y)=(x-y)^2/2\)，因 \(\mathbb E[(X_1-X_2)^2/2]=\sigma^2\)，所有二元核值平均恒等于无偏样本方差：
+<div class="formula">\[\sum_{1\le i&lt;j\le n}(X_i-X_j)^2=n\sum_{i=1}^n(X_i-\bar X)^2,\qquad U_n^{\mathrm{var}}=\frac{1}{\binom{n}{2}}\sum_{i&lt;j}\frac{(X_i-X_j)^2}{2}=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2.\]</div></li>
+<li><strong>Gini 平均差（\(m=2\)）</strong>：取 \(h(x,y)=|x-y|\)，目标为 \(\theta=\mathbb E|X_1-X_2|\)。它与原始观测共享相同单位，且对单点极端值的平方放大效应远低于样本方差。</li>
+</ul>
+</div>
+
+<div class="lab" id="lab3-pairs">
+<div class="lab-heading"><h3>成对拆解样本方差与 Gini 平均差</h3><button aria-controls="code-lab3-pairs" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div>
+<div class="py-panel" hidden="" id="code-lab3-pairs"><div class="py-tools"><span class="py-note">当前参数 · Python 3 标准库</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-comment"># Python 3 标准库：单样本二阶 U 统计量（无偏方差核与 Gini 绝对差核）</span>
+<span class="py-kw">from</span> <span class="py-type">itertools</span> <span class="py-kw">import</span> <span class="py-type">combinations</span>
+<span class="py-kw">from</span> <span class="py-type">decimal</span> <span class="py-kw">import</span> <span class="py-type">Decimal</span>, <span class="py-type">ROUND_HALF_UP</span>
+
+sample = <span data-py-param="SAMPLE">{{SAMPLE}}</span>
+kernel = <span data-py-param="KERNEL">{{KERNEL}}</span>
+
+
+<span class="py-kw">def</span> <span class="py-fn">show</span>(value):
+    rounded = <span class="py-fn">Decimal</span>(<span class="py-builtin">str</span>(value)).<span class="py-fn">quantize</span>(<span class="py-fn">Decimal</span>(<span class="py-string">"0.0001"</span>), rounding=<span class="py-type">ROUND_HALF_UP</span>)
+    <span class="py-kw">return</span> <span class="py-builtin">format</span>(rounded, <span class="py-string">"f"</span>).<span class="py-fn">rstrip</span>(<span class="py-string">"0"</span>).<span class="py-fn">rstrip</span>(<span class="py-string">"."</span>)
+
+
+<span class="py-kw">def</span> <span class="py-fn">sequential_mean</span>(values):
+    total = <span class="py-number">0.0</span>
+    <span class="py-kw">for</span> value <span class="py-kw">in</span> values:
+        total += value
+    <span class="py-kw">return</span> total / <span class="py-builtin">len</span>(values)
+
+
+pairs, scores = [], []
+<span class="py-kw">for</span> i, j <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-builtin">range</span>(<span class="py-builtin">len</span>(sample)), <span class="py-number">2</span>):
+    diff = sample[i] - sample[j]
+    score = (diff ** <span class="py-number">2</span>) / <span class="py-number">2.0</span> <span class="py-kw">if</span> kernel == <span class="py-string">"variance"</span> <span class="py-kw">else</span> <span class="py-builtin">abs</span>(diff)
+    pairs.<span class="py-fn">append</span>((i + <span class="py-number">1</span>, j + <span class="py-number">1</span>))
+    scores.<span class="py-fn">append</span>(score)
+    <span class="py-builtin">print</span>(f"({i + <span class="py-number">1</span>}, {j + <span class="py-number">1</span>})  核值 = {<span class="py-fn">show</span>(score)}")
+
+u_val = <span class="py-fn">sequential_mean</span>(scores)
+<span class="py-builtin">print</span>(f"共 {<span class="py-builtin">len</span>(scores)} 个无序对，U = {<span class="py-fn">show</span>(u_val)}")
+<span class="py-kw">if</span> kernel == <span class="py-string">"variance"</span>:
+    mean_x = <span class="py-fn">sequential_mean</span>(sample)
+    ss = <span class="py-builtin">sum</span>((x - mean_x) ** <span class="py-number">2</span> <span class="py-kw">for</span> x <span class="py-kw">in</span> sample)
+    s2 = ss / (<span class="py-builtin">len</span>(sample) - <span class="py-number">1</span>)
+    plugin_var = ss / <span class="py-builtin">len</span>(sample)
+    <span class="py-builtin">print</span>(f"中心化公式无偏方差 s^2 = {<span class="py-fn">show</span>(s2)}，有放回 plug-in 方差 = {<span class="py-fn">show</span>(plugin_var)}")
+</template></div>
+<p>从六个示例观测起步，自由编辑数值或切换核函数。观察单个观测变大时，哪些观测对的核柱同步跳升，并对比平方差核与绝对差核对离群值的敏感度。</p>
+<div class="controls">
+<label>样本（\(2\)–\(8\) 个数） <input autocomplete="off" id="l3-u-values" type="text" value="4.0, 7.2, 5.5, 3.1, 6.8, 9.1"/></label>
+<label>核函数 <select id="l3-u-kernel"><option value="variance">平方差的一半</option><option value="gini">绝对差（Gini 平均差）</option></select></label>
+<button id="l3-u-cards" type="button">四张卡 (1,2,5,6)</button>
+<button id="l3-u-outlier" type="button">极端值 (1,2,5,10)</button>
+<button id="l3-u-restore" type="button">恢复示例数据</button>
+</div>
+<figure><svg aria-label="各观测对的对称核值柱状图" id="l3-u-pairs-chart" role="img" style="width:100%;max-height:188px;display:block" viewBox="0 0 560 188"></svg><figcaption>每根柱对应一对不同下标的观测，虚线标出全体核值的平均 \(U_n\)。</figcaption></figure>
+<div aria-live="polite" class="result" id="l3-u-pair-result"></div>
+<details><summary>展开全部下标对核值明细</summary><div id="u-pair-detail"></div></details>
+</div>
+
+<p><strong>动手验证一次预测。</strong>点击“四张卡 (1,2,5,6)”，再点击“极端值 (1,2,5,10)”把最后一个数由 \(6\) 改为 \(10\)。第 \(4\) 个观测只出现在 \((1,4)\)、\((2,4)\)、\((3,4)\) 这三对中，其余三根柱的核值毫发未动。在平方差核下，这三根新柱跃升至 \(40.5\)、\(32\)、\(12.5\)，平均核值从 \(17/3\approx 5.6667\) 暴涨至 \(49/3\approx 16.3333\)；切换到绝对差核，平均值仅从 \(3\) 增至 \(5\)。因纵轴会随最高柱自动缩放，展开下方明细可确认未改动的三对数值保持不变。</p>
+
+<h3 id="s3-1-2">3.1.2　无偏性、精确方差与渐近正态性</h3>
+<div aria-labelledby="s3-1-thm1-head" class="mathbox" data-kind="theorem" data-title="定理 3–1 · 单样本 U 统计量的主要性质" id="s3-1-thm1" role="group"><div class="mathbox-head" id="s3-1-thm1-head"><span class="mathbox-kind">定理 3–1</span><span class="mathbox-title">单样本 \(U\) 统计量的主要性质</span></div>
+<p>设 \(U_n\) 是基于独立同分布样本 \(X_1,\ldots,X_n\) 与 \(m\) 阶对称核 \(h\) 构造的 \(U\) 统计量，估计目标为 \(\theta=\mathbb E[h(X_1,\ldots,X_m)]\)。</p>
+<ol>
+<li><strong>无偏性</strong>：对任意 \(n\ge m\)，由期望线性性与同分布性立即有 \(\mathbb E(U_n)=\theta\)。</li>
+<li><strong>精确方差</strong>：若 \(\mathbb E[h^2(X_1,\ldots,X_m)]&lt;\infty\)，定义两个 \(m\) 元下标集合恰好共享 \(c\) 个元素时核值的协方差 \(\xi_c=\operatorname{Var}\!\left(\mathbb E[h(X_1,\ldots,X_m)\mid X_1,\ldots,X_c]\right)\)（\(c=1,\ldots,m\)，完全不重合时 \(\xi_0=0\)），则
+<div class="formula">\[\operatorname{Var}(U_n)=\frac{1}{\binom{n}{m}}\sum_{c=1}^{m}\binom{m}{c}\binom{n-m}{m-c}\xi_c=\frac{m^2\xi_1}{n}+O\!\left(\frac{1}{n^2}\right).\]</div></li>
+<li><strong>渐近正态性（非退化情形）</strong>：固定核阶数 \(m\)，若 \(\mathbb E(h^2)&lt;\infty\) 且一阶投影方差 \(\xi_1&gt;0\)，则当 \(n\to\infty\) 时，
+<div class="formula">\[\sqrt{n}\,(U_n-\theta)\ \overset{d}{\longrightarrow}\ N(0,\,m^2\xi_1).\]</div></li>
+</ol>
+</div>
+
+<details class="walkthrough"><summary>展开推导：精确方差的组合计数与 Hoeffding 一阶投影分解</summary>
+<p>记 \(\mathcal I_m\) 为全部大小为 \(m\) 的下标子集集合，则 \(\operatorname{Var}(U_n)=\binom{n}{m}^{-2}\sum_{S,S'\in\mathcal I_m}\operatorname{Cov}(h(X_S),h(X_{S'}))\)。固定第一个子集 \(S\)，再选与 \(S\) 恰好交于 \(c\) 个元素的第二个子集 \(S'\)：从 \(S\) 中选 \(c\) 个公共下标有 \(\binom{m}{c}\) 种方式，从剩余 \(n-m\) 个下标中补选 \(m-c\) 个有 \(\binom{n-m}{m-c}\) 种方式（组合数不满足上标非负且不大于下标时约定为零）。当交集 \(I=S\cap S'\) 大小为 \(c\) 时，给定 \(X_I\) 后 \(X_{S\setminus I}\) 与 \(X_{S'\setminus I}\) 条件独立，由全协方差公式即得 \(\operatorname{Cov}(h(X_S),h(X_{S'}))=\operatorname{Var}(\mathbb E[h(X_S)\mid X_I])=\xi_c\)。对全部 \(\binom{n}{m}\) 个首选子集求和再除以 \(\binom{n}{m}^2\)，即得精确方差公式。</p>
+<p>渐近正态性来自 <strong>Hoeffding（Hájek）投影分解</strong>。定义一阶条件投影 \(h_1(x)=\mathbb E[h(x,X_2,\ldots,X_m)]\)，显然 \(\mathbb E[h_1(X_i)]=\theta\) 且 \(\operatorname{Var}(h_1(X_i))=\xi_1\)。构造中心化 \(U\) 统计量在独立和空间上的正交投影 \(\widehat U_n-\theta=\frac{m}{n}\sum_{i=1}^n\bigl(h_1(X_i)-\theta\bigr)\)。直接计算两者之差的方差可得 \(\operatorname{Var}(U_n-\widehat U_n)=\operatorname{Var}(U_n)-\frac{m^2\xi_1}{n}=O(n^{-2})\)，于是 \(\sqrt n(U_n-\widehat U_n)\overset{p}{\longrightarrow}0\)。因此当 \(\xi_1&gt;0\) 时，\(\sqrt n(U_n-\theta)\) 与独立同分布和 \(\frac{m}{\sqrt n}\sum_{i=1}^n(h_1(X_i)-\theta)\) 共享同一极限分布 \(N(0,m^2\xi_1)\)。</p>
+</details>
+
+<h4 id="s3-1-reading3">六根柱的平均，为什么不能按六次独立测量算标准误？</h4>
+<p>想象在新一批四位患者中，第 \(1\) 号患者的康复时间格外漫长，那么所有包含第 \(1\) 号的配对都会同步抬高。把六个核值错当成六次独立测量，就会漏掉全部共享观测带来的正协方差。回到讲义图 3–1 的四张卡片：固定配对 \((1,2)\)，其余配对中仅 \((3,4)\) 与它无交集（协方差 \(0\)）；\((1,3)\)、\((1,4)\)、\((2,3)\)、\((2,4)\) 各与它共享一张卡（协方差均为 \(\xi_1\)）；自身 \((1,2)\) 共享两张卡（方差 \(\xi_2\)）。六个首选配对计数完全相同，因此 \(\operatorname{Var}(U_4)=(4\xi_1+\xi_2)/6\)，而非独立假定下的 \(\xi_2/6\)。</p>
+<p>把样本量扩至 \(n\) 时，固定一对后完全重合仍仅 \(1\) 种，但共享一个观测的选法增长为 \(2(n-2)\) 种。尽管所有无序对共有 \(\binom{n}{2}=O(n^2)\) 项，独立抽样单位依然是 \(n\) 名受试者——只要 \(\xi_1&gt;0\)，总方差的领头项仍是 \(4\xi_1/n\)，标准误按 \(1/\sqrt n\) 而非 \(1/n\) 衰减。穷举成对组合可以充分榨干样本信息，但不能替代扩大独立样本量。</p>
+
+<div aria-labelledby="s3-1-ex2-head" class="mathbox" data-kind="example" data-title="例 3–2 · 方差核的一阶投影与渐近标准误" id="s3-1-ex2" role="group"><div class="mathbox-head" id="s3-1-ex2-head"><span class="mathbox-kind">例 3–2</span><span class="mathbox-title">方差核的一阶投影与渐近标准误</span></div>
+<p>考察二阶方差核 \(h(x,y)=(x-y)^2/2\)，设总体均值 \(\mu\)、方差 \(\sigma^2&gt;0\) 且四阶中心矩 \(\mu_4=\mathbb E(X-\mu)^4&lt;\infty\)。固定第一个观测 \(x\)，对独立的 \(X_2\) 取条件期望得</p>
+<div class="formula">\[h_1(x)=\mathbb E\!\left[\frac{(x-X_2)^2}{2}\right]=\frac{1}{2}\Bigl((x-\mu)^2+\sigma^2\Bigr).\]</div>
+<p>由此立得一阶投影方差 \(\xi_1=\operatorname{Var}(h_1(X_1))=\frac{1}{4}\operatorname{Var}\bigl((X_1-\mu)^2\bigr)=\frac{1}{4}(\mu_4-\sigma^4)\)，从而 \(m^2\xi_1=4\xi_1=\mu_4-\sigma^4\)。只要 \(\mu_4&gt;\sigma^4\)，无偏样本方差满足 \(\sqrt n(S^2-\sigma^2)\overset{d}{\longrightarrow}N(0,\mu_4-\sigma^4)\)，一阶标准误约为 \(\sqrt{(\mu_4-\sigma^4)/n}\)。在正态总体下 \(\mu_4=3\sigma^4\)，该渐近标准误恰好化简为 \(\sigma^2\sqrt{2/n}\)。</p>
+</div>
+
+<div aria-labelledby="s3-1-ex3-head" class="example mathbox" data-kind="example" data-title="例 3–3 · 乘积核何时发生一阶退化？" id="s3-1-ex3" role="group"><div class="mathbox-head" id="s3-1-ex3-head"><span class="mathbox-kind">例 3–3</span><h3 class="mathbox-title">乘积核何时发生一阶退化？</h3></div>
+<p>用乘积核 \(h(x,y)=xy\) 估计 \(\theta=\mu^2\)。给定第一个观测，一阶投影 \(h_1(X_1)=\mathbb E(X_1X_2\mid X_1)=\mu X_1\)，故 \(\xi_1=\mu^2\sigma^2\)。当 \(\mu\ne 0\) 且 \(\sigma^2&gt;0\) 时，\(\xi_1&gt;0\)，适用定理 3–1 的正态极限；但当 \(\mu=0\) 且 \(0&lt;\sigma^2&lt;\infty\) 时，\(\xi_1=0\)，一阶投影彻底消失，称该核在当前总体下发生<strong>一阶退化</strong>。展开全部交叉项可得</p>
+<div class="formula">\[(n-1)U_n=\frac{1}{n}\sum_{i\ne j}X_iX_j=n\bar X^2-\frac{1}{n}\sum_{i=1}^n X_i^2\ \overset{d}{\longrightarrow}\ \sigma^2(Z^2-1),\qquad Z\sim N(0,1).\]</div>
+<p>上式右端第一项由中心极限定理趋于 \(\sigma^2 Z^2\)，第二项由大数定律趋于 \(\sigma^2\)。退化使收敛速率由 \(n^{-1/2}\) 加速为 \(n^{-1}\)，但极限分布不再正态，而是右偏的平移卡方分布。</p>
+</div>
+
+<p><strong>退化时统计量为什么仍有波动？</strong>把乘积核放到一枚公平硬币上：令正面记为 \(+1\)、反面记为 \(-1\)，独立抛三次并平均三个两两乘积。即便先看到第一面是 \(+1\)，它与第二面的乘积仍等概率取 \(+1\) 或 \(-1\)，条件均值恒为 \(0\)；第一面为 \(-1\) 时条件均值同样为 \(0\)。这正是一阶投影消失的直观含义。</p>
+
+<figure aria-labelledby="fig-3-u-degenerate-name" class="teaching-figure" data-figure-title="一阶投影消失，核平均仍然波动" id="fig-3-u-degenerate"><div class="figure-panels"><svg aria-labelledby="u-product-grid-t u-product-grid-d" role="img" viewBox="0 0 340 244"><title id="u-product-grid-t">给定第一面时的乘积</title><desc id="u-product-grid-d">两个独立公平硬币的乘积取正负一。无论第一面为正或负，两个可能的乘积平均均为零。</desc><text fill="var(--fig-ink)" font-size="18" font-weight="650" text-anchor="start" x="10" y="23">先看第一面，乘积如何变化？</text><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="94" y="58">第二面</text><text fill="var(--fig-muted)" font-size="16" text-anchor="middle" x="175" y="58">−1</text><text fill="var(--fig-muted)" font-size="16" text-anchor="middle" x="226" y="58">+1</text><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="291" y="58">行均值</text><text fill="var(--fig-ink)" font-size="16" text-anchor="start" x="14" y="102">第一面 −1</text><rect fill="var(--fig-warm)" height="39.000" rx="4" width="46.00" x="152.00" y="78.00"></rect><text fill="var(--fig-secondary)" font-size="17" font-weight="650" text-anchor="middle" x="175" y="103">+1</text><rect fill="var(--fig-soft)" height="39.000" rx="4" width="46.00" x="203.00" y="78.00"></rect><text fill="var(--fig-primary)" font-size="17" font-weight="650" text-anchor="middle" x="226" y="103">−1</text><text fill="var(--fig-ink)" font-size="19" font-weight="650" text-anchor="middle" x="290" y="103">0</text><text fill="var(--fig-ink)" font-size="16" text-anchor="start" x="14" y="158">第一面 +1</text><rect fill="var(--fig-soft)" height="39.000" rx="4" width="46.00" x="152.00" y="134.00"></rect><text fill="var(--fig-primary)" font-size="17" font-weight="650" text-anchor="middle" x="175" y="159">−1</text><rect fill="var(--fig-warm)" height="39.000" rx="4" width="46.00" x="203.00" y="134.00"></rect><text fill="var(--fig-secondary)" font-size="17" font-weight="650" text-anchor="middle" x="226" y="159">+1</text><text fill="var(--fig-ink)" font-size="19" font-weight="650" text-anchor="middle" x="290" y="159">0</text><line stroke="var(--fig-rule)" stroke-width="1" x1="12.00" x2="325.00" y1="190.00" y2="190.00"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="start" x="14" y="218">公平硬币：同一行的两格各占一半。</text></svg>
+<svg aria-labelledby="u-product-mass-t u-product-mass-d" role="img" viewBox="0 0 340 244"><title id="u-product-mass-t">三次独立抛掷的U统计量分布</title><desc id="u-product-mass-d">三次同号的两个结果对应U等于1，其余六个等可能结果对应U等于负三分之一。</desc><text fill="var(--fig-ink)" font-size="18" font-weight="650" text-anchor="start" x="10" y="23">再抛三次，看三对乘积的平均</text><text fill="var(--fig-muted)" font-size="14" text-anchor="start" x="10" y="49">概率</text><line stroke="var(--fig-muted)" stroke-width="1" x1="44.00" x2="310.00" y1="179.00" y2="179.00"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="36" y="184">0</text><line stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1" x1="44.00" x2="310.00" y1="145.25" y2="145.25"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="36" y="150.25">¼</text><line stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1" x1="44.00" x2="310.00" y1="111.50" y2="111.50"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="36" y="116.5">½</text><line stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1" x1="44.00" x2="310.00" y1="77.75" y2="77.75"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="36" y="82.75">¾</text><line stroke="var(--fig-primary)" stroke-width="4" x1="71.00" x2="71.00" y1="179.00" y2="77.75"></line><circle cx="71.00" cy="77.75" fill="var(--fig-primary)" r="6"></circle><text fill="var(--fig-primary)" font-size="16" font-weight="650" text-anchor="start" x="83" y="73.75">6/8</text><line stroke="var(--fig-secondary)" stroke-width="4" x1="260.33" x2="260.33" y1="179.00" y2="145.25"></line><circle cx="260.33" cy="145.25" fill="var(--fig-secondary)" r="6"></circle><text fill="var(--fig-secondary)" font-size="16" font-weight="650" text-anchor="start" x="272.333" y="141.25">2/8</text><line stroke="var(--fig-muted)" stroke-width="1" x1="71.00" x2="71.00" y1="179.00" y2="183.00"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="71" y="202">−⅓</text><line stroke="var(--fig-muted)" stroke-width="1" x1="118.33" x2="118.33" y1="179.00" y2="183.00"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="118.333" y="202">0</text><line stroke="var(--fig-muted)" stroke-width="1" x1="260.33" x2="260.33" y1="179.00" y2="183.00"></line><text fill="var(--fig-muted)" font-size="15" text-anchor="middle" x="260.333" y="202">1</text><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="310" y="226">U 统计量的取值</text></svg></div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–2</span><strong id="fig-3-u-degenerate-name">一阶投影消失，核平均仍然波动</strong></span>左图两行的条件均值均为 \(0\)，得知第一面不会改变乘积的平均预测；右图直接给出三次独立抛掷所得 \(U_3\) 的精确概率质量分布，统计量本身依然存在明显变异且分布不对称。</figcaption></figure>
+
+<details class="walkthrough"><summary>列举八种硬币结果，体会核与总体共同决定是否退化</summary>
+<p>三次独立抛掷共有 \(2^3=8\) 种等可能结果：三次同号（\(+++\) 或 \(---\)）共 \(2\) 种，三个两两乘积全为 \(+1\)，均值 \(U_3=1\)；其余 \(6\) 种均有两次同号、一次异号，恰有一个乘积为 \(+1\)、两个为 \(-1\)，均值 \(U_3=-1/3\)。整体期望为 \(0\)，方差为 \(1/3\)。若把硬币改为正面概率 \(3/4\)（此时总体均值 \(\mu=1/2\ne 0\)），给定第一面时乘积的条件期望立刻变成 \(+1/2\) 或 \(-1/2\)，一阶投影不再为零。可见退化性并非核函数的孤立属性，而是由<strong>核函数与未知总体分布共同决定</strong>。</p>
+</details>
+
+<p><strong>计算复杂度与理论角色。</strong>按定义逐项枚举 \(m\) 阶 \(U\) 统计量需要 \(O(n^m)\) 次运算，当 \(n\) 较大且 \(m\ge 2\) 时直接枚举会非常耗时。许多经典 \(U\) 统计量（如样本方差、Gini 平均差、Kendall 秩相关系数与两样本秩和）都存在 \(O(n)\) 或 \(O(n\log n)\) 的快速等价算法。因此，\(U\) 统计量的核心价值在于为无偏估计与渐近理论提供统一的分析框架，而不是要求每次都在代码中暴力枚举全部组合。</p>
+
+<div aria-labelledby="quiz-1-question" class="quiz" data-answer="1" data-explanation="二阶 \(U\) 统计量按不同下标组合求和，\(5\) 个下标任选 \(2\) 个共有 \(\binom{5}{2}=10\) 对；即使其中两个观测数值相等，它们仍对应不同下标，不能去重。" id="quiz-1" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 1 题 / 共 7 题</span></div><h3 id="quiz-1-question">有 \(5\) 个独立观测，其中恰好有两个取值相同。二阶 \(U\) 统计量共对多少项核值求平均？</h3><button type="button">\(5\) 项</button><button type="button">\(10\) 项</button><button type="button">\(20\) 项</button></div>
+
+<div aria-labelledby="quiz-2-question" class="quiz" data-answer="2" data-explanation="对乘积核 \(h(x,y)=xy\)，一阶投影为 \(h_1(X_1)=\mathbb E(X_1X_2\mid X_1)=\mu X_1\)。当 \(\mu=0\) 且 \(\sigma^2&gt;0\) 时，\(\xi_1=\operatorname{Var}(\mu X_1)=0\)，一阶线性投影消失，须考察二阶退化极限 \(\sigma^2(Z^2-1)\)。" id="quiz-2" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 2 题 / 共 7 题</span></div><h3 id="quiz-2-question">对乘积核 \(h(x,y)=xy\)，当总体均值 \(\mu=0\) 且方差 \(\sigma^2&gt;0\) 时，一阶正态近似 \(\sqrt n(U_n-\theta)\overset{d}{\to}N(0,4\xi_1)\) 为何失效？</h3><button type="button">核函数失去对称性</button><button type="button">估计量 \(U_n\) 变为有偏</button><button type="button">一阶投影方差 \(\xi_1=0\)</button></div>
+</section>
+
+<section class="module" data-label="3.2" data-title="两样本 U 统计量" id="s3-2">
+<h2><span class="section-tag">3.2</span>两样本 \(U\) 统计量</h2>
+<p>在临床试验、教学干预或工业对比中，我们常常面对两组独立观测：想知道“哪一组康复更快”或“哪一种饲料增重更大”，就必须保留组别标签。若把两组混在一起算所有绝对差，组内波动与跨组差异会被混为一谈。把单样本抽卡规则自然推广为跨组抽卡——左手从 \(X\) 组抽 \(m\) 张卡，右手从 \(Y\) 组抽 \(k\) 张卡，对全部跨组组合计分取平均——便得到两样本 \(U\) 统计量。</p>
+
+<h3 id="s3-2-1">3.2.1　定义、投影分解与渐近正态</h3>
+<div aria-labelledby="s3-2-def2-head" class="mathbox" data-kind="definition" data-title="定义 3–2 · 两样本 U 统计量" id="s3-2-def2" role="group"><div class="mathbox-head" id="s3-2-def2-head"><span class="mathbox-kind">定义 3–2</span><span class="mathbox-title">两样本 \(U\) 统计量</span></div>
+<p>设 \(X_1,\ldots,X_{n_1}\overset{\mathrm{i.i.d.}}{\sim}F\) 与 \(Y_1,\ldots,Y_{n_2}\overset{\mathrm{i.i.d.}}{\sim}G\) 为两组相互独立的样本。若目标参数可表为 \(\theta=\mathbb E\bigl[h(X_1,\ldots,X_m;\,Y_1,\ldots,Y_k)\bigr]\)，其中核函数 \(h\) 对前 \(m\) 个自变量和后 \(k\) 个自变量<strong>分别对称</strong>，则对 \(n_1\ge m,\,n_2\ge k\)，定义<strong>两样本 \(U\) 统计量</strong>为</p>
+<div class="formula">\[U_{n_1,n_2}=\frac{1}{\binom{n_1}{m}\binom{n_2}{k}}\sum_{1\le i_1&lt;\cdots&lt;i_m\le n_1}\;\sum_{1\le j_1&lt;\cdots&lt;j_k\le n_2}h(X_{i_1},\ldots,X_{i_m};\,Y_{j_1},\ldots,Y_{j_k}).\]</div>
+<p>注意对称性只要求在各自组内成立，组间可以有方向。例如比较事件 \(x&lt;y\) 与 \(x&gt;y\) 指向相反，互换 \(X\) 与 \(Y\) 的角色会改变目标参数。</p>
+</div>
+
+<div aria-labelledby="s3-2-thm2-head" class="mathbox" data-kind="theorem" data-title="定理 3–2 · 两样本 U 统计量的性质" id="s3-2-thm2" role="group"><div class="mathbox-head" id="s3-2-thm2-head"><span class="mathbox-kind">定理 3–2</span><span class="mathbox-title">两样本 \(U\) 统计量的无偏性与渐近正态性</span></div>
+<p>设 \(U_{n_1,n_2}\) 为阶数 \((m,k)\) 的两样本 \(U\) 统计量，满足 \(\mathbb E(h^2)&lt;\infty\)。定义对两组的一阶投影 \(h_{1,0}(x)=\mathbb E[h(x,X_2,\ldots,X_m;\,Y_1,\ldots,Y_k)]\) 与 \(h_{0,1}(y)=\mathbb E[h(X_1,\ldots,X_m;\,y,Y_2,\ldots,Y_k)]\)，以及投影方差 \(\xi_{1,0}=\operatorname{Var}(h_{1,0}(X_1))\)、\(\xi_{0,1}=\operatorname{Var}(h_{0,1}(Y_1))\)。</p>
+<ol>
+<li><strong>无偏性</strong>：对任意 \(n_1\ge m,\,n_2\ge k\)，均有 \(\mathbb E(U_{n_1,n_2})=\theta\)。</li>
+<li><strong>Hoeffding 投影与渐近方差</strong>：随着 \(n_1,n_2\to\infty\)，两样本 \(U\) 统计量可分解为两个独立样本线性投影之和加高阶余项：
+<div class="formula">\[U_{n_1,n_2}-\theta=\frac{m}{n_1}\sum_{i=1}^{n_1}\bigl(h_{1,0}(X_i)-\theta\bigr)+\frac{k}{n_2}\sum_{j=1}^{n_2}\bigl(h_{0,1}(Y_j)-\theta\bigr)+o_p\!\left(\sqrt{\frac{1}{n_1}+\frac{1}{n_2}}\right),\]</div>
+从而 \(\operatorname{Var}(U_{n_1,n_2})=\dfrac{m^2\xi_{1,0}}{n_1}+\dfrac{k^2\xi_{0,1}}{n_2}+o\!\left(\dfrac{1}{n_1}+\dfrac{1}{n_2}\right)\)。</li>
+<li><strong>渐近正态性</strong>：若 \(\xi_{1,0}&gt;0\) 或 \(\xi_{0,1}&gt;0\)，且 \(n_1,n_2\to\infty\) 同时满足样本量比例 \(n_1/(n_1+n_2)\to\lambda\in(0,1)\)，则
+<div class="formula">\[\frac{U_{n_1,n_2}-\theta}{\sqrt{\dfrac{m^2\xi_{1,0}}{n_1}+\dfrac{k^2\xi_{0,1}}{n_2}}}\ \overset{d}{\longrightarrow}\ N(0,1).\]</div></li>
+</ol>
+</div>
+
+<p>把二元指示核 \(h(x;y)=\mathbf 1\{x&gt;y\}\) 排成 \(n_1\times n_2\) 比较矩阵，就能一眼读懂定理 3–2 的两项方差来源。固定一个 \(X_i\) 就锁定了一行，该行均值是 \(X_i\) 胜过 \(Y\) 组的比例，行均值在 \(X\) 总体中的变异给出 \(\xi_{1,0}\)；固定一个 \(Y_j\) 就锁定了一列，列均值在 \(Y\) 总体中的变异给出 \(\xi_{0,1}\)。倘若 \(Y\) 组已有上千名观测而 \(X\) 组只有 \(10\) 人，一味增加 \(Y\) 组样本只能缩小 \(\xi_{0,1}/n_2\)，却无法消除 \(\xi_{1,0}/n_1\) 这一瓶颈——要看清 \(X\) 组个体强弱的全貌，仍需增加独立的 \(X\) 组观测。</p>
+
+<h3 id="s3-2-2">3.2.2　从跨组胜出比例到秩和</h3>
+<div aria-labelledby="s3-2-ex4-head" class="example mathbox" data-kind="example" data-title="例 3–4 · Mann–Whitney U 统计量与 Wilcoxon 秩和" id="s3-2-ex4" role="group"><div class="mathbox-head" id="s3-2-ex4-head"><span class="mathbox-kind">例 3–4</span><h3 class="mathbox-title">从跨组胜出比例到 Wilcoxon 秩和</h3></div>
+<p>取核 \(h(x;y)=\mathbf 1\{x&lt;y\}\)（\(m=k=1\)），所得 <strong>Mann–Whitney \(U\) 统计量</strong> \(\frac{1}{n_1n_2}\sum_{i=1}^{n_1}\sum_{j=1}^{n_2}\mathbf 1\{X_i&lt;Y_j\}\) 无偏估计跨组概率 \(\theta=P(X&lt;Y)\)。沿相反方向统计 \(X\) 组胜出比例，记作 \(U_&gt;=\frac{1}{n_1n_2}\sum_{i,j}\mathbf 1\{X_i&gt;Y_j\}\)。当两总体连续无结值时，两方向比例之和为 \(1\)，且 \(U_&gt;\) 与合并排秩后的 \(X\) 组 <strong>Wilcoxon 秩和</strong> \(W_X=\sum_{i=1}^{n_1}R_i^X\) 满足严格线性恒等式：</p>
+<div class="formula">\[W_X=\frac{n_1(n_1+1)}{2}+n_1n_2\,U_&gt;.\]</div>
+<p>其组合意义极为直观：先只给 \(X\) 组自身排序，秩和为 \(1+\cdots+n_1=n_1(n_1+1)/2\)；随后把每个 \(Y_j\) 插入合并序列，每出现一次 \(X_i&gt;Y_j\)，该 \(X_i\) 的秩就被向后推高 \(1\) 位。在连续同分布零假设 \(H_0:F=G\) 下，记 \(N=n_1+n_2\)，有 \(\mathbb E(U_&gt;)=1/2\)、\(\xi_{1,0}=\xi_{0,1}=1/12\)，于是 \(\mathbb E(W_X)=n_1(N+1)/2\)，精确方差为 \(\operatorname{Var}(W_X)=n_1n_2(N+1)/12\)。第 5 讲将在此基础上系统展开 Wilcoxon 秩和检验与多样本推广。</p>
+</div>
+
+<div class="lab" id="lab3-cross">
+<div class="lab-heading"><h3>逐格比较：从跨组胜出比例读到合并秩和</h3><button aria-controls="code-lab3-cross" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div>
+<div class="py-panel" hidden="" id="code-lab3-cross"><div class="py-tools"><span class="py-note">当前参数 · Python 3 标准库</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-comment"># Python 3 标准库：两样本跨组比较 U 统计量与 Wilcoxon 合并秩和</span>
+x = <span data-py-param="X">{{X}}</span>
+y_base = <span data-py-param="Y_BASE">{{Y_BASE}}</span>
+shift = <span data-py-param="SHIFT">{{SHIFT}}</span>
+y = [value + shift <span class="py-kw">for</span> value <span class="py-kw">in</span> y_base]
+
+wins, ties = <span class="py-number">0</span>, <span class="py-number">0</span>
+<span class="py-builtin">print</span>(<span class="py-string">"X / Y"</span>, *y, sep=<span class="py-string">"\t"</span>)
+<span class="py-kw">for</span> xv <span class="py-kw">in</span> x:
+    row = []
+    <span class="py-kw">for</span> yv <span class="py-kw">in</span> y:
+        <span class="py-kw">if</span> xv &gt; yv:
+            row.<span class="py-fn">append</span>(<span class="py-string">"&gt;"</span>)
+            wins += <span class="py-number">1</span>
+        <span class="py-kw">elif</span> xv == yv:
+            row.<span class="py-fn">append</span>(<span class="py-string">"="</span>)
+            ties += <span class="py-number">1</span>
+        <span class="py-kw">else</span>:
+            row.<span class="py-fn">append</span>(<span class="py-string">"&lt;"</span>)
+    <span class="py-builtin">print</span>(xv, *row, sep=<span class="py-string">"\t"</span>)
+
+total = <span class="py-builtin">len</span>(x) * <span class="py-builtin">len</span>(y)
+half_ties = (wins + ties / <span class="py-number">2.0</span>) / total
+rank_sum = <span class="py-builtin">len</span>(x) * (<span class="py-builtin">len</span>(x) + <span class="py-number">1</span>) / <span class="py-number">2.0</span> + wins + ties / <span class="py-number">2.0</span>
+<span class="py-builtin">print</span>(f"{total} 对中，X &gt; Y 有 {wins} 对，相等 {ties} 对，小于 {total - wins - ties} 对。")
+<span class="py-builtin">print</span>(f"严格胜出比例 = {wins}/{total} ({wins / total:.4f})，平局计半比例 = {half_ties:.4f}，W_X = {rank_sum:g}")
+</template></div>
+<p>沿行读出 \(X=(2,4,6)\)，沿列读出平移后的 \(Y=(1+\delta,3+\delta,5+\delta,7+\delta)\)。滑动平移量 \(\delta\)，留意两数相遇形成平局（<code>=</code>）时两种比例与平均秩和的联动变化。</p>
+<div class="controls">
+<label>\(Y\) 组平移量 \(\delta\)　<output for="l3-u-shift" id="l3-u-shift-value">0</output> <input id="l3-u-shift" max="3" min="-3" step="1" type="range" value="0"/></label>
+<button id="l3-u-shift-reset" type="button">恢复 \(\delta=0\)</button>
+</div>
+<div id="u-cross-grid" style="overflow-x:auto"></div>
+<p>每格符号均按“行值 \(X\) 相对列值 \(Y\)”书写。折算平均秩时，大于计 \(1\) 分、相等计 \(0.5\) 分、小于计 \(0\) 分。</p>
+<div aria-live="polite" class="result" id="l3-u-cross-result"></div>
+</div>
+
+<p><strong>把滑块从 \(0\) 移到 \(+1\) 前，先预测哪些格子会变。</strong>默认 \(\delta=0\) 时，\(X=(2,4,6)\) 的三行分别胜出 \(1,2,3\) 次，合计 \(6\) 胜 \(6\) 负，严格胜出比例 \(1/2\)；\(X\) 组内秩和为 \(6\)，加上 \(6\) 次跨组胜出得合并秩和 \(W_X=12\)。</p>
+<details class="walkthrough"><summary>查看 \(\delta=+1\) 后的两套计分与平均秩和</summary>
+<p>当 \(\delta=+1\) 时，\(Y\) 变为 \((2,4,6,8)\)，原本恰好比对方大 \(1\) 的三个胜出格转为平局，其余九格符号不变，变为 \(3\) 胜、\(3\) 平、\(6\) 负。严格胜出比例降至 \(3/12=0.25\)，平局计半分则为 \(4.5/12=0.375\)。直接对合并样本 \((2,2,4,4,6,6,8)\) 赋平均秩，\(X\) 中的三个数分别与同名 \(Y\) 共享第 \(1\text{–}2\)、\(3\text{–}4\)、\(5\text{–}6\) 位，平均秩为 \(1.5, 3.5, 5.5\)，总和 \(10.5=6+4.5\)。因此解读跨组胜出率前，务必明确并列值是否计半分。</p>
+</details>
+
+<div class="note"><strong>结值与处理规则。</strong> 存在离散并列（结值）时，\(P(X&gt;Y)+P(X&lt;Y)=1-P(X=Y)\)。按平均秩处理并列时，秩和换算对应的估计目标是 \(P(X&gt;Y)+\tfrac{1}{2}P(X=Y)\)。无结精确方差公式 \(n_1n_2(N+1)/12\) 依赖连续分布前提；出现结值时应采用带结修正的方差或条件精确置换分布（详见第 5 讲 5.1.2 节）。</div>
+
+<p><strong>实例演示：两种饲料下的白鼠增重对比。</strong>为评估 A、B 两种饲料对白鼠增重的影响，分别用 A 饲料喂养 \(12\) 只白鼠、B 饲料喂养 \(11\) 只白鼠，测得一段时间后的体重增加量如下表所示。我们统一沿“A 组增重较大”的方向构造两样本 \(U\) 统计量与条件置换检验。</p>
+
+<div class="table-scroll"><table><caption>表 3–2　两种饲料喂养白鼠的体重增加量（单位：克）</caption><tbody><tr><th scope="row">A 组（\(n_1=12\)）</th><td>\(134,\,146,\,148,\,139,\,114,\,116,\,105,\,132,\,135,\,129,\,130,\,132\)</td></tr><tr><th scope="row">B 组（\(n_2=11\)）</th><td>\(70,\,118,\,102,\,105,\,107,\,85,\,94,\,123,\,98,\,100,\,96\)</td></tr></tbody></table></div>
+
+<p>逐一比较全部 \(12\times 11=132\) 个跨组配对，A 组有 \(124\) 胜、\(1\) 平（两组各有一只 \(105\) 克）、\(7\) 负。随机抽取两组各一只白鼠，在这批样本中 A 组严格胜出的比例为 \(124/132\approx 0.9394\)；平局计半分则为 \(124.5/132\approx 0.9432\)。这两个效应量直观刻画了差异的方向与幅度。</p>
+
+<figure aria-labelledby="fig-3-rat-permutation-name" class="teaching-figure" data-figure-title="白鼠增重：从原始数据到精确置换分布" id="fig-3-rat-permutation"><div class="figure-panels"><svg aria-labelledby="u-rat-data-t u-rat-data-d" role="img" viewBox="0 0 340 244"><title id="u-rat-data-t">两组增重的点图</title><desc id="u-rat-data-d">A组十二只，B组十一只；圆点和菱形分别表示两种饲料，在相同的克数轴上比较。相近的点上下错开；两个组各有一只增重105克。</desc><text fill="var(--fig-ink)" font-size="18" font-weight="650" text-anchor="start" x="10" y="23">原始观测：每个记号是一只白鼠</text><line stroke="var(--fig-rule)" stroke-width="1" x1="52.00" x2="323.00" y1="90.00" y2="90.00"></line><text fill="var(--fig-ink)" font-size="15" text-anchor="start" x="8" y="95">A 组</text><circle cx="178.80" cy="90.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="206.88" cy="90.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="213.12" cy="80.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="253.68" cy="90.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="256.80" cy="80.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="263.04" cy="100.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="263.04" cy="70.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="269.28" cy="90.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="272.40" cy="80.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="284.88" cy="90.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="306.72" cy="90.00" fill="var(--fig-primary)" r="4.4"></circle><circle cx="312.96" cy="80.00" fill="var(--fig-primary)" r="4.4"></circle><line stroke="var(--fig-rule)" stroke-width="1" x1="52.00" x2="323.00" y1="150.00" y2="150.00"></line><text fill="var(--fig-ink)" font-size="15" text-anchor="start" x="8" y="155">B 组</text><path d="M69.60 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M116.40 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M144.48 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M150.72 135.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M156.96 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M163.20 135.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M169.44 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M178.80 135.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M185.04 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M219.36 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><path d="M234.96 145.00l5 5 -5 5 -5 -5z" fill="var(--fig-secondary)"></path><line stroke="var(--fig-muted)" stroke-dasharray="3 4" stroke-width="1" x1="178.80" x2="178.80" y1="53.00" y2="158.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="178.8" y="49">105 克，两组各一只</text><line stroke="var(--fig-muted)" stroke-width="1" x1="52.00" x2="324.00" y1="181.00" y2="181.00"></line><line stroke="var(--fig-muted)" stroke-width="1" x1="69.60" x2="69.60" y1="181.00" y2="185.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="69.6" y="203">70</text><line stroke="var(--fig-muted)" stroke-width="1" x1="132.00" x2="132.00" y1="181.00" y2="185.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="132" y="203">90</text><line stroke="var(--fig-muted)" stroke-width="1" x1="194.40" x2="194.40" y1="181.00" y2="185.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="194.4" y="203">110</text><line stroke="var(--fig-muted)" stroke-width="1" x1="256.80" x2="256.80" y1="181.00" y2="185.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="256.8" y="203">130</text><line stroke="var(--fig-muted)" stroke-width="1" x1="319.20" x2="319.20" y1="181.00" y2="185.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="319.2" y="203">150</text><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="324" y="229">增重（克）</text></svg>
+<svg aria-labelledby="u-rat-null-t u-rat-null-d" role="img" viewBox="0 0 340 244"><title id="u-rat-null-t">精确置换秩和直方图</title><desc id="u-rat-null-d">固定23个增重的平均秩并重排12个A标签。以5为箱宽汇总1352078种分组，期望秩和为144。观测202.5，与其关于144对称的85.5划出双侧极端集合；每尾各含50种分组。</desc><text fill="var(--fig-ink)" font-size="18" font-weight="650" text-anchor="start" x="10" y="23">标签重排：A 组秩和的分布</text><text fill="var(--fig-muted)" font-size="14" text-anchor="start" x="10" y="49">分组比例（每箱 5 个秩和单位）</text><line stroke="var(--fig-muted)" stroke-width="1" x1="47.00" x2="324.00" y1="179.00" y2="179.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="42" y="184">0%</text><line stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1" x1="47.00" x2="324.00" y1="125.50" y2="125.50"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="42" y="130.5">6%</text><line stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1" x1="47.00" x2="324.00" y1="72.00" y2="72.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="end" x="42" y="77">12%</text><rect fill="var(--fig-primary)" height="0.001" rx="0" width="9.29" x="47.30" y="179.00"></rect><rect fill="var(--fig-primary)" height="0.020" rx="0" width="9.29" x="57.19" y="178.98"></rect><rect fill="var(--fig-primary)" height="0.114" rx="0" width="9.29" x="67.09" y="178.89"></rect><rect fill="var(--fig-primary)" height="0.479" rx="0" width="9.29" x="76.98" y="178.52"></rect><rect fill="var(--fig-primary)" height="1.486" rx="0" width="9.29" x="86.87" y="177.51"></rect><rect fill="var(--fig-primary)" height="3.911" rx="0" width="9.29" x="96.76" y="175.09"></rect><rect fill="var(--fig-primary)" height="8.699" rx="0" width="9.29" x="106.66" y="170.30"></rect><rect fill="var(--fig-primary)" height="17.020" rx="0" width="9.29" x="116.55" y="161.98"></rect><rect fill="var(--fig-primary)" height="29.579" rx="0" width="9.29" x="126.44" y="149.42"></rect><rect fill="var(--fig-primary)" height="46.150" rx="0" width="9.29" x="136.34" y="132.85"></rect><rect fill="var(--fig-primary)" height="65.310" rx="0" width="9.29" x="146.23" y="113.69"></rect><rect fill="var(--fig-primary)" height="83.950" rx="0" width="9.29" x="156.12" y="95.05"></rect><rect fill="var(--fig-primary)" height="98.846" rx="0" width="9.29" x="166.01" y="80.15"></rect><rect fill="var(--fig-primary)" height="106.297" rx="0" width="9.29" x="175.91" y="72.70"></rect><rect fill="var(--fig-primary)" height="105.057" rx="0" width="9.29" x="185.80" y="73.94"></rect><rect fill="var(--fig-primary)" height="94.931" rx="0" width="9.29" x="195.69" y="84.07"></rect><rect fill="var(--fig-primary)" height="78.674" rx="0" width="9.29" x="205.59" y="100.33"></rect><rect fill="var(--fig-primary)" height="59.422" rx="0" width="9.29" x="215.48" y="119.58"></rect><rect fill="var(--fig-primary)" height="40.839" rx="0" width="9.29" x="225.37" y="138.16"></rect><rect fill="var(--fig-primary)" height="25.362" rx="0" width="9.29" x="235.26" y="153.64"></rect><rect fill="var(--fig-primary)" height="14.091" rx="0" width="9.29" x="245.16" y="164.91"></rect><rect fill="var(--fig-primary)" height="6.963" rx="0" width="9.29" x="255.05" y="172.04"></rect><rect fill="var(--fig-primary)" height="2.968" rx="0" width="9.29" x="264.94" y="176.03"></rect><rect fill="var(--fig-primary)" height="1.093" rx="0" width="9.29" x="274.84" y="177.91"></rect><rect fill="var(--fig-primary)" height="0.319" rx="0" width="9.29" x="284.73" y="178.68"></rect><rect fill="var(--fig-primary)" height="0.074" rx="0" width="9.29" x="294.62" y="178.93"></rect><rect fill="var(--fig-primary)" height="0.011" rx="0" width="9.29" x="304.51" y="178.99"></rect><rect fill="var(--fig-primary)" height="0.001" rx="0" width="9.29" x="314.41" y="179.00"></rect><line stroke="var(--fig-secondary)" stroke-dasharray="4 3" stroke-width="1.5" x1="67.78" x2="67.78" y1="85.00" y2="184.00"></line><text fill="var(--fig-secondary)" font-size="14" text-anchor="middle" x="67.775" y="202">85.5</text><line stroke="var(--fig-muted)" stroke-dasharray="4 3" stroke-width="1.5" x1="183.52" x2="183.52" y1="68.00" y2="184.00"></line><text fill="var(--fig-muted)" font-size="14" text-anchor="middle" x="183.521" y="202">144</text><line stroke="var(--fig-secondary)" stroke-dasharray="4 3" stroke-width="1.5" x1="299.27" x2="299.27" y1="85.00" y2="184.00"></line><text fill="var(--fig-secondary)" font-size="14" text-anchor="middle" x="299.268" y="202">202.5</text><text fill="var(--fig-secondary)" font-size="14" text-anchor="middle" x="76.775" y="78">左尾 50</text><text fill="var(--fig-secondary)" font-size="14" text-anchor="middle" x="299.268" y="78">右尾 50</text><text fill="var(--fig-muted)" font-size="15" text-anchor="end" x="324" y="229">A 组秩和</text></svg></div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–3</span><strong id="fig-3-rat-permutation-name">白鼠增重：从原始数据到精确置换分布</strong></span>左图展示每只白鼠的原始增重；右图固定全部 \(23\) 个观测的平均秩，穷举 \(\binom{23}{12}=1{,}352{,}078\) 种饲料标签分配得到精确置换分布。实测 A 组秩和 \(202.5\) 偏离期望 \(144\) 达 \(58.5\)，双侧同样或更极端的分组两端各仅 \(50\) 种。</figcaption></figure>
+
+<details class="walkthrough"><summary>在同分布假设下，\(W_A=202.5\) 有多罕见？</summary>
+<p>在个体独立且两组同分布的零假设下，给定全部 \(23\) 个观测的平均秩后，从中抽取 \(12\) 个作为 A 组的全部 \(\binom{23}{12}=1{,}352{,}078\) 种分配等可能。实测 A 组秩和为 \(W_A=\frac{12\times 13}{2}+124.5=202.5\)，零假设下期望为 \(\frac{12\times 24}{2}=144\)，偏离中心 \(|202.5-144|=58.5\)。按与中心绝对距离定义双侧极端事件，精确枚举显示右尾（\(W_A\ge 202.5\)）与左尾（\(W_A\le 85.5\)）各有 \(50\) 种分组，条件精确双侧 \(p=100/1{,}352{,}078\approx 7.40\times 10^{-5}\)。如此微小的 \(p\) 值提供了反对同分布假设的极强证据；该置换方法直接保留了 \(105\) 克处的结值结构，无需依赖无结近似。若要进一步把差异归因于饲料因果效应，则需依赖实验当初对白鼠的随机分组设计。</p>
+</details>
+
+<div aria-labelledby="quiz-3-question" class="quiz" data-answer="0" data-explanation="两组各 \(2\) 个观测，跨组共 \(4\) 对：\(X=1\) 胜 \(0\) 次，\(X=4\) 胜 \(2\) 次（大于 \(2\) 和 \(3\)），无结值。因此严格胜出比例 \(U_&gt;=2/4=1/2\)，\(X\) 组合并秩和 \(W_X=\frac{2\times 3}{2}+2=5\)（亦即 \(1+4=5\)）。" id="quiz-3" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 3 题 / 共 7 题</span></div><h3 id="quiz-3-question">设两独立样本 \(X=(1,4)\) 与 \(Y=(2,3)\)，则跨组严格胜出比例 \(U_&gt;\) 与 \(X\) 组合并秩和 \(W_X\) 分别为多少？</h3><button type="button">\(1/2\) 与 \(5\)</button><button type="button">\(1/2\) 与 \(3\)</button><button type="button">\(1\) 与 \(5\)</button></div>
+
+<h4 id="s3-2-bridge">从解析投影走向重抽样：为什么还需要自助法？</h4>
+<p>回顾 3.1–3.2 节，\(U\) 统计量通过对称组合核构造出无偏、低方差的点估计，并借助 Hoeffding 投影给出了简洁的渐近方差公式 \(m^2\xi_1/n\) 与 \(m^2\xi_{1,0}/n_1+k^2\xi_{0,1}/n_2\)。然而把这套解析工具推向更广泛的实际估计问题时，很快会撞上三道现实壁垒：</p>
+<ul>
+<li><strong>解析方差依赖未知总体，甚至难写闭式</strong>：即便如方差核的一阶方差 \(\mu_4-\sigma^4\) 也依赖未知四阶矩，样本中位数的渐近方差依赖未知中位数处的密度 \(f(m)\)，而对于相关系数、截尾均值、分位数比值、回归系数或高阶非线性泛函，逐一推导解析投影方差往往极其繁琐。</li>
+<li><strong>小样本偏斜与核退化风险</strong>：正如例 3–3 所示，当核发生退化（\(\xi_1=0\)）或样本量有限且总体严重偏态时，依赖一阶正态近似构造对称区间 \(\widehat\theta\pm z_{1-\alpha/2}\widehat{\mathrm{se}}\) 可能带来显著覆盖偏差。</li>
+<li><strong>区间与同时推断需要完整抽样分布</strong>：仅仅知道点估计的标准误还不足以刻画分布的不对称尾部，也难以处理高维同时检验的联合极大值临界值。</li>
+</ul>
+<p>此时自然涌现一个极具颠覆性的思路：既然经验分布 \(\widehat F_n\) 是未知总体 \(F\) 的忠实非参数替身，与其绞尽脑汁把抽样分布的解析方差算出来，不如直接<strong>用计算机从 \(\widehat F_n\) 中反复有放回重抽样，把统计量的整个抽样分布“模拟出来”</strong>。这正是下一节 Efron 自助法（Bootstrap）的核心跃迁。</p>
+</section>
+
+<section class="module" data-label="3.3" data-title="自助法" id="s3-3">
+<h2><span class="section-tag">3.3</span>自助法</h2>
+<p>一组观测只给出一个样本中位数、一个相关系数或一个 \(U\) 统计量。如果把整个抽样过程独立重做一遍，这个估计值会晃动多少？现实中我们通常无法回到未知总体 \(F\) 反复重新取样；Bradley Efron（1979）提出的<strong>自助法（Bootstrap）</strong>用已经到手的原始数据构造出一个可以反复抽样的替代总体，用算力换取了免解析推导的通用不确定性量化。</p>
+<p>想象把五个观测分别写在五张签上放进布袋：每次抽一张、抄下数值、<strong>放回并摇匀</strong>，抽满五次后算出这五个数的中位数，在数轴上点一个点；再重新抽满五次、点第二个点。第一轮五个读数彼此不同，反映的是<strong>个体之间的差异</strong>；重复上千轮画出的许多个点彼此不同，反映的则是<strong>重复抽样导致估计量本身的波动</strong>。自助标准误与自助置信区间衡量的正是后一种波动。</p>
+
+<h3 id="s3-3-1">3.3.1　用经验分布模拟总体</h3>
+<div aria-labelledby="s3-3-def3-head" class="mathbox" data-kind="definition" data-title="定义 3–3 · 非参数自助样本与自助 Plug-in 原理" id="s3-3-def3" role="group"><div class="mathbox-head" id="s3-3-def3-head"><span class="mathbox-kind">定义 3–3</span><span class="mathbox-title">非参数自助样本与自助 Plug-in 原理</span></div>
+<p>设原始样本 \(X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)，目标参数为 \(\theta=T(F)\)，原估计量为 \(\widehat\theta_n=\widehat\theta(X_1,\ldots,X_n)\)。给每个样本观测点赋予 \(1/n\) 的离散概率质量，构成经验分布 \(\widehat F_n\)。给定原数据，从 \(\widehat F_n\) 中独立抽取 \(n\) 次（等价于从原始 \(n\) 个下标中有放回均匀随机抽取 \(n\) 次），即得规模仍为 \(n\) 的<strong>非参数自助样本</strong>与<strong>自助统计量</strong>：</p>
+<div class="formula">\[\widehat F_n=\frac{1}{n}\sum_{i=1}^n\delta_{X_i},\qquad X_1^*,\ldots,X_n^*\mid (X_1,\ldots,X_n)\ \overset{\mathrm{i.i.d.}}{\sim}\ \widehat F_n,\qquad \widehat\theta_n^*=\widehat\theta(X_1^*,\ldots,X_n^*).\]</div>
+<p><strong>自助 Plug-in 原理</strong>断言：在适当正则条件下，自助世界中 \(\widehat\theta_n^*\) 围绕原估计 \(\widehat\theta_n\) 的条件分布，可以近似现实世界中 \(\widehat\theta_n\) 围绕总体真值 \(\theta\) 的真实抽样分布。</p>
+</div>
+
+<figure aria-labelledby="fig-3-boot-world-name" class="teaching-figure" data-figure-title="现实世界与自助世界的平行路径" id="fig-3-boot-world"><div class="figure-panels"><svg aria-labelledby="f34a-t f34a-d" fill="var(--fig-ink)" role="img" viewBox="0 0 340 236" xmlns="http://www.w3.org/2000/svg">
+  <title id="f34a-t">现实世界抽样与自助世界重抽样的平行路径</title>
+  <desc id="f34a-d">上行展示从未知总体 F 抽取原始样本并计算估计量；下行展示以经验分布替代总体，有放回重抽样构造条件分布以近似真实抽样分布。</desc>
+  <text font-size="16" font-weight="650" x="12" y="22">现实世界与自助世界的平行路径</text>
+  <rect x="12" y="42" width="88" height="48" rx="5" fill="var(--fig-soft)" stroke="var(--fig-primary)" stroke-width="1.4"/>
+  <text font-size="13.5" font-weight="650" text-anchor="middle" x="56" y="62">未知总体 F</text>
+  <text font-size="11.5" fill="var(--fig-muted)" text-anchor="middle" x="56" y="80">目标 θ = T(F)</text>
+  <line x1="100" y1="66" x2="122" y2="66" stroke="var(--fig-primary)" stroke-width="1.5"/>
+  <path d="M118 62.5 l5 3.5 -5 3.5" fill="none" stroke="var(--fig-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-size="10.5" fill="var(--fig-muted)" text-anchor="middle" x="112" y="57">抽样</text>
+  <rect x="126" y="42" width="88" height="48" rx="5" fill="var(--fig-soft)" stroke="var(--fig-primary)" stroke-width="1.4"/>
+  <text font-size="13.5" font-weight="650" text-anchor="middle" x="170" y="62">原始样本 X</text>
+  <text font-size="11.5" fill="var(--fig-muted)" text-anchor="middle" x="170" y="80">样本量 n</text>
+  <line x1="214" y1="66" x2="236" y2="66" stroke="var(--fig-primary)" stroke-width="1.5"/>
+  <path d="M232 62.5 l5 3.5 -5 3.5" fill="none" stroke="var(--fig-primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-size="10.5" fill="var(--fig-muted)" text-anchor="middle" x="226" y="57">估计</text>
+  <rect x="240" y="42" width="88" height="48" rx="5" fill="var(--fig-soft)" stroke="var(--fig-primary)" stroke-width="1.4"/>
+  <text font-size="13.5" font-weight="650" text-anchor="middle" x="284" y="62">统计量 θ̂</text>
+  <text font-size="11.5" fill="var(--fig-muted)" text-anchor="middle" x="284" y="80">真实分布 J<tspan baseline-shift="sub" font-size="75%">n</tspan></text>
+  <path d="M170 90 V113 H56 V135" fill="none" stroke="var(--fig-secondary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M52.5 131 l3.5 5 3.5 -5" fill="none" stroke="var(--fig-secondary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-size="11.5" fill="var(--fig-secondary)" font-weight="600" text-anchor="start" x="178" y="114">插入经验分布 F̂<tspan baseline-shift="sub" font-size="75%">n</tspan></text>
+  <rect x="12" y="138" width="88" height="48" rx="5" fill="var(--fig-warm)" stroke="var(--fig-secondary)" stroke-width="1.4"/>
+  <text font-size="13.5" font-weight="650" text-anchor="middle" x="56" y="158">经验分布 F̂<tspan baseline-shift="sub" font-size="75%">n</tspan></text>
+  <text font-size="11.5" fill="var(--fig-muted)" text-anchor="middle" x="56" y="176">每点权重 1/n</text>
+  <line x1="100" y1="162" x2="122" y2="162" stroke="var(--fig-secondary)" stroke-width="1.5"/>
+  <path d="M118 158.5 l5 3.5 -5 3.5" fill="none" stroke="var(--fig-secondary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-size="10.5" fill="var(--fig-muted)" text-anchor="middle" x="112" y="153">重抽</text>
+  <rect x="126" y="138" width="88" height="48" rx="5" fill="var(--fig-warm)" stroke="var(--fig-secondary)" stroke-width="1.4"/>
+  <text font-size="13.5" font-weight="650" text-anchor="middle" x="170" y="158">自助样本 X<tspan baseline-shift="super" font-size="75%">*</tspan></text>
+  <text font-size="11.5" fill="var(--fig-muted)" text-anchor="middle" x="170" y="176">有放回重复 B 轮</text>
+  <line x1="214" y1="162" x2="236" y2="162" stroke="var(--fig-secondary)" stroke-width="1.5"/>
+  <path d="M232 158.5 l5 3.5 -5 3.5" fill="none" stroke="var(--fig-secondary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-size="10.5" fill="var(--fig-muted)" text-anchor="middle" x="226" y="153">重算</text>
+  <rect x="240" y="138" width="88" height="48" rx="5" fill="var(--fig-warm)" stroke="var(--fig-secondary)" stroke-width="1.4"/>
+  <text font-size="13.5" font-weight="650" text-anchor="middle" x="284" y="158">自助估计 θ̂<tspan baseline-shift="super" font-size="75%">*</tspan></text>
+  <text font-size="11.5" fill="var(--fig-muted)" text-anchor="middle" x="284" y="176">条件分布 J<tspan baseline-shift="sub" font-size="75%">n</tspan><tspan baseline-shift="super" font-size="75%">*</tspan></text>
+  <line x1="12" y1="201" x2="328" y2="201" stroke="var(--fig-rule)" stroke-width="1"/>
+  <text font-size="12" fill="var(--fig-muted)" x="12" y="220">以 θ̂<tspan baseline-shift="super" font-size="75%">*</tspan> 围绕 θ̂ 的波动，近似 θ̂ 围绕真值 θ 的波动</text>
+</svg>
+<svg aria-labelledby="f34b-t f34b-d" fill="var(--fig-ink)" role="img" viewBox="0 0 340 236" xmlns="http://www.w3.org/2000/svg">
+  <title id="f34b-t">有放回抽样中单个观测被遗漏的概率</title>
+  <desc id="f34b-d">当样本量 n 从 2 增至 30 时，单个观测在一轮自助样本中一次也未被抽中的概率 (1−1/n)^n 单调递增并趋近 e^(−1) 约 0.368。</desc>
+  <text font-size="16" font-weight="650" x="12" y="22">每轮重抽，约多少观测被遗漏？</text>
+  <text font-size="12.5" fill="var(--fig-muted)" x="46" y="42">遗漏概率 (1 − 1/n)<tspan baseline-shift="super" font-size="75%">n</tspan></text>
+  <line x1="46.0" y1="176.0" x2="312.0" y2="176.0" stroke="var(--fig-muted)" stroke-width="1.1"/>
+  <line x1="46.0" y1="114.0" x2="312.0" y2="114.0" stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1"/>
+  <line x1="46.0" y1="52.0" x2="312.0" y2="52.0" stroke="var(--fig-rule)" stroke-dasharray="3 4" stroke-width="1"/>
+  <line x1="46.0" y1="52.0" x2="46.0" y2="176.0" stroke="var(--fig-muted)" stroke-width="1.1"/>
+  <text font-size="12" fill="var(--fig-muted)" text-anchor="end" x="39" y="180.0">0</text>
+  <text font-size="12" fill="var(--fig-muted)" text-anchor="end" x="39" y="118.0">0.25</text>
+  <text font-size="12" fill="var(--fig-muted)" text-anchor="end" x="39" y="56.0">0.50</text>
+  <line x1="46.0" y1="84.8" x2="312.0" y2="84.8" stroke="var(--fig-secondary)" stroke-dasharray="5 3" stroke-width="1.5"/>
+  <text font-size="12" font-weight="650" fill="var(--fig-secondary)" text-anchor="end" x="312.0" y="77.8">极限 e<tspan baseline-shift="super" font-size="75%">−1</tspan> ≈ 0.368</text>
+  <polyline points="46.0,114.0 55.5,102.5 65.0,97.5 74.5,94.7 84.0,92.9 93.5,91.7 103.0,90.8 112.5,90.1 122.0,89.5 131.5,89.1 141.0,88.7 150.5,88.4 160.0,88.1 169.5,87.9 179.0,87.7 188.5,87.5 198.0,87.4 207.5,87.2 217.0,87.1 226.5,87.0 236.0,86.9 245.5,86.8 255.0,86.7 264.5,86.6 274.0,86.5 283.5,86.5 293.0,86.4 302.5,86.4 312.0,86.3" fill="none" stroke="var(--fig-primary)" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="46.0" cy="114.0" r="3.1" fill="var(--fig-primary)"/>
+  <circle cx="74.5" cy="94.7" r="4.0" fill="var(--fig-secondary)"/>
+  <circle cx="122.0" cy="89.5" r="3.1" fill="var(--fig-primary)"/>
+  <circle cx="217.0" cy="87.1" r="3.1" fill="var(--fig-primary)"/>
+  <circle cx="312.0" cy="86.3" r="3.1" fill="var(--fig-primary)"/>
+  <line x1="79.5" y1="98.7" x2="106.5" y2="118.7" stroke="var(--fig-secondary)" stroke-width="1.1"/>
+  <text font-size="12" font-weight="600" fill="var(--fig-secondary)" x="109.5" y="125.7">n = 5 时 0.328</text>
+  <line x1="46.0" y1="176.0" x2="46.0" y2="180.0" stroke="var(--fig-muted)" stroke-width="1"/><text font-size="12" fill="var(--fig-muted)" text-anchor="middle" x="46.0" y="194.0">2</text>
+  <line x1="74.5" y1="176.0" x2="74.5" y2="180.0" stroke="var(--fig-muted)" stroke-width="1"/><text font-size="12" fill="var(--fig-muted)" text-anchor="middle" x="74.5" y="194.0">5</text>
+  <line x1="122.0" y1="176.0" x2="122.0" y2="180.0" stroke="var(--fig-muted)" stroke-width="1"/><text font-size="12" fill="var(--fig-muted)" text-anchor="middle" x="122.0" y="194.0">10</text>
+  <line x1="217.0" y1="176.0" x2="217.0" y2="180.0" stroke="var(--fig-muted)" stroke-width="1"/><text font-size="12" fill="var(--fig-muted)" text-anchor="middle" x="217.0" y="194.0">20</text>
+  <line x1="312.0" y1="176.0" x2="312.0" y2="180.0" stroke="var(--fig-muted)" stroke-width="1"/><text font-size="12" fill="var(--fig-muted)" text-anchor="middle" x="312.0" y="194.0">30</text>
+  <text font-size="12" fill="var(--fig-muted)" text-anchor="end" x="312.0" y="220">样本量 n（其余约 63.2% 观测至少入选一次）</text>
+</svg></div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–4</span><strong id="fig-3-boot-world-name">现实世界与自助世界的平行路径</strong></span>左图展示“未知总体 \(F\) → 原始样本 → \(\widehat\theta\)”与“经验分布 \(\widehat F_n\) → 自助样本 → \(\widehat\theta^*\)”的平行对应；右图绘出单轮有放回抽样中任意特定观测完全未被抽中的概率 \((1-1/n)^n\)，随样本量增大趋近 \(e^{-1}\approx 36.8\%\)（这些未被抽中的“袋外观测”将在第 8 讲随机森林中再次发挥妙用）。</figcaption></figure>
+
+<div class="table-scroll"><table><caption>表 3–3　现实世界抽样与自助世界重抽样的平行对照</caption><thead><tr><th scope="col">对比维度</th><th scope="col">现实世界（不可直接重复）</th><th scope="col">自助世界（计算机可重复模拟）</th></tr></thead><tbody>
+<tr><th scope="row">抽样总体</th><td>未知真实分布 \(F\)</td><td>已知经验分布 \(\widehat F_n\)（每个下标质量 \(1/n\)）</td></tr>
+<tr><th scope="row">单轮操作</th><td>独立观察 \(n\) 个新个体，计算 \(\widehat\theta_n\)</td><td>有放回抽取 \(n\) 个下标，完整重算同一统计量 \(\widehat\theta_n^*\)</td></tr>
+<tr><th scope="row">波动中心</th><td>未知总体真值 \(\theta=T(F)\)</td><td>原始样本估计值 \(\widehat\theta_n\)</td></tr>
+<tr><th scope="row">抽样分布</th><td>真实分布 \(J_n\)（通常未知）</td><td>条件分布 \(J_n^*\)（以 \(B\) 次模拟直方图逼近）</td></tr>
+</tbody></table></div>
+
+<p><strong>先手算一轮，再看直方图。</strong>取五个观测 \(2, 4, 10, 9, 1\)，依次编号为 \(1\) 到 \(5\)。原样本中位数是 \(4\)，均值是 \(5.2\)。假设第一轮有放回抽到了下标 \((5, 2, 2, 4, 5)\)，抄下对应读数得到 \((1, 4, 4, 9, 1)\)，排序为 \((1, 1, 4, 4, 9)\)，于是这一轮的自助中位数为 \(4\)，自助均值为 \(19/5=3.8\)。</p>
+
+<figure aria-labelledby="fig-3-bootstrap-draw-name" class="teaching-figure" data-figure-title="五次有放回抽样如何产生一个中位数" id="fig-3-bootstrap-draw"><div class="figure-panels">
 <svg aria-labelledby="boot-usage-title boot-usage-desc" fill="var(--fig-ink, #172e36)" role="img" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
   <title id="boot-usage-title">五个观测的抽中次数</title><desc id="boot-usage-desc">原观测 2、4、10、9、1 分别出现 0、2、0、1、2 次；空心圈表示遗漏。</desc>
   <text fill="var(--fig-ink, #172e36)" font-size="17" font-weight="650" text-anchor="start" x="12" y="23">原样本中哪些观测被抽到？</text>
@@ -87,20 +412,70 @@
   <line stroke="var(--fig-secondary, #855b1c)" stroke-width="1.4" x1="193" x2="193" y1="176" y2="188"></line>
   <text fill="var(--fig-secondary, #855b1c)" font-size="16" font-weight="650" text-anchor="middle" x="193" y="207">中位数 = 4</text>
 </svg>
+</div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–5</span><strong id="fig-3-bootstrap-draw-name">五次有放回抽样如何产生一个中位数</strong></span>实心圆点标出各观测被抽中的次数，空心圈标出遗漏的观测。五次均从同一组五张签中有放回抽取，本轮留下五个读数，实际只用到三个不同下标。</figcaption></figure>
+
+<details class="walkthrough"><summary>展开精确枚举：五个观测的自助中位数为何只有五根柱？</summary>
+<p>对五个有序位置各从 \(5\) 张签中任选其一，共有 \(5^5=3125\) 种等可能结果。奇数个观测的中位数必等于这五个数之一，穷举可得自助中位数取 \(1, 2, 4, 9, 10\) 的精确频数依次为 \(181, 811, 1141, 811, 181\)。以最小值 \(1\) 为例，五次中至少三次抽到 \(1\) 才能让它居中，概率为 \(\sum_{k=3}^5\binom{5}{k}(1/5)^k(4/5)^{5-k}=181/3125\approx 5.79\%\)。因此中位数自助直方图最左端总有一根矮柱，即便将模拟次数扩大十倍也不会消失。</p>
+<p>还需注意：若原数据本身存在重复读数，重抽时必须按<strong>下标</strong>保留全部重复项，切忌对原数据去重；去重会篡改经验分布 \(\widehat F_n\) 的概率权重，扭曲所有后续区间。</p>
+</details>
+
+<h3 id="s3-3-2">3.3.2　算法、标准误与百分位数区间</h3>
+<div aria-labelledby="s3-3-alg1-head" class="mathbox" data-kind="algorithm" data-title="算法 3–1 · 非参数自助标准误与百分位数区间" id="s3-3-alg1" role="group"><div class="mathbox-head" id="s3-3-alg1-head"><span class="mathbox-kind">算法 3–1</span><span class="mathbox-title">非参数自助标准误与百分位数区间</span></div>
+<ol>
+<li>在完整原始样本上计算点估计 \(\widehat\theta\)，并依据数据生成机制明确独立抽样单位与统计量公式。</li>
+<li>对 \(b=1,2,\ldots,B\) 重复：从原始抽样单位中有放回抽取等量样本构成第 \(b\) 组自助样本，用相同公式重算 \(\widehat\theta_b^*\)。</li>
+<li>计算 \(B\) 个自助估计的样本标准差作为标准误估计 \(\widehat{\mathrm{se}}_*\)；取其升序排列后的 \(\alpha/2\) 与 \(1-\alpha/2\) 经验分位数，即得名义置信水平 \(1-\alpha\) 的<strong>百分位数置信区间</strong>：</li>
+</ol>
+<div class="formula">\[\widehat{\mathrm{se}}_*=\sqrt{\frac{1}{B-1}\sum_{b=1}^B\bigl(\widehat\theta_b^*-\overline{\theta^*}\bigr)^2},\qquad I_{\mathrm{pct}}=\bigl[q^*_{\alpha/2},\,q^*_{1-\alpha/2}\bigr].\]</div>
 </div>
-<figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–1</span><strong id="fig-bootstrap-draw-name">五次有放回抽样如何产生一个中位数</strong></span>实点各代表一次抽中，空圈标出未入选的观测。五次都从同一组签中抽取；这轮留下五个读数，却只用了三个不同下标。</figcaption>
-</figure>
-  <p>五张签上若有两张写着同一个数字，两张都要留在袋中。每张签各有 1/5 的机会，重复数字因此有更大的总质量。随手把原数据去重会改变经验分布，随后得到的每一种区间也可能跟着改变。</p>
-  <h3 id="s3-3-2">3.3.2　算法、标准误与百分位数区间</h3>
-  <div aria-labelledby="s3-3-box2-head" class="mathbox" data-kind="algorithm" data-title="自助标准误与百分位数区间" id="s3-3-box2" role="group"><div class="mathbox-head" id="s3-3-box2-head"><span class="mathbox-kind">算法</span><span class="mathbox-title">自助标准误与百分位数区间</span></div>
-    <ol><li>在完整原样本上计算估计值 \(\widehat\theta\)，固定统计量和抽样单位。</li><li>有放回抽样并重算统计量，重复 \(B\) 次，得到 \(\widehat\theta_1^*,\ldots,\widehat\theta_B^*\)。</li><li>取这 \(B\) 个值的样本标准差估计标准误。两端取经验分位数，即得名义水平 \(1-\alpha\) 的百分位数区间。</li></ol>
-    <div class="formula">\[\widehat{\mathrm{se}}_*=\sqrt{\frac{\sum_{b=1}^B(\widehat\theta_b^*-\overline{\theta^*})^2}{B-1}},\qquad I_{\rm pct}=[q^*_{\alpha/2},q^*_{1-\alpha/2}].\]</div>
-  </div>
-  <div aria-labelledby="s3-3-box3-head" class="example mathbox" data-kind="example" data-title="教材例 3.9–3.10 · 胜出概率与方差的自助区间" id="s3-3-box3" role="group"><div class="mathbox-head" id="s3-3-box3-head"><span class="mathbox-kind">教材例 3.9–3.10</span><h3 class="mathbox-title">胜出概率与方差的自助区间</h3></div><p>例 3.9 取两个独立正态总体 \(N(0,1)\) 和 \(N(1,1)\)，参数 \(P(X&lt;Y)=\Phi(1/\sqrt 2)\approx0.7602\)。教材对两组分别作组内重抽，样本估计为 0.7728，得到区间 [0.6987, 0.8427]。例 3.10 以 40 个观测估计方差，每次重抽后用分母 \(n-1\) 重算样本方差，教材报告点估计 3.5477、区间 [1.7390, 5.5055]。区间覆盖率需要在重复取得原样本的实验中评估。</p></div>
-  <div class="lab" id="lab-resample">
-    <div class="lab-heading"><h3>重抽样实验：同一组数据可以产生多少种估计？</h3><button aria-controls="code-lab-resample" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div><div class="py-panel" hidden="" id="code-lab-resample"><div class="py-tools"><span class="py-note">当前参数 · Python 3，绘图可选 Matplotlib</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""习题 3.3：给定同一组数据，有放回抽样 B 次，再计算区间。"""</span>
+
+<div aria-labelledby="s3-3-ex5-head" class="example mathbox" data-kind="example" data-title="例 3–5 · 胜出概率与总体方差的自助置信区间" id="s3-3-ex5" role="group"><div class="mathbox-head" id="s3-3-ex5-head"><span class="mathbox-kind">例 3–5</span><h3 class="mathbox-title">胜出概率与总体方差的自助置信区间</h3></div>
+<ul>
+<li><strong>两样本胜出概率 \(P(X&lt;Y)\)</strong>：设独立总体 \(X\sim N(0,1)\) 与 \(Y\sim N(1,1)\)，易知 \(X-Y\sim N(-1,2)\)，真值 \(\theta=P(X&lt;Y)=\Phi(1/\sqrt 2)\approx 0.7602\)。各自抽取 \(n_1=n_2=60\) 个样本算得两样本 \(U\) 统计量 \(U_{\mathrm{obs}}=0.7647\)；对两组分别在组内有放回重抽 \(B=2000\) 次，得自助标准误 \(\widehat{\mathrm{se}}_*=0.0435\) 与 95% 百分位数区间 \([0.6753,\,0.8459]\)，成功覆盖真值。</li>
+<li><strong>总体方差 \(\sigma^2\)</strong>：从 \(N(0,2^2)\)（真方差 \(\sigma^2=4\)）抽取 \(n=40\) 个样本，算得无偏样本方差 \(s^2=3.0197\)。每次有放回重抽 \(40\) 个观测并以分母 \(n-1\) 重算无偏方差，重复 \(B=2000\) 次，得自助标准误 \(\widehat{\mathrm{se}}_*=0.8150\) 与 95% 百分位数区间 \([1.4343,\,4.7297]\)（对比正态总体下例 3–2 的一阶理论标准误 \(\sigma^2\sqrt{2/40}\approx 0.8944\)）。单次样本的区间是否覆盖真值带有随机性，真正评估区间覆盖率需在外层重复生成多批原始样本。</li>
+</ul>
+<details class="walkthrough"><summary>例 3–5 的完整可复现 Python 脚本</summary>
+<div class="py-panel py-reference"><div class="py-tools"><span class="py-note">Python 3、NumPy、SciPy</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""例 3–5：两样本胜出概率 P(X &lt; Y) 与单样本总体方差的自助置信区间。"""</span>
 <span class="py-kw">import</span> <span class="py-type">math</span>
-<span class="py-kw">from</span> <span class="py-type">decimal</span> <span class="py-kw">import</span> Decimal, ROUND_HALF_UP
+<span class="py-kw">import</span> <span class="py-type">numpy</span> <span class="py-kw">as</span> <span class="py-type">np</span>
+<span class="py-kw">from</span> <span class="py-type">scipy</span> <span class="py-kw">import</span> <span class="py-type">stats</span>
+
+<span class="py-comment"># 1. 两样本胜出概率 theta = P(X &lt; Y)，X ~ N(0, 1), Y ~ N(1, 1)</span>
+rng_u = <span class="py-type">np</span>.random.<span class="py-fn">default_rng</span>(<span class="py-number">202603</span>)
+n1, n2, B = <span class="py-number">60</span>, <span class="py-number">60</span>, <span class="py-number">2000</span>
+x = rng_u.<span class="py-fn">normal</span>(<span class="py-number">0.0</span>, <span class="py-number">1.0</span>, size=n1)
+y = rng_u.<span class="py-fn">normal</span>(<span class="py-number">1.0</span>, <span class="py-number">1.0</span>, size=n2)
+u_obs = <span class="py-builtin">float</span>(<span class="py-type">np</span>.<span class="py-fn">mean</span>(x[:, <span class="py-kw">None</span>] &lt; y[<span class="py-kw">None</span>, :]))
+u_boot = <span class="py-type">np</span>.<span class="py-fn">array</span>([
+    <span class="py-type">np</span>.<span class="py-fn">mean</span>(rng_u.<span class="py-fn">choice</span>(x, size=n1, replace=<span class="py-kw">True</span>)[:, <span class="py-kw">None</span>]
+            &lt; rng_u.<span class="py-fn">choice</span>(y, size=n2, replace=<span class="py-kw">True</span>)[<span class="py-kw">None</span>, :])
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-builtin">range</span>(B)
+])
+ci_u = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(u_boot, [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+true_p = <span class="py-builtin">float</span>(<span class="py-type">stats</span>.norm.<span class="py-fn">cdf</span>(<span class="py-number">1.0</span> / <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(<span class="py-number">2.0</span>)))
+<span class="py-builtin">print</span>(f"P(X &lt; Y): 真值 = {true_p:.4f}, U_obs = {u_obs:.4f}, "
+      f"自助标准误 = {u_boot.<span class="py-fn">std</span>(ddof=<span class="py-number">1</span>):.4f}, 95% 区间 = [{ci_u[<span class="py-number">0</span>]:.4f}, {ci_u[<span class="py-number">1</span>]:.4f}]")
+
+<span class="py-comment"># 2. 总体方差 sigma^2 = 4，Z ~ N(0, 2^2)，n = 40</span>
+rng_v = <span class="py-type">np</span>.random.<span class="py-fn">default_rng</span>(<span class="py-number">202604</span>)
+z = rng_v.<span class="py-fn">normal</span>(<span class="py-number">0.0</span>, <span class="py-number">2.0</span>, size=<span class="py-number">40</span>)
+s2_obs = <span class="py-builtin">float</span>(<span class="py-type">np</span>.<span class="py-fn">var</span>(z, ddof=<span class="py-number">1</span>))
+s2_boot = <span class="py-type">np</span>.<span class="py-fn">array</span>([
+    <span class="py-type">np</span>.<span class="py-fn">var</span>(rng_v.<span class="py-fn">choice</span>(z, size=<span class="py-builtin">len</span>(z), replace=<span class="py-kw">True</span>), ddof=<span class="py-number">1</span>)
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-builtin">range</span>(B)
+])
+ci_s2 = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(s2_boot, [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+<span class="py-builtin">print</span>(f"总体方差: 真值 = 4.0000, s^2 = {s2_obs:.4f}, "
+      f"自助标准误 = {s2_boot.<span class="py-fn">std</span>(ddof=<span class="py-number">1</span>):.4f}, 95% 区间 = [{ci_s2[<span class="py-number">0</span>]:.4f}, {ci_s2[<span class="py-number">1</span>]:.4f}]")
+</template></div>
+</details>
+</div>
+
+<div class="lab" id="lab3-resample">
+<div class="lab-heading"><h3>重抽样实验：同一组数据可以产生多少种估计？</h3><button aria-controls="code-lab3-resample" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div>
+<div class="py-panel" hidden="" id="code-lab3-resample"><div class="py-tools"><span class="py-note">当前参数 · Python 3 标准库</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""非参数自助法重抽样实验：固定确定性随机序列，对比标准误与 95% 百分位数区间。"""</span>
+<span class="py-kw">import</span> <span class="py-type">math</span>
+<span class="py-kw">from</span> <span class="py-type">decimal</span> <span class="py-kw">import</span> <span class="py-type">Decimal</span>, <span class="py-type">ROUND_HALF_UP</span>
 
 sample = <span data-py-param="SAMPLE">{{SAMPLE}}</span>
 stat = <span data-py-param="STAT">{{STAT}}</span>
@@ -108,16 +483,14 @@ B = <span data-py-param="B">{{B}}</span>
 seed = <span data-py-param="SEED">{{SEED}}</span>
 
 
-<span class="py-kw">def</span> <span class="py-fn">uniform_numbers</span>(seed):
-    <span class="py-string">"""网页使用的 32 位线性同余序列；同一种子对应同一串下标。"""</span>
-    state = seed
+<span class="py-kw">def</span> <span class="py-fn">uniform_numbers</span>(seed_val):
+    state = seed_val
     <span class="py-kw">while</span> <span class="py-kw">True</span>:
-        state = (<span class="py-number">1664525</span> * state + <span class="py-number">1013904223</span>) % (<span class="py-number">2</span>**<span class="py-number">32</span>)
-        <span class="py-kw">yield</span> (state + <span class="py-number">0.5</span>) / (<span class="py-number">2</span>**<span class="py-number">32</span>)
+        state = (<span class="py-number">1664525</span> * state + <span class="py-number">1013904223</span>) % (<span class="py-number">2</span> ** <span class="py-number">32</span>)
+        <span class="py-kw">yield</span> (state + <span class="py-number">0.5</span>) / (<span class="py-number">2</span> ** <span class="py-number">32</span>)
 
 
 <span class="py-kw">def</span> <span class="py-fn">mean</span>(values):
-    <span class="py-comment"># 顺序累加，与网页的浮点运算顺序一致。</span>
     total = <span class="py-number">0.0</span>
     <span class="py-kw">for</span> value <span class="py-kw">in</span> values:
         total += value
@@ -126,16 +499,12 @@ seed = <span data-py-param="SEED">{{SEED}}</span>
 
 <span class="py-kw">def</span> <span class="py-fn">sample_variance</span>(values):
     center = <span class="py-fn">mean</span>(values)
-    squares = <span class="py-number">0.0</span>
-    <span class="py-kw">for</span> value <span class="py-kw">in</span> values:
-        squares += (value - center) ** <span class="py-number">2</span>
-    <span class="py-kw">return</span> squares / (<span class="py-builtin">len</span>(values) - <span class="py-number">1</span>)
+    <span class="py-kw">return</span> <span class="py-builtin">sum</span>((value - center) ** <span class="py-number">2</span> <span class="py-kw">for</span> value <span class="py-kw">in</span> values) / (<span class="py-builtin">len</span>(values) - <span class="py-number">1</span>)
 
 
 <span class="py-kw">def</span> <span class="py-fn">quantile</span>(sorted_values, p):
-    <span class="py-string">"""已升序排列的数列；在 (B−1)p 两侧的次序统计量间线性插值。"""</span>
     rank = (<span class="py-builtin">len</span>(sorted_values) - <span class="py-number">1</span>) * p
-    low, high = math.<span class="py-fn">floor</span>(rank), math.<span class="py-fn">ceil</span>(rank)
+    low, high = <span class="py-type">math</span>.<span class="py-fn">floor</span>(rank), <span class="py-type">math</span>.<span class="py-fn">ceil</span>(rank)
     <span class="py-kw">return</span> sorted_values[low] + (rank - low) * (sorted_values[high] - sorted_values[low])
 
 
@@ -145,139 +514,144 @@ seed = <span data-py-param="SEED">{{SEED}}</span>
 
 <span class="py-kw">def</span> <span class="py-fn">displayed</span>(value, places):
     unit = <span class="py-fn">Decimal</span>(<span class="py-number">1</span>).<span class="py-fn">scaleb</span>(-places)
-    <span class="py-kw">return</span> Decimal.<span class="py-fn">from_float</span>(<span class="py-builtin">float</span>(value)).<span class="py-fn">quantize</span>(unit, rounding=ROUND_HALF_UP)
+    <span class="py-kw">return</span> <span class="py-type">Decimal</span>.<span class="py-fn">from_float</span>(<span class="py-builtin">float</span>(value)).<span class="py-fn">quantize</span>(unit, rounding=<span class="py-type">ROUND_HALF_UP</span>)
 
 
 statistic, label = {
-    <span class="py-string">"</span><span class="py-string">median</span><span class="py-string">"</span>: (median, <span class="py-string">"</span><span class="py-string">中位数</span><span class="py-string">"</span>), <span class="py-string">"</span><span class="py-string">mean</span><span class="py-string">"</span>: (mean, <span class="py-string">"</span><span class="py-string">均值</span><span class="py-string">"</span>),
-    <span class="py-string">"</span><span class="py-string">variance</span><span class="py-string">"</span>: (sample_variance, <span class="py-string">"</span><span class="py-string">样本方差</span><span class="py-string">"</span>), <span class="py-string">"</span><span class="py-string">max</span><span class="py-string">"</span>: (<span class="py-builtin">max</span>, <span class="py-string">"</span><span class="py-string">最大值</span><span class="py-string">"</span>)
+    <span class="py-string">"median"</span>: (median, <span class="py-string">"中位数"</span>),
+    <span class="py-string">"mean"</span>: (mean, <span class="py-string">"均值"</span>),
+    <span class="py-string">"variance"</span>: (sample_variance, <span class="py-string">"样本方差"</span>),
+    <span class="py-string">"max"</span>: (<span class="py-builtin">max</span>, <span class="py-string">"最大值"</span>),
 }[stat]
+
 uniform = <span class="py-fn">uniform_numbers</span>(seed)
 n = <span class="py-builtin">len</span>(sample)
 estimates = []
+first_draw = []
 <span class="py-kw">for</span> trial <span class="py-kw">in</span> <span class="py-builtin">range</span>(B):
-    draw = [sample[math.<span class="py-fn">floor</span>(<span class="py-builtin">next</span>(uniform) * n)] <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-builtin">range</span>(n)]
+    draw = [sample[<span class="py-type">math</span>.<span class="py-fn">floor</span>(<span class="py-builtin">next</span>(uniform) * n)] <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-builtin">range</span>(n)]
     <span class="py-kw">if</span> trial == <span class="py-number">0</span>:
         first_draw = draw
     estimates.<span class="py-fn">append</span>(<span class="py-fn">statistic</span>(draw))
 
 estimates.<span class="py-fn">sort</span>()
 low, high = <span class="py-fn">quantile</span>(estimates, <span class="py-number">0.025</span>), <span class="py-fn">quantile</span>(estimates, <span class="py-number">0.975</span>)
-se = math.<span class="py-fn">sqrt</span>(<span class="py-fn">sample_variance</span>(estimates))
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">原样本</span><span class="py-string">{</span>label<span class="py-string">}</span><span class="py-string">：</span><span class="py-string">{</span><span class="py-fn">displayed</span>(<span class="py-fn">statistic</span>(sample), <span class="py-number">2</span>)<span class="py-string">}</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">第一组重抽：</span><span class="py-string">{</span>first_draw<span class="py-string">}</span><span class="py-string">，对应</span><span class="py-string">{</span>label<span class="py-string">}</span><span class="py-string">：</span><span class="py-string">{</span><span class="py-fn">displayed</span>(<span class="py-fn">statistic</span>(first_draw), <span class="py-number">2</span>)<span class="py-string">}</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">重抽次数：</span><span class="py-string">{</span>B<span class="py-string">}</span><span class="py-string">，估计标准误：</span><span class="py-string">{</span><span class="py-fn">displayed</span>(se, <span class="py-number">3</span>)<span class="py-string">}</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">95% 百分位数区间：[</span><span class="py-string">{</span><span class="py-fn">displayed</span>(low, <span class="py-number">2</span>)<span class="py-string">}</span><span class="py-string">, </span><span class="py-string">{</span><span class="py-fn">displayed</span>(high, <span class="py-number">2</span>)<span class="py-string">}</span><span class="py-string">]</span><span class="py-string">"</span>)
-
-<span class="py-comment"># 绘图可选。24 个等宽箱与网页相同，最右端点计入最后一箱。</span>
-<span class="py-kw">try</span>:
-    <span class="py-kw">import</span> <span class="py-type">matplotlib</span><span class="py-type">.</span><span class="py-type">pyplot</span> <span class="py-kw">as</span> <span class="py-type">plt</span>
-<span class="py-kw">except</span> <span class="py-builtin">ImportError</span>:
-    <span class="py-builtin">print</span>(<span class="py-string">"</span><span class="py-string">如需绘图，请安装 matplotlib。</span><span class="py-string">"</span>)
-<span class="py-kw">else</span>:
-    left, right = math.<span class="py-fn">floor</span>(estimates[<span class="py-number">0</span>]), math.<span class="py-fn">ceil</span>(estimates[-<span class="py-number">1</span>])
-    bins = <span class="py-number">24</span>
-    width = (right - left) / bins
-    counts = [<span class="py-number">0</span>] * bins
-    <span class="py-kw">for</span> value <span class="py-kw">in</span> estimates:
-        index = math.<span class="py-fn">floor</span>((value - left) / (right - left) * bins)
-        counts[<span class="py-builtin">max</span>(<span class="py-number">0</span>, <span class="py-builtin">min</span>(index, bins - <span class="py-number">1</span>))] += <span class="py-number">1</span>
-    edges = [left + k * width <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-builtin">range</span>(bins)]
-    fig, ax = plt.<span class="py-fn">subplots</span>()
-    ax.<span class="py-fn">bar</span>(edges, counts, width=width * <span class="py-number">0.98</span>, align=<span class="py-string">"</span><span class="py-string">edge</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">#17655e</span><span class="py-string">"</span>)
-    ax.<span class="py-fn">axvline</span>(low, ls=<span class="py-string">"</span><span class="py-string">--</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">#80500f</span><span class="py-string">"</span>, label=<span class="py-string">"</span><span class="py-string">95</span><span class="py-string">%</span><span class="py-string"> percentile interval</span><span class="py-string">"</span>)
-    <span class="py-kw">if</span> high != low:
-        ax.<span class="py-fn">axvline</span>(high, ls=<span class="py-string">"</span><span class="py-string">--</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">#80500f</span><span class="py-string">"</span>)
-    ax.<span class="py-fn">set</span>(xlabel=<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">Bootstrap estimate (</span><span class="py-string">{</span>stat<span class="py-string">}</span><span class="py-string">)</span><span class="py-string">"</span>, ylabel=<span class="py-string">"</span><span class="py-string">Count</span><span class="py-string">"</span>, xlim=(left, right))
-    ax.<span class="py-fn">legend</span>()
-    fig.<span class="py-fn">tight_layout</span>()
-    plt.<span class="py-fn">show</span>()
+se = <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(<span class="py-fn">sample_variance</span>(estimates))
+<span class="py-builtin">print</span>(f"原样本{label}：{<span class="py-fn">displayed</span>(<span class="py-fn">statistic</span>(sample), <span class="py-number">2</span>)}")
+<span class="py-builtin">print</span>(f"第一组重抽：{first_draw}，对应{label}：{<span class="py-fn">displayed</span>(<span class="py-fn">statistic</span>(first_draw), <span class="py-number">2</span>)}")
+<span class="py-builtin">print</span>(f"重抽次数：{B}，自助标准误：{<span class="py-fn">displayed</span>(se, <span class="py-number">3</span>)}")
+<span class="py-builtin">print</span>(f"95% 百分位数区间：[{<span class="py-fn">displayed</span>(low, <span class="py-number">2</span>)}, {<span class="py-fn">displayed</span>(high, <span class="py-number">2</span>)}]")
 </template></div>
-    <p>教材习题 3.3 给出样本 2、4、10、9、1。先猜一次有放回抽样后的中位数可能取哪些值，再运行模拟。调整重复次数时沿用同一串随机数的前缀。</p>
-    <div class="controls"><label>统计量 <select id="l3-boot-stat"><option value="median">中位数</option><option value="mean">均值</option><option value="variance">样本方差</option><option value="max">最大值</option></select></label>
-    <label>重复次数 <select id="l3-boot-b"><option>200</option><option selected="">1000</option><option>5000</option></select></label>
-    <button id="l3-boot-seed" type="button">更换随机抽样</button></div>
-    <div id="l3-boot-plot"></div><div aria-live="polite" class="result" id="l3-boot-out"></div>
-  </div>
-  <p><strong>读图任务。</strong>固定这五个观测，把统计量设为“均值”，先做 200 次，再做 5000 次。留意第一组重抽、标准误、区间端点哪几项发生变化。固定种子后前 200 组抽签保留，新增的 4800 组使柱子的相对高度更稳定。要核对标准误的量级，可以先算经验分布的方差 13.36；五个独立自助读数的均值，其条件标准差恰为 √(13.36/5) ≈ 1.635。模拟得到的标准误应该在这个值附近。</p>
-  <p>若把每轮统计量的样本标准差再除以 √B，得到的是 <em>B 次统计量的平均</em>所带的模拟误差尺度。它会随着计算时间增加而缩小。我们关心的原始均值只有五个观测，其标准误不会因多按几次按钮而缩小。</p>
-  <h3 id="s3-3-3">3.3.3　从参数区间到未来观测的预测区间</h3>
-  <p>上一实验中的均值区间描述总体均值估计的不确定性。预测下一位个体时，还需要保留个体本身的变异。可以用经验分布两端的分位数作近似预测；小样本中需根据秩校准覆盖率。</p>
-  <div aria-labelledby="s3-3-box4-head" class="example mathbox" data-kind="example" data-title="用五个观测说明预测覆盖率" id="s3-3-box4" role="group"><div class="mathbox-head" id="s3-3-box4-head"><span class="mathbox-kind">例子</span><h3 class="mathbox-title">用五个观测说明预测覆盖率</h3></div><p>若六次观测独立同分布且分布连续，第六个观测在合并样本中的秩均匀分布于 1 至 6。要落在前五个观测的最小值与最大值之间，它的秩须为 2、3、4 或 5。因此预测区间 [最小值, 最大值] 的边际覆盖率仅为 \(4/6\)。用同一组数据增加自助重复次数不会改变这个秩概率。</p></div>
-  <p>这个手算还能回答设计问题。如果坚持以已观测的最小值和最大值为界，在连续、独立同分布条件下，用 n 个观测预测下一个观测的边际覆盖率为 (n−1)/(n+1)。要达到 95%，至少需要 39 个原始观测。区间的宽度反映个体之间的差异；估计均值时，重复观测的平均作用还会消去一部分波动。</p>
-  <h4 id="s3-3-reading2">重抽哪一行，取决于研究是怎样做的</h4>
-  <p>两种教学方法各有一班学生时，应先确认数据来自怎样的设计。若两组学生独立且样本量固定，每次分别重抽各班的学生，再算两班的平均分差。若同一学生有课程前、后两次测量，则应整行抽取前后分数，或先算每个学生的差再重抽这些差。例如三个学生的前后分数分别为 (60, 65)、(75, 80)、(90, 95)，每个人都提高 5 分。整行重抽，平均提高量始终为 5；打散两列后，甚至会把一人的 90 和另一人的 65 错配在一起。</p>
-  <details class="walkthrough"><summary>固定设计回归应当重抽什么？</summary>
-    <p>教材第 57–58 页的回归习题固定自变量，想知道在相同设计点重复测量时拟合系数会怎样波动。用最小二乘拟合，保留每个设计点的拟合值。将残差中心化，从中有放回抽取，逐一加回原设计点的拟合值，再重新拟合。含截距的普通最小二乘残差原本就和为零。</p>
-    <p>用三个自拟设计点 0、1、2 和响应 1、4、4 做一次演示。拟合直线的截距与斜率均为 1.5，三个残差是 −0.5、1、−0.5。若本轮抽得残差 1、1、−0.5，新响应便是 2.5、4、4，斜率变为 0.75。设计点丝毫未动，改变的是每个点上的测量误差。这种合池抽残差的做法依赖回归均值模型合理、误差独立且同分布；有明显异方差时，把大方差点的残差等概率分给所有点会扭曲波动。</p>
-  </details>
-  <div aria-labelledby="quiz-1-question" class="quiz" data-answer="1" data-explanation="相关系数依赖同一个体的两个测量之间的配对关系。对观测行有放回抽样才能保留这种关系。" id="quiz-1" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 1 题 / 共 3 题</span></div><h3 id="quiz-1-question">估计身高与体重的相关系数，应怎样重抽？</h3><button type="button">在两列中分别、独立抽人</button><button type="button">以同一人的身高和体重为一对，整对抽取</button><button type="button">把两列混合后抽取相同个数的数值</button></div>
+<p>以五个观测 \(2, 4, 10, 9, 1\) 为原始样本。先猜想有放回重抽后中位数与最大值分别可能落在哪些位置，再切换统计量、重复次数 \(B\) 与随机种子。增大 \(B\) 时固定同一种子前缀，方便观察直方图的收敛。</p>
+<div class="controls">
+<label>统计量 <select id="l3-boot-stat"><option value="median">中位数</option><option value="mean">均值</option><option value="variance">样本方差</option><option value="max">最大值</option></select></label>
+<label>重复次数 \(B\) <select id="l3-boot-b"><option>200</option><option selected="">1000</option><option>5000</option></select></label>
+<button id="l3-boot-seed" type="button">更换随机抽样</button>
+</div>
+<div id="l3-boot-plot"></div>
+<div aria-live="polite" class="result" id="l3-boot-out"></div>
+</div>
+
+<p><strong>读图任务：辨别两种“标准误”。</strong>将统计量切至“均值”，先后把 \(B\) 设为 \(200\) 与 \(5000\)。固定种子后前 \(200\) 轮抽签保持原样，新增的 \(4800\) 轮让柱高和分位点更平稳。手算原样本经验分布方差为 \(\frac{1}{5}\sum_{i=1}^5(X_i-5.2)^2=13.36\)，故五个独立自助观测均值 \(\bar X^*\) 的精确条件标准差为 \(\sqrt{13.36/5}\approx 1.635\)，模拟标准误随之稳定在该值附近。切记：若误把 \(\widehat{\mathrm{se}}_*\) 再除以 \(\sqrt B\)，算出的只是“\(B\) 次模拟平均值”的 Monte Carlo 误差——它会随算力增加趋近零，而由 \(n=5\) 个原始观测决定的估计标准误绝不会因多按几次重抽按钮而变小。</p>
+
+<h3 id="s3-3-3">3.3.3　预测区间与抽样单位</h3>
+<p>置信区间刻画的是<strong>总体参数</strong>（如均值 \(\mu\)）估计的不确定性，随着样本量 \(n\) 增大以 \(O(n^{-1/2})\) 缩窄；而预测区间要包住<strong>下一个尚未观测到的个体 \(X_{n+1}\)</strong>，哪怕样本量趋于无穷，个体本身的随机离散度依然存在。最直接的非参数思路是以样本次序统计量构造分布自由预测区间，但小样本下必须精确校准秩覆盖率。</p>
+
+<div aria-labelledby="s3-3-ex6-head" class="example mathbox" data-kind="example" data-title="例 3–6 · 分布自由预测区间的精确秩覆盖率" id="s3-3-ex6" role="group"><div class="mathbox-head" id="s3-3-ex6-head"><span class="mathbox-kind">例 3–6</span><h3 class="mathbox-title">分布自由预测区间的精确秩覆盖率</h3></div>
+<p>设 \(X_1,\ldots,X_n,X_{n+1}\) 独立同分布于任意连续总体。由对称可交换性，新观测 \(X_{n+1}\) 在全部 \(n+1\) 个数中的秩均匀分布于 \(\{1,2,\ldots,n+1\}\)。因此对任意 \(1\le r&lt;s\le n\)，区间 \([X_{(r)},X_{(s)}]\) 覆盖新观测的精确边际概率与分布形状无关：</p>
+<div class="formula">\[P\bigl(X_{(r)}\le X_{n+1}\le X_{(s)}\bigr)=\frac{s-r}{n+1}.\]</div>
+<p>取两端极值 \([X_{(1)},X_{(n)}]\) 时覆盖率为 \((n-1)/(n+1)\)：\(n=5\) 时仅 \(4/6\approx 66.7\%\)，且无论增加多少次自助重抽都不会提高这一概率；要使该极值区间达到 \(95\%\) 边际覆盖率，至少需 \(n=39\) 个原始观测。对于带协变量的复杂预测模型，这一可交换秩思想将在第 8 讲 8.4 节升华为现代<strong>共形预测（Conformal Prediction）</strong>框架。</p>
+</div>
+
+<p><strong>重抽哪一行，取决于数据是如何产生的。</strong>自助法并非机械套用单列有放回抽样，重抽机制必须忠实复现数据的随机生成结构：</p>
+<ul>
+<li><strong>独立两样本</strong>（如两班采用不同教学法）：应在各组内部<strong>分别独立</strong>有放回重抽，保持各自样本量 \(n_1,n_2\)。</li>
+<li><strong>配对或多元观测</strong>（如同一名学生的课前/课后成绩，或同一人的身高与体重）：必须以<strong>整行（整对）</strong>为单位抽取，否则会破坏变量间真实相关性。例如三位学生前后成绩 \((60,65),(75,80),(90,95)\) 每人都恰好进步 \(5\) 分，整行重抽时平均进步恒为 \(5\) 分，而拆散两列单独重抽却可能把 \(90\) 与 \(65\) 荒谬错配。</li>
+</ul>
+
+<details class="walkthrough"><summary>固定设计回归中，残差自助法如何操作？</summary>
+<p>在自变量设计点 \(x_1,\ldots,x_n\) 固定、响应满足 \(y_i=x_i^{\mathsf T}\beta+\varepsilon_i\)（误差独立同分布）的回归模型中，若想评估在相同设计点重复实验时最小二乘估计 \(\widehat\beta\) 的波动，可采用<strong>残差自助法</strong>：（1）拟合原模型得拟合值 \(\widehat y_i\) 与残差 \(e_i=y_i-\widehat y_i\)（含截距项时残差天然均值归零）；（2）从 \(\{e_1,\ldots,e_n\}\) 中有放回抽取 \(e_1^*,\ldots,e_n^*\)，合成新响应 \(y_i^*=\widehat y_i+e_i^*\)；（3）在原设计点上重新最小二乘拟合得 \(\widehat\beta^*\)。例如设计点 \(x=(0,1,2)\)、响应 \(y=(1,4,4)\) 拟合得 \(\widehat y=1.5+1.5x\)，残差为 \((-0.5,1,-0.5)\)；若某轮抽得残差 \((1,1,-0.5)\)，则新响应为 \((2.5,4,4)\)，拟合斜率变为 \(0.75\)。需警惕的是：合池重抽残差依赖同方差假定，若数据存在显著异方差，应改用成对重抽或 3.5.3 节介绍的乘数（Wild）自助法。</p>
+</details>
+
+<div aria-labelledby="quiz-4-question" class="quiz" data-answer="1" data-explanation="Pearson 相关系数衡量的是同一个体的两个指标之间的配对关联。按整对 \((X_i,Y_i)\) 有放回抽样才能保留联合分布结构；若两列各自独立抽样，则会人为制造零相关的假象。" id="quiz-4" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 4 题 / 共 7 题</span></div><h3 id="quiz-4-question">用自助法估计一批学生身高 \(X_i\) 与体重 \(Y_i\) 的相关系数 \(\rho\) 时，应如何抽样？</h3><button type="button">在身高列与体重列中各自独立有放回抽取 \(n\) 次</button><button type="button">把同一名学生的 \((X_i,Y_i)\) 视作一个单位整对有放回抽取 \(n\) 次</button><button type="button">将两列数值混合成 \(2n\) 个数后再分成两组</button></div>
+
+<div aria-labelledby="quiz-5-question" class="quiz" data-answer="2" data-explanation="固定 \(n=5\) 个原始观测后，经验分布 \(\widehat F_n\) 及其决定的条件标准差 \(\sqrt{\operatorname{Var}_{\widehat F_n}(X)/5}\approx 1.635\) 已完全确定。增大 \(B\) 只减少 Monte Carlo 模拟的随机误差，不能替代增大原始样本量 \(n\)。" id="quiz-5" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 5 题 / 共 7 题</span></div><h3 id="quiz-5-question">固定 \(n=5\) 个原始观测估计总体均值的标准误，将自助重复次数 \(B\) 从 \(200\) 增至 \(5000\)，会产生什么效果？</h3><button type="button">估计出的标准误显著缩小至原来的 \(1/5\)</button><button type="button">经验分布 \(\widehat F_n\) 与真实总体 \(F\) 的距离大幅缩小</button><button type="button">自助标准误与分位点的 Monte Carlo 模拟误差减小，但真实抽样标准误量级不变</button></div>
 </section>
-<section class="module" data-label="3.4" data-title="综合案例分析" id="s3-4">
-  <h2><span class="section-tag">3.4</span>综合案例分析</h2>
-  <p>老忠实间歇泉每条记录包含两个时间，分别是本次喷发的持续时间和距下一次喷发的等待时间，单位均为分钟。教材用 272 次喷发回答一个现场问题：已经看完本次喷发，还要等多久才可能看到下一次？</p>
-  <p>把自己分别放在两个时刻。还没看到本次喷发时，272 条等待记录都可以用来了解等候时间。刚看完一次两分钟的短喷发时，这个时长已经是已知信息，更有针对性的问题是“像这样短的喷发过后，通常等多久？”前者看纵轴上的全部点，后者只读分界线一侧的点。</p>
-  <h3 id="s3-4-dist">先看联合分布，再比较分组</h3>
-  <p>总体等待时间在约 55 与 80 分钟附近分别形成峰。教材按喷发持续时间是否超过 3 分钟分组。散点图既能展示两团观测，也能显示分组界线附近的个体差异。用所有短组、长组观测交叉配对，可估计短组等待时间严格小于长组等待时间的概率。</p>
-  <div class="formula">\[\widehat\theta_{&lt;}=\frac1{n_S n_L}\sum_{i\in S}\sum_{j\in L}\mathbf1\{W_i&lt;W_j\}.\]</div>
-  <p>等待时间取整会形成并列。若希望估计“胜半计平”的概率，则同值还要计半分。常用带并列修正的秩和检验采用平均秩。在两组独立、零假设下分布相同等条件下，可用它检验组间差异；教材的固定分组得到极小的 p 值。探索性地移动阈值后，应重新说明分组的依据。</p>
-  <div class="lab" id="lab-faithful">
-    <div class="lab-heading"><h3>间歇泉：改变短喷发与长喷发的分界</h3><button aria-controls="code-lab-faithful" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div><div class="py-panel" hidden="" id="code-lab-faithful"><div class="py-tools"><span class="py-note">当前参数 · Python 3，绘图可选 Matplotlib</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""老忠实间歇泉：按喷发时长分组，比较等待时间和跨组配对。"""</span>
-<span class="py-comment"># R datasets::faithful 全部 272 个观测，顺序为（喷发分钟数，等待分钟数）。</span>
+
+<section class="module" data-label="3.4" data-title="综合案例分析：老忠实间歇泉" id="s3-4">
+<h2><span class="section-tag">3.4</span>综合案例分析：老忠实间歇泉</h2>
+<p>下面用一个经典的真实数据集——美国黄石国家公园<strong>老忠实（Old Faithful）间歇泉</strong>的 \(272\) 次喷发记录（R <code>datasets::faithful</code>）——把本讲 3.1–3.3 节的全部工具串联起来。每条记录包含两个连续变量：本次喷发的持续时间（单位：分钟）以及距下一次喷发的等待时间（单位：分钟）。</p>
+<p>试着把自己放在两个现场时刻：<strong>时刻一</strong>，你刚步入景区，尚未看到喷发，只能依据全部 \(272\) 条等待时间判断还要等多久；<strong>时刻二</strong>，你刚刚看完一次仅持续 \(2\) 分钟的短喷发，这一时长已是已知信息，此时更贴切的问题是“短喷发过后通常还要等多久？”前者观察等待时间的边际分布，后者则按喷发时长分组比较条件分布。</p>
+
+<h3 id="s3-4-dist">3.4.1　联合分布探索与分组比较</h3>
+<p>全部 \(272\) 次等待时间呈现出鲜明的<strong>双峰形态</strong>：两个密集峰分别落在约 \(55\) 分钟与 \(80\) 分钟附近，恰对应短喷发与长喷发两种物理模式。按持续时间是否超过 \(3.0\) 分钟，将样本分为短喷发组（\(S\)，\(n_S=97\)）与长喷发组（\(L\)，\(n_L=175\)）。构造 3.2 节的两样本 \(U\) 统计量，直接量化“随机抽取一次短喷发后等待 \(W_i\) 严格短于一次长喷发后等待 \(W_j\)”的经验概率：</p>
+<div class="formula">\[\widehat\theta_{&lt;}=\frac{1}{n_S n_L}\sum_{i\in S}\sum_{j\in L}\mathbf 1\{W_i&lt;W_j\}.\]</div>
+<p>由于等待时间以整数分钟记录，跨组会出现少量相等结值；若按平均秩规则将平局计半分，则对应 \(\widehat\theta_{\le\frac{1}{2}}=\frac{1}{n_S n_L}\sum_{i\in S}\sum_{j\in L}\bigl[\mathbf 1\{W_i&lt;W_j\}+\tfrac{1}{2}\mathbf 1\{W_i=W_j\}\bigr]\)。在 \(3.0\) 分钟分界下，两样本 Mann–Whitney 秩和检验给出极小 \(p\) 值（\(p\approx 2.90\times 10^{-42}&lt;10^{-40}\)），压倒性地拒绝两组等待时间同分布的零假设。探索性地拖动分界阈值有助于检验结论对边界选择的敏感性，但做正式检验前应事先交代分组依据。</p>
+
+<div class="lab" id="lab-faithful">
+<div class="lab-heading"><h3>老忠实间歇泉：改变短喷发与长喷发的分界</h3><button aria-controls="code-lab-faithful" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div>
+<div class="py-panel" hidden="" id="code-lab-faithful"><div class="py-tools"><span class="py-note">当前参数 · Python 3 标准库</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""老忠实间歇泉：按喷发持续时间分组，计算分组摘要与跨组 U 统计量。"""</span>
 observations = <span data-py-param="PAIRS">{{PAIRS}}</span>
 cutoff = <span data-py-param="CUTOFF">{{CUTOFF}}</span>
 
-short = [(duration, wait) <span class="py-kw">for</span> duration, wait <span class="py-kw">in</span> observations <span class="py-kw">if</span> duration &lt;= cutoff]
-long = [(duration, wait) <span class="py-kw">for</span> duration, wait <span class="py-kw">in</span> observations <span class="py-kw">if</span> duration &gt; cutoff]
-short_waits = [wait <span class="py-kw">for</span> _, wait <span class="py-kw">in</span> short]
-long_waits = [wait <span class="py-kw">for</span> _, wait <span class="py-kw">in</span> long]
+short_w = [wait <span class="py-kw">for</span> dur, wait <span class="py-kw">in</span> observations <span class="py-kw">if</span> dur &lt;= cutoff]
+long_w = [wait <span class="py-kw">for</span> dur, wait <span class="py-kw">in</span> observations <span class="py-kw">if</span> dur &gt; cutoff]
 
-wins = <span class="py-builtin">sum</span>(a &lt; b <span class="py-kw">for</span> a <span class="py-kw">in</span> short_waits <span class="py-kw">for</span> b <span class="py-kw">in</span> long_waits)
-ties = <span class="py-builtin">sum</span>(a == b <span class="py-kw">for</span> a <span class="py-kw">in</span> short_waits <span class="py-kw">for</span> b <span class="py-kw">in</span> long_waits)
-pairs = <span class="py-builtin">len</span>(short) * <span class="py-builtin">len</span>(long)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">阈值：</span><span class="py-string">{</span>cutoff<span class="py-string">:</span><span class="py-string">.1f</span><span class="py-string">}</span><span class="py-string"> 分钟（等于阈值归入短组）</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">短组 </span><span class="py-string">{</span><span class="py-builtin">len</span>(short)<span class="py-string">}</span><span class="py-string"> 次，平均等待 </span><span class="py-string">{</span><span class="py-builtin">sum</span>(short_waits) / <span class="py-builtin">len</span>(short)<span class="py-string">:</span><span class="py-string">.2f</span><span class="py-string">}</span><span class="py-string"> 分钟</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">长组 </span><span class="py-string">{</span><span class="py-builtin">len</span>(long)<span class="py-string">}</span><span class="py-string"> 次，平均等待 </span><span class="py-string">{</span><span class="py-builtin">sum</span>(long_waits) / <span class="py-builtin">len</span>(long)<span class="py-string">:</span><span class="py-string">.2f</span><span class="py-string">}</span><span class="py-string"> 分钟</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">{</span>pairs<span class="py-string">}</span><span class="py-string"> 个跨组配对，严格小于 </span><span class="py-string">{</span>wins<span class="py-string">}</span><span class="py-string"> 对，相等 </span><span class="py-string">{</span>ties<span class="py-string">}</span><span class="py-string"> 对</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">严格小于比例：</span><span class="py-string">{</span>wins/pairs<span class="py-string">:</span><span class="py-string">.4f</span><span class="py-string">}</span><span class="py-string">，并列计半分：</span><span class="py-string">{</span>(wins + ties/<span class="py-number">2</span>)/pairs<span class="py-string">:</span><span class="py-string">.4f</span><span class="py-string">}</span><span class="py-string">"</span>)
 
-<span class="py-comment"># 可选绘图：与网页使用相同的 272 个坐标、分组规则和点形。</span>
-<span class="py-kw">try</span>:
-    <span class="py-kw">import</span> <span class="py-type">matplotlib</span><span class="py-type">.</span><span class="py-type">pyplot</span> <span class="py-kw">as</span> <span class="py-type">plt</span>
-<span class="py-kw">except</span> <span class="py-builtin">ImportError</span>:
-    <span class="py-builtin">print</span>(<span class="py-string">"</span><span class="py-string">如需绘图，请安装 matplotlib。</span><span class="py-string">"</span>)
-<span class="py-kw">else</span>:
-    fig, ax = plt.<span class="py-fn">subplots</span>()
-    <span class="py-kw">for</span> group, label, marker, color <span class="py-kw">in</span> [
-        (short, <span class="py-string">"</span><span class="py-string">Short</span><span class="py-string">"</span>, <span class="py-string">"</span><span class="py-string">D</span><span class="py-string">"</span>, <span class="py-string">"</span><span class="py-string">#80500f</span><span class="py-string">"</span>),
-        (long, <span class="py-string">"</span><span class="py-string">Long</span><span class="py-string">"</span>, <span class="py-string">"</span><span class="py-string">o</span><span class="py-string">"</span>, <span class="py-string">"</span><span class="py-string">#17655e</span><span class="py-string">"</span>),
-    ]:
-        x, y = <span class="py-builtin">zip</span>(*group)
-        ax.<span class="py-fn">scatter</span>(x, y, marker=marker, color=color, alpha=<span class="py-number">0.8</span>, s=<span class="py-number">20</span>, label=label)
-    ax.<span class="py-fn">axvline</span>(cutoff, ls=<span class="py-string">"</span><span class="py-string">--</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">0.4</span><span class="py-string">"</span>)
-    ax.<span class="py-fn">set</span>(xlabel=<span class="py-string">"</span><span class="py-string">Eruption duration (min)</span><span class="py-string">"</span>, ylabel=<span class="py-string">"</span><span class="py-string">Waiting time (min)</span><span class="py-string">"</span>,
-           xlim=(<span class="py-number">1.5</span>, <span class="py-number">5.25</span>), ylim=(<span class="py-number">40</span>, <span class="py-number">100</span>))
-    ax.<span class="py-fn">legend</span>()
-    fig.<span class="py-fn">tight_layout</span>()
-    plt.<span class="py-fn">show</span>()
+<span class="py-kw">def</span> <span class="py-fn">median</span>(values):
+    s = <span class="py-builtin">sorted</span>(values)
+    m = <span class="py-builtin">len</span>(s)
+    <span class="py-kw">return</span> s[m // <span class="py-number">2</span>] <span class="py-kw">if</span> m % <span class="py-number">2</span> == <span class="py-number">1</span> <span class="py-kw">else</span> <span class="py-number">0.5</span> * (s[m // <span class="py-number">2</span> - <span class="py-number">1</span>] + s[m // <span class="py-number">2</span>])
+
+
+<span class="py-kw">def</span> <span class="py-fn">raw_mad</span>(values):
+    med = <span class="py-fn">median</span>(values)
+    <span class="py-kw">return</span> <span class="py-fn">median</span>([<span class="py-builtin">abs</span>(v - med) <span class="py-kw">for</span> v <span class="py-kw">in</span> values])
+
+
+wins = <span class="py-builtin">sum</span>(a &lt; b <span class="py-kw">for</span> a <span class="py-kw">in</span> short_w <span class="py-kw">for</span> b <span class="py-kw">in</span> long_w)
+ties = <span class="py-builtin">sum</span>(a == b <span class="py-kw">for</span> a <span class="py-kw">in</span> short_w <span class="py-kw">for</span> b <span class="py-kw">in</span> long_w)
+pairs = <span class="py-builtin">len</span>(short_w) * <span class="py-builtin">len</span>(long_w)
+
+<span class="py-builtin">print</span>(f"分界阈值：{cutoff:.1f} 分钟（&lt;= 阈值归入短组）")
+<span class="py-builtin">print</span>(f"短组 {<span class="py-builtin">len</span>(short_w)} 次：均值 {<span class="py-builtin">sum</span>(short_w) / <span class="py-builtin">len</span>(short_w):.2f}，"
+      f"中位数 {<span class="py-fn">median</span>(short_w):.1f}，原始 MAD {<span class="py-fn">raw_mad</span>(short_w):.1f}")
+<span class="py-builtin">print</span>(f"长组 {<span class="py-builtin">len</span>(long_w)} 次：均值 {<span class="py-builtin">sum</span>(long_w) / <span class="py-builtin">len</span>(long_w):.2f}，"
+      f"中位数 {<span class="py-fn">median</span>(long_w):.1f}，原始 MAD {<span class="py-fn">raw_mad</span>(long_w):.1f}")
+<span class="py-builtin">print</span>(f"跨组共 {pairs} 对：严格小于 {wins} 对，相等 {ties} 对")
+<span class="py-builtin">print</span>(f"严格胜出比例 = {wins / pairs:.4f}，并列计半比例 = {(wins + ties / <span class="py-number">2.0</span>) / pairs:.4f}")
 </template></div>
-    <p>调整竖线，观察哪些喷发从一组移入另一组。横轴为喷发持续时间，纵轴为等待时间。图中菱形为短组，圆点为长组。</p>
-    <div class="controls"><label>短组持续时间上限（分钟） <input id="l3-faithful-cut" max="4.5" min="2" step=".1" type="range" value="3"/></label> <output for="l3-faithful-cut" id="l3-faithful-label">3.0</output>
-    <button id="l3-faithful-reset" type="button">恢复教材分组</button></div>
-    <div id="l3-faithful-plot"></div><div aria-live="polite" class="result" id="l3-faithful-out"></div>
-    <p><a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/faithful.html" rel="noopener" target="_blank">数据来源：R datasets · faithful（272 对观测）</a></p>
-  </div>
-  <h3 id="s3-4-est">从分布形状转到参数估计</h3>
-  <p><strong>把右上方一部分点重新划入短组，会发生什么？</strong>先把分界线停在 3 分钟，再移到 4 分钟。持续时间大于 3 分钟且不超过 4 分钟的 43 条记录改组，图上每条记录的位置都没动。下面的数值可以逐行与实验核对。</p>
-  <div class="table-scroll"><table><thead><tr><th scope="col">时长分界</th><th scope="col">短组次数与平均等待</th><th scope="col">长组次数与平均等待</th><th scope="col">短组等待严格较短的配对比例</th></tr></thead><tbody><tr><th scope="row">3 分钟</th><td>97 次，54.49 分钟</td><td>175 次，79.99 分钟</td><td>16946/16975 ≈ 0.9983</td></tr><tr><th scope="row">4 分钟</th><td>140 次，61.35 分钟</td><td>132 次，81.02 分钟</td><td>16468/18480 ≈ 0.8911</td></tr></tbody></table></div>
-  <p>在原分界下，两组平均等待相差约 25.49 分钟。短组和长组的等待中位数分别为 54、80 分钟，以各自中位数为中心的绝对偏差中位数（原始 MAD，未乘正态标定常数）都是 4 分钟。告诉游客一个“通常等多久”的数，再给一个组内波动尺度，比只报告两组差异显著更贴近现场问题。进一步做检验时，应交代分界是否预先指定，以及按时间相邻的喷发能否视作独立。</p>
-  <details class="walkthrough"><summary>16975 个配对为什么没有带来 16975 个独立观测？</summary><p>固定短组的一条等待记录，它和 175 条长组记录分别比较，所有比较都共享同一个短组数值。若这条记录换成异常长的等待，就会同时改变许多比较的方向。以跨组胜出率为目标、独立两样本为模型时，应重抽短组和长组的原始观测，然后重建配对矩阵。把每个配对结果当作独立的零一观测计算标准误，丢掉了第二讲分析过的共享观测协方差。</p></details>
-  <div aria-labelledby="s3-4-box1-head" class="mathbox" data-kind="example" data-title="老忠实间歇泉的等待时间区间" id="s3-4-box1" role="group"><div class="mathbox-head" id="s3-4-box1-head"><span class="mathbox-kind">例子</span><span class="mathbox-title">老忠实间歇泉的等待时间区间</span></div>
-    <p>全体等待时间的样本均值为 70.90 分钟，中位数为 76 分钟，样本方差为 184.82 分钟²。喷发持续时间与等待时间的 Spearman 秩相关约为 0.778。均值由两群观测共同决定，单看 70.90 分钟会漏掉两个高密度区。</p>
-    <p>教材将 272 条等待时间作为抽样单位，有放回抽取 272 条后计算均值，重复 1000 次，报告约 [69.3, 72.5] 分钟的 95% 百分位数区间。中位数的相应区间约为 [74, 77]。这些区间依赖所用的抽样模型；若连续喷发有显著序列依赖，推断应考虑按连续时间块重抽。</p>
-  </div>
-  <figure aria-labelledby="fig-faithful-intervals-name" class="teaching-figure" data-figure-title="一次等待的差异与均值的不确定性" id="fig-faithful-intervals">
-<div class="figure-panels">
+<p>拖动竖直分界线，观察持续时间落在阈值附近的观测如何改组，以及两组均值、中位数、原始 MAD（中位绝对偏差）与跨组胜出比例如何随之变化。图中菱形为短组，圆点为长组。</p>
+<div class="controls">
+<label>短组持续时间上限（分钟） <input id="l3-faithful-cut" max="4.5" min="2" step="0.1" type="range" value="3"/></label>
+<output for="l3-faithful-cut" id="l3-faithful-label">3.0</output>
+<button id="l3-faithful-reset" type="button">恢复默认分界</button>
+</div>
+<div id="l3-faithful-plot"></div>
+<div aria-live="polite" class="result" id="l3-faithful-out"></div>
+<p><a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/faithful.html" rel="noopener" target="_blank">数据来源：R datasets · faithful（272 对观测）</a></p>
+</div>
+
+<h3 id="s3-4-est">3.4.2　参数估计、自助区间与解读</h3>
+<p>把分界线由 \(3.0\) 分钟移至 \(4.0\) 分钟，恰好有 \(43\) 次持续时间介于 \((3.0,\,4.0]\) 分钟的喷发从长组划入短组；所有散点本身分毫未动，但把一部分高等待点并入短组后，短组平均等待由 \(54.49\) 分钟飙升至 \(61.35\) 分钟，原始 MAD 由 \(4.0\) 分钟扩大到 \(7.5\) 分钟，跨组严格胜出比例则从 \(0.9983\) 降至 \(0.8911\)。</p>
+
+<div class="table-scroll"><table><caption>表 3–4　老忠实间歇泉在不同喷发时长分界下的分组摘要与跨组 \(U\) 统计量</caption><thead><tr><th scope="col">时长分界</th><th scope="col">短组次数 / 均值 / 中位数 / 原始 MAD</th><th scope="col">长组次数 / 均值 / 中位数 / 原始 MAD</th><th scope="col">短组严格较短比例 \(\widehat\theta_&lt;\)</th></tr></thead><tbody>
+<tr><th scope="row">\(3.0\) 分钟</th><td>\(97\) 次，\(54.49\) / \(54.0\) / \(4.0\) 分钟</td><td>\(175\) 次，\(79.99\) / \(80.0\) / \(4.0\) 分钟</td><td>\(16946/16975\approx 0.9983\)</td></tr>
+<tr><th scope="row">\(4.0\) 分钟</th><td>\(140\) 次，\(61.35\) / \(58.5\) / \(7.5\) 分钟</td><td>\(132\) 次，\(81.02\) / \(81.0\) / \(4.0\) 分钟</td><td>\(16468/18480\approx 0.8911\)</td></tr>
+</tbody></table></div>
+
+<p>在 \(3.0\) 分钟分界下，两组平均等待相差约 \(25.49\) 分钟；短组和长组的中位数分别是 \(54\) 分钟与 \(80\) 分钟，以各自中位数为中心的原始中位绝对偏差（\(\mathrm{MAD}=\operatorname{median}|W_i-\operatorname{median}(W)|\)，未乘正态标定常数）均为 \(4\) 分钟。向公园游客播报“短喷发后通常等 \(54\) 分钟左右，波动尺度约 \(4\) 分钟；长喷发后通常等 \(80\) 分钟左右”，远比只报告一个极小 \(p\) 值更有实践价值。</p>
+
+<details class="walkthrough"><summary>\(16975\) 个跨组配对，为什么不等于 \(16975\) 个独立观测？</summary>
+<p>固定短组中的某一条等待记录，它会与长组全部 \(175\) 条记录逐一配对，这 \(175\) 个指示值都共享同一个短组观测。正如 3.1–3.2 节所揭示的，若用自助法评估 \(\widehat\theta_&lt;\) 的不确定性，必须分别从短组 \(97\) 条和长组 \(175\) 条原始观测中独立有放回重抽，再重建全部跨组配对；切不可把 \(16975\) 个配对结果当成独立的 \(0\text{–}1\) 伯努利试验来算二项标准误，那样会彻底丢掉共享观测协方差并严重低估不确定性。</p>
+</details>
+
+<div aria-labelledby="s3-4-ex7-head" class="mathbox" data-kind="example" data-title="例 3–7 · 老忠实间歇泉等待时间的 U 统计量与自助区间" id="s3-4-ex7" role="group"><div class="mathbox-head" id="s3-4-ex7-head"><span class="mathbox-kind">例 3–7</span><span class="mathbox-title">老忠实间歇泉等待时间的 \(U\) 统计量与自助区间</span></div>
+<p>在全部 \(272\) 次观测上，等待时间的样本均值为 \(70.90\) 分钟，中位数为 \(76.0\) 分钟，二阶 \(U\) 统计量（无偏样本方差）为 \(184.82\text{ 分钟}^2\)。刻画持续时间与等待时间单调关联的 Spearman 秩相关系数约为 \(0.7780\)，同属单样本二阶 \(U\) 统计量框架的 Kendall 秩相关系数 \(\tau\approx 0.5748\)，均表明“喷发越久、下次等待越长”。</p>
+<p>由于等待时间呈显著双峰分布、明显偏离单峰正态，可用非参数自助法（\(B=2000\)）构造区间：总体平均等待时间的 95% 百分位数置信区间为 \([69.32,\,72.49]\) 分钟（约 \([69.3,\,72.5]\) 分钟，自助标准误 \(0.814\) 分钟），中位数的 95% 自助区间为 \([73.5,\,77.0]\) 分钟；按 \(3.0\) 分钟分组后，短组与长组平均等待时间的 95% 自助区间分别为 \([53.30,\,55.62]\) 分钟与 \([79.12,\,80.91]\) 分钟。注意总体均值 \(70.90\) 恰好落在双峰之间的低谷，单报均值会掩盖双模式结构；此外，若相邻喷发间存在时间序列自相关，进一步精细推断还需引入按连续时间段抽样的区组自助法（Block Bootstrap）。</p>
+</div>
+
+<figure aria-labelledby="fig-3-faithful-intervals-name" class="teaching-figure" data-figure-title="一次等待的差异与均值的不确定性" id="fig-3-faithful-intervals"><div class="figure-panels">
 <svg aria-labelledby="faithful-freq-title faithful-freq-desc" fill="var(--fig-ink, #172e36)" role="img" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
   <title id="faithful-freq-title">272 次等待记录的频数直方图</title><desc id="faithful-freq-desc">每箱跨度五分钟，较高的两群分别位于 55 和 80 分钟附近。</desc>
   <text fill="var(--fig-ink, #172e36)" font-size="17" font-weight="650" text-anchor="start" x="12" y="23">按等待时长统计频数</text>
@@ -316,7 +690,7 @@ pairs = <span class="py-builtin">len</span>(short) * <span class="py-builtin">le
   <text fill="var(--fig-muted, #556965)" font-size="14" font-weight="400" text-anchor="end" x="315" y="199">等待时间（分钟）</text>
 </svg>
 <svg aria-labelledby="faithful-intervals-title faithful-intervals-desc" fill="var(--fig-ink, #172e36)" role="img" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
-  <title id="faithful-intervals-title">经验分位区间与均值置信区间</title><desc id="faithful-intervals-desc">2.5% 与 97.5% 经验左分位数为 46 和 90；教材报告的总体平均等待时间的 95% 自助置信区间为 69.3 至 72.5 分钟。</desc>
+  <title id="faithful-intervals-title">经验分位区间与均值置信区间</title><desc id="faithful-intervals-desc">2.5% 与 97.5% 经验左分位数为 46 和 90；总体平均等待时间的 95% 自助置信区间为 69.3 至 72.5 分钟。</desc>
   <text fill="var(--fig-ink, #172e36)" font-size="17" font-weight="650" text-anchor="start" x="12" y="23">同一横轴上，两个区间分别有多宽？</text>
   <text fill="var(--fig-ink, #172e36)" font-size="15" font-weight="400" text-anchor="start" x="12" y="52">等待时间的经验分位区间</text>
   <text fill="var(--fig-ink, #172e36)" font-size="15" font-weight="400" text-anchor="start" x="12" y="112">总体均值的 95% 自助置信区间</text>
@@ -343,23 +717,102 @@ pairs = <span class="py-builtin">len</span>(short) * <span class="py-builtin">le
   <text fill="var(--fig-muted, #556965)" font-size="14" font-weight="400" text-anchor="middle" x="315" y="178">100</text>
   <text fill="var(--fig-muted, #556965)" font-size="14" font-weight="400" text-anchor="end" x="315" y="199">等待时间（分钟）</text>
 </svg>
-</div>
-<figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–2</span><strong id="fig-faithful-intervals-name">一次等待的差异与均值的不确定性</strong></span>青线连接样本的 2.5% 与 97.5% 经验左分位数，含 262 次已观测的等待；金线表示教材对总体<strong>平均</strong>等待时间的区间估计。若游客问下一次要等多久，还要考虑个体等待的波动。</figcaption>
-</figure>
-  <div aria-labelledby="quiz-2-question" class="quiz" data-answer="2" data-explanation="均值区间估计的是整个总体的平均等待时间。未来一次喷发的等待时间受个体波动影响，预测时还应利用分布形状及本次喷发的信息。" id="quiz-2" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 2 题 / 共 3 题</span></div><h3 id="quiz-2-question">怎样解释 69.3 至 72.5 分钟？</h3><button type="button">约 95% 的单次等待时间在这个区间内</button><button type="button">所有短喷发后的等待时间都在这个区间内</button><button type="button">它是平均等待时间的近似 95% 置信区间</button></div>
+</div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–6</span><strong id="fig-3-faithful-intervals-name">一次等待的差异与均值的不确定性</strong></span>左图展示 \(272\) 次等待时间的双峰频数直方图；右图在同一横轴上对比两条宽度悬殊的区间——青线为 \(2.5\%\) 与 \(97.5\%\) 经验左分位数 \([46,\,90]\) 分钟（覆盖 \(262/272\) 次单次观测），金线为总体<strong>平均</strong>等待时间的 95% 自助置信区间 \([69.3,\,72.5]\) 分钟。回答“下一次等多久”属于个体预测问题，绝不能拿均值置信区间替代。</figcaption></figure>
+
+<details class="walkthrough"><summary>老忠实间歇泉综合分析完整 Python 参考脚本</summary>
+<div class="py-panel py-reference"><div class="py-tools"><span class="py-note">Python 3、NumPy、SciPy</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""老忠实间歇泉综合非参数分析：分组秩和检验、相关性与自助置信区间。"""</span>
+<span class="py-kw">import</span> <span class="py-type">numpy</span> <span class="py-kw">as</span> <span class="py-type">np</span>
+<span class="py-kw">from</span> <span class="py-type">scipy</span> <span class="py-kw">import</span> <span class="py-type">stats</span>
+
+<span class="py-comment"># 从上方实验参数或 R datasets::faithful 载入 272 对观测</span>
+pairs = <span class="py-type">np</span>.<span class="py-fn">array</span>([
+    [<span class="py-number">3.6</span>, <span class="py-number">79</span>], [<span class="py-number">1.8</span>, <span class="py-number">54</span>], [<span class="py-number">3.333</span>, <span class="py-number">74</span>], [<span class="py-number">2.283</span>, <span class="py-number">62</span>], [<span class="py-number">4.533</span>, <span class="py-number">85</span>], [<span class="py-number">2.883</span>, <span class="py-number">55</span>], [<span class="py-number">4.7</span>, <span class="py-number">88</span>], [<span class="py-number">3.6</span>, <span class="py-number">85</span>],
+    [<span class="py-number">1.95</span>, <span class="py-number">51</span>], [<span class="py-number">4.35</span>, <span class="py-number">85</span>], [<span class="py-number">1.833</span>, <span class="py-number">54</span>], [<span class="py-number">3.917</span>, <span class="py-number">84</span>], [<span class="py-number">4.2</span>, <span class="py-number">78</span>], [<span class="py-number">1.75</span>, <span class="py-number">47</span>], [<span class="py-number">4.7</span>, <span class="py-number">83</span>], [<span class="py-number">2.167</span>, <span class="py-number">52</span>],
+    [<span class="py-number">1.75</span>, <span class="py-number">62</span>], [<span class="py-number">4.8</span>, <span class="py-number">84</span>], [<span class="py-number">1.6</span>, <span class="py-number">52</span>], [<span class="py-number">4.25</span>, <span class="py-number">79</span>], [<span class="py-number">1.8</span>, <span class="py-number">51</span>], [<span class="py-number">1.75</span>, <span class="py-number">47</span>], [<span class="py-number">3.45</span>, <span class="py-number">78</span>], [<span class="py-number">3.067</span>, <span class="py-number">69</span>],
+    [<span class="py-number">4.533</span>, <span class="py-number">74</span>], [<span class="py-number">3.6</span>, <span class="py-number">83</span>], [<span class="py-number">1.967</span>, <span class="py-number">55</span>], [<span class="py-number">4.083</span>, <span class="py-number">76</span>], [<span class="py-number">3.85</span>, <span class="py-number">78</span>], [<span class="py-number">4.433</span>, <span class="py-number">79</span>], [<span class="py-number">4.3</span>, <span class="py-number">73</span>], [<span class="py-number">4.467</span>, <span class="py-number">77</span>],
+    [<span class="py-number">3.367</span>, <span class="py-number">66</span>], [<span class="py-number">4.033</span>, <span class="py-number">80</span>], [<span class="py-number">3.833</span>, <span class="py-number">74</span>], [<span class="py-number">2.017</span>, <span class="py-number">52</span>], [<span class="py-number">1.867</span>, <span class="py-number">48</span>], [<span class="py-number">4.833</span>, <span class="py-number">80</span>], [<span class="py-number">1.833</span>, <span class="py-number">59</span>], [<span class="py-number">4.783</span>, <span class="py-number">90</span>],
+    [<span class="py-number">4.35</span>, <span class="py-number">80</span>], [<span class="py-number">1.883</span>, <span class="py-number">58</span>], [<span class="py-number">4.567</span>, <span class="py-number">84</span>], [<span class="py-number">1.75</span>, <span class="py-number">58</span>], [<span class="py-number">4.533</span>, <span class="py-number">73</span>], [<span class="py-number">3.317</span>, <span class="py-number">83</span>], [<span class="py-number">3.833</span>, <span class="py-number">64</span>], [<span class="py-number">2.1</span>, <span class="py-number">53</span>],
+    [<span class="py-number">4.633</span>, <span class="py-number">82</span>], [<span class="py-number">2</span>, <span class="py-number">59</span>], [<span class="py-number">4.8</span>, <span class="py-number">75</span>], [<span class="py-number">4.716</span>, <span class="py-number">90</span>], [<span class="py-number">1.833</span>, <span class="py-number">54</span>], [<span class="py-number">4.833</span>, <span class="py-number">80</span>], [<span class="py-number">1.733</span>, <span class="py-number">54</span>], [<span class="py-number">4.883</span>, <span class="py-number">83</span>],
+    [<span class="py-number">3.717</span>, <span class="py-number">71</span>], [<span class="py-number">1.667</span>, <span class="py-number">64</span>], [<span class="py-number">4.567</span>, <span class="py-number">77</span>], [<span class="py-number">4.317</span>, <span class="py-number">81</span>], [<span class="py-number">2.233</span>, <span class="py-number">59</span>], [<span class="py-number">4.5</span>, <span class="py-number">84</span>], [<span class="py-number">1.75</span>, <span class="py-number">48</span>], [<span class="py-number">4.8</span>, <span class="py-number">82</span>],
+    [<span class="py-number">1.817</span>, <span class="py-number">60</span>], [<span class="py-number">4.4</span>, <span class="py-number">92</span>], [<span class="py-number">4.167</span>, <span class="py-number">78</span>], [<span class="py-number">4.7</span>, <span class="py-number">78</span>], [<span class="py-number">2.067</span>, <span class="py-number">65</span>], [<span class="py-number">4.7</span>, <span class="py-number">73</span>], [<span class="py-number">4.033</span>, <span class="py-number">82</span>], [<span class="py-number">1.967</span>, <span class="py-number">56</span>],
+    [<span class="py-number">4.5</span>, <span class="py-number">79</span>], [<span class="py-number">4</span>, <span class="py-number">71</span>], [<span class="py-number">1.983</span>, <span class="py-number">62</span>], [<span class="py-number">5.067</span>, <span class="py-number">76</span>], [<span class="py-number">2.017</span>, <span class="py-number">60</span>], [<span class="py-number">4.567</span>, <span class="py-number">78</span>], [<span class="py-number">3.883</span>, <span class="py-number">76</span>], [<span class="py-number">3.6</span>, <span class="py-number">83</span>],
+    [<span class="py-number">4.133</span>, <span class="py-number">75</span>], [<span class="py-number">4.333</span>, <span class="py-number">82</span>], [<span class="py-number">4.1</span>, <span class="py-number">70</span>], [<span class="py-number">2.633</span>, <span class="py-number">65</span>], [<span class="py-number">4.067</span>, <span class="py-number">73</span>], [<span class="py-number">4.933</span>, <span class="py-number">88</span>], [<span class="py-number">3.95</span>, <span class="py-number">76</span>], [<span class="py-number">4.517</span>, <span class="py-number">80</span>],
+    [<span class="py-number">2.167</span>, <span class="py-number">48</span>], [<span class="py-number">4</span>, <span class="py-number">86</span>], [<span class="py-number">2.2</span>, <span class="py-number">60</span>], [<span class="py-number">4.333</span>, <span class="py-number">90</span>], [<span class="py-number">1.867</span>, <span class="py-number">50</span>], [<span class="py-number">4.817</span>, <span class="py-number">78</span>], [<span class="py-number">1.833</span>, <span class="py-number">63</span>], [<span class="py-number">4.3</span>, <span class="py-number">72</span>],
+    [<span class="py-number">4.667</span>, <span class="py-number">84</span>], [<span class="py-number">3.75</span>, <span class="py-number">75</span>], [<span class="py-number">1.867</span>, <span class="py-number">51</span>], [<span class="py-number">4.9</span>, <span class="py-number">82</span>], [<span class="py-number">2.483</span>, <span class="py-number">62</span>], [<span class="py-number">4.367</span>, <span class="py-number">88</span>], [<span class="py-number">2.1</span>, <span class="py-number">49</span>], [<span class="py-number">4.5</span>, <span class="py-number">83</span>],
+    [<span class="py-number">4.05</span>, <span class="py-number">81</span>], [<span class="py-number">1.867</span>, <span class="py-number">47</span>], [<span class="py-number">4.7</span>, <span class="py-number">84</span>], [<span class="py-number">1.783</span>, <span class="py-number">52</span>], [<span class="py-number">4.85</span>, <span class="py-number">86</span>], [<span class="py-number">3.683</span>, <span class="py-number">81</span>], [<span class="py-number">4.733</span>, <span class="py-number">75</span>], [<span class="py-number">2.3</span>, <span class="py-number">59</span>],
+    [<span class="py-number">4.9</span>, <span class="py-number">89</span>], [<span class="py-number">4.417</span>, <span class="py-number">79</span>], [<span class="py-number">1.7</span>, <span class="py-number">59</span>], [<span class="py-number">4.633</span>, <span class="py-number">81</span>], [<span class="py-number">2.317</span>, <span class="py-number">50</span>], [<span class="py-number">4.6</span>, <span class="py-number">85</span>], [<span class="py-number">1.817</span>, <span class="py-number">59</span>], [<span class="py-number">4.417</span>, <span class="py-number">87</span>],
+    [<span class="py-number">2.617</span>, <span class="py-number">53</span>], [<span class="py-number">4.067</span>, <span class="py-number">69</span>], [<span class="py-number">4.25</span>, <span class="py-number">77</span>], [<span class="py-number">1.967</span>, <span class="py-number">56</span>], [<span class="py-number">4.6</span>, <span class="py-number">88</span>], [<span class="py-number">3.767</span>, <span class="py-number">81</span>], [<span class="py-number">1.917</span>, <span class="py-number">45</span>], [<span class="py-number">4.5</span>, <span class="py-number">82</span>],
+    [<span class="py-number">2.267</span>, <span class="py-number">55</span>], [<span class="py-number">4.65</span>, <span class="py-number">90</span>], [<span class="py-number">1.867</span>, <span class="py-number">45</span>], [<span class="py-number">4.167</span>, <span class="py-number">83</span>], [<span class="py-number">2.8</span>, <span class="py-number">56</span>], [<span class="py-number">4.333</span>, <span class="py-number">89</span>], [<span class="py-number">1.833</span>, <span class="py-number">46</span>], [<span class="py-number">4.383</span>, <span class="py-number">82</span>],
+    [<span class="py-number">1.883</span>, <span class="py-number">51</span>], [<span class="py-number">4.933</span>, <span class="py-number">86</span>], [<span class="py-number">2.033</span>, <span class="py-number">53</span>], [<span class="py-number">3.733</span>, <span class="py-number">79</span>], [<span class="py-number">4.233</span>, <span class="py-number">81</span>], [<span class="py-number">2.233</span>, <span class="py-number">60</span>], [<span class="py-number">4.533</span>, <span class="py-number">82</span>], [<span class="py-number">4.817</span>, <span class="py-number">77</span>],
+    [<span class="py-number">4.333</span>, <span class="py-number">76</span>], [<span class="py-number">1.983</span>, <span class="py-number">59</span>], [<span class="py-number">4.633</span>, <span class="py-number">80</span>], [<span class="py-number">2.017</span>, <span class="py-number">49</span>], [<span class="py-number">5.1</span>, <span class="py-number">96</span>], [<span class="py-number">1.8</span>, <span class="py-number">53</span>], [<span class="py-number">5.033</span>, <span class="py-number">77</span>], [<span class="py-number">4</span>, <span class="py-number">77</span>],
+    [<span class="py-number">2.4</span>, <span class="py-number">65</span>], [<span class="py-number">4.6</span>, <span class="py-number">81</span>], [<span class="py-number">3.567</span>, <span class="py-number">71</span>], [<span class="py-number">4</span>, <span class="py-number">70</span>], [<span class="py-number">4.5</span>, <span class="py-number">81</span>], [<span class="py-number">4.083</span>, <span class="py-number">93</span>], [<span class="py-number">1.8</span>, <span class="py-number">53</span>], [<span class="py-number">3.967</span>, <span class="py-number">89</span>],
+    [<span class="py-number">2.2</span>, <span class="py-number">45</span>], [<span class="py-number">4.15</span>, <span class="py-number">86</span>], [<span class="py-number">2</span>, <span class="py-number">58</span>], [<span class="py-number">3.833</span>, <span class="py-number">78</span>], [<span class="py-number">3.5</span>, <span class="py-number">66</span>], [<span class="py-number">4.583</span>, <span class="py-number">76</span>], [<span class="py-number">2.367</span>, <span class="py-number">63</span>], [<span class="py-number">5</span>, <span class="py-number">88</span>],
+    [<span class="py-number">1.933</span>, <span class="py-number">52</span>], [<span class="py-number">4.617</span>, <span class="py-number">93</span>], [<span class="py-number">1.917</span>, <span class="py-number">49</span>], [<span class="py-number">2.083</span>, <span class="py-number">57</span>], [<span class="py-number">4.583</span>, <span class="py-number">77</span>], [<span class="py-number">3.333</span>, <span class="py-number">68</span>], [<span class="py-number">4.167</span>, <span class="py-number">81</span>], [<span class="py-number">4.333</span>, <span class="py-number">81</span>],
+    [<span class="py-number">4.5</span>, <span class="py-number">73</span>], [<span class="py-number">2.417</span>, <span class="py-number">50</span>], [<span class="py-number">4</span>, <span class="py-number">85</span>], [<span class="py-number">4.167</span>, <span class="py-number">74</span>], [<span class="py-number">1.883</span>, <span class="py-number">55</span>], [<span class="py-number">4.583</span>, <span class="py-number">77</span>], [<span class="py-number">4.25</span>, <span class="py-number">83</span>], [<span class="py-number">3.767</span>, <span class="py-number">83</span>],
+    [<span class="py-number">2.033</span>, <span class="py-number">51</span>], [<span class="py-number">4.433</span>, <span class="py-number">78</span>], [<span class="py-number">4.083</span>, <span class="py-number">84</span>], [<span class="py-number">1.833</span>, <span class="py-number">46</span>], [<span class="py-number">4.417</span>, <span class="py-number">83</span>], [<span class="py-number">2.183</span>, <span class="py-number">55</span>], [<span class="py-number">4.8</span>, <span class="py-number">81</span>], [<span class="py-number">1.833</span>, <span class="py-number">57</span>],
+    [<span class="py-number">4.8</span>, <span class="py-number">76</span>], [<span class="py-number">4.1</span>, <span class="py-number">84</span>], [<span class="py-number">3.966</span>, <span class="py-number">77</span>], [<span class="py-number">4.233</span>, <span class="py-number">81</span>], [<span class="py-number">3.5</span>, <span class="py-number">87</span>], [<span class="py-number">4.366</span>, <span class="py-number">77</span>], [<span class="py-number">2.25</span>, <span class="py-number">51</span>], [<span class="py-number">4.667</span>, <span class="py-number">78</span>],
+    [<span class="py-number">2.1</span>, <span class="py-number">60</span>], [<span class="py-number">4.35</span>, <span class="py-number">82</span>], [<span class="py-number">4.133</span>, <span class="py-number">91</span>], [<span class="py-number">1.867</span>, <span class="py-number">53</span>], [<span class="py-number">4.6</span>, <span class="py-number">78</span>], [<span class="py-number">1.783</span>, <span class="py-number">46</span>], [<span class="py-number">4.367</span>, <span class="py-number">77</span>], [<span class="py-number">3.85</span>, <span class="py-number">84</span>],
+    [<span class="py-number">1.933</span>, <span class="py-number">49</span>], [<span class="py-number">4.5</span>, <span class="py-number">83</span>], [<span class="py-number">2.383</span>, <span class="py-number">71</span>], [<span class="py-number">4.7</span>, <span class="py-number">80</span>], [<span class="py-number">1.867</span>, <span class="py-number">49</span>], [<span class="py-number">3.833</span>, <span class="py-number">75</span>], [<span class="py-number">3.417</span>, <span class="py-number">64</span>], [<span class="py-number">4.233</span>, <span class="py-number">76</span>],
+    [<span class="py-number">2.4</span>, <span class="py-number">53</span>], [<span class="py-number">4.8</span>, <span class="py-number">94</span>], [<span class="py-number">2</span>, <span class="py-number">55</span>], [<span class="py-number">4.15</span>, <span class="py-number">76</span>], [<span class="py-number">1.867</span>, <span class="py-number">50</span>], [<span class="py-number">4.267</span>, <span class="py-number">82</span>], [<span class="py-number">1.75</span>, <span class="py-number">54</span>], [<span class="py-number">4.483</span>, <span class="py-number">75</span>],
+    [<span class="py-number">4</span>, <span class="py-number">78</span>], [<span class="py-number">4.117</span>, <span class="py-number">79</span>], [<span class="py-number">4.083</span>, <span class="py-number">78</span>], [<span class="py-number">4.267</span>, <span class="py-number">78</span>], [<span class="py-number">3.917</span>, <span class="py-number">70</span>], [<span class="py-number">4.55</span>, <span class="py-number">79</span>], [<span class="py-number">4.083</span>, <span class="py-number">70</span>], [<span class="py-number">2.417</span>, <span class="py-number">54</span>],
+    [<span class="py-number">4.183</span>, <span class="py-number">86</span>], [<span class="py-number">2.217</span>, <span class="py-number">50</span>], [<span class="py-number">4.45</span>, <span class="py-number">90</span>], [<span class="py-number">1.883</span>, <span class="py-number">54</span>], [<span class="py-number">1.85</span>, <span class="py-number">54</span>], [<span class="py-number">4.283</span>, <span class="py-number">77</span>], [<span class="py-number">3.95</span>, <span class="py-number">79</span>], [<span class="py-number">2.333</span>, <span class="py-number">64</span>],
+    [<span class="py-number">4.15</span>, <span class="py-number">75</span>], [<span class="py-number">2.35</span>, <span class="py-number">47</span>], [<span class="py-number">4.933</span>, <span class="py-number">86</span>], [<span class="py-number">2.9</span>, <span class="py-number">63</span>], [<span class="py-number">4.583</span>, <span class="py-number">85</span>], [<span class="py-number">3.833</span>, <span class="py-number">82</span>], [<span class="py-number">2.083</span>, <span class="py-number">57</span>], [<span class="py-number">4.367</span>, <span class="py-number">82</span>],
+    [<span class="py-number">2.133</span>, <span class="py-number">67</span>], [<span class="py-number">4.35</span>, <span class="py-number">74</span>], [<span class="py-number">2.2</span>, <span class="py-number">54</span>], [<span class="py-number">4.45</span>, <span class="py-number">83</span>], [<span class="py-number">3.567</span>, <span class="py-number">73</span>], [<span class="py-number">4.5</span>, <span class="py-number">73</span>], [<span class="py-number">4.15</span>, <span class="py-number">88</span>], [<span class="py-number">3.817</span>, <span class="py-number">80</span>],
+    [<span class="py-number">3.917</span>, <span class="py-number">71</span>], [<span class="py-number">4.45</span>, <span class="py-number">83</span>], [<span class="py-number">2</span>, <span class="py-number">56</span>], [<span class="py-number">4.283</span>, <span class="py-number">79</span>], [<span class="py-number">4.767</span>, <span class="py-number">78</span>], [<span class="py-number">4.533</span>, <span class="py-number">84</span>], [<span class="py-number">1.85</span>, <span class="py-number">58</span>], [<span class="py-number">4.25</span>, <span class="py-number">83</span>],
+    [<span class="py-number">1.983</span>, <span class="py-number">43</span>], [<span class="py-number">2.25</span>, <span class="py-number">60</span>], [<span class="py-number">4.75</span>, <span class="py-number">75</span>], [<span class="py-number">4.117</span>, <span class="py-number">81</span>], [<span class="py-number">2.15</span>, <span class="py-number">46</span>], [<span class="py-number">4.417</span>, <span class="py-number">90</span>], [<span class="py-number">1.817</span>, <span class="py-number">46</span>], [<span class="py-number">4.467</span>, <span class="py-number">74</span>],
+], dtype=<span class="py-builtin">float</span>)
+eruption, waiting = pairs[:, <span class="py-number">0</span>], pairs[:, <span class="py-number">1</span>]
+short_w = waiting[eruption &lt;= <span class="py-number">3.0</span>]
+long_w = waiting[eruption &gt; <span class="py-number">3.0</span>]
+
+<span class="py-comment"># 1. 两样本 Mann-Whitney U 检验与秩相关</span>
+mwu = <span class="py-type">stats</span>.<span class="py-fn">mannwhitneyu</span>(short_w, long_w, alternative=<span class="py-string">"two-sided"</span>)
+rho_s = <span class="py-type">stats</span>.<span class="py-fn">spearmanr</span>(eruption, waiting).statistic
+tau_k = <span class="py-type">stats</span>.<span class="py-fn">kendalltau</span>(eruption, waiting).statistic
+<span class="py-builtin">print</span>(f"总体等待：均值 {waiting.<span class="py-fn">mean</span>():.2f}, 中位数 {<span class="py-type">np</span>.<span class="py-fn">median</span>(waiting):.1f}, "
+      f"无偏方差 {waiting.<span class="py-fn">var</span>(ddof=<span class="py-number">1</span>):.2f}")
+<span class="py-builtin">print</span>(f"Spearman 秩相关 = {rho_s:.4f}, Kendall tau = {tau_k:.4f}")
+<span class="py-builtin">print</span>(f"两样本 Mann-Whitney 检验 p = {mwu.pvalue:.3e}")
+
+<span class="py-comment"># 2. 非参数自助法 95% 百分位数置信区间（B = 2000）</span>
+rng = <span class="py-type">np</span>.random.<span class="py-fn">default_rng</span>(<span class="py-number">2026</span>)
+B = <span class="py-number">2000</span>
+boot_all = rng.<span class="py-fn">choice</span>(waiting, size=(B, <span class="py-builtin">len</span>(waiting)), replace=<span class="py-kw">True</span>)
+ci_mean = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(boot_all.<span class="py-fn">mean</span>(axis=<span class="py-number">1</span>), [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+ci_med = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(<span class="py-type">np</span>.<span class="py-fn">median</span>(boot_all, axis=<span class="py-number">1</span>), [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+ci_short = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(rng.<span class="py-fn">choice</span>(short_w, size=(B, <span class="py-builtin">len</span>(short_w)), replace=<span class="py-kw">True</span>).<span class="py-fn">mean</span>(axis=<span class="py-number">1</span>), [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+ci_long = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(rng.<span class="py-fn">choice</span>(long_w, size=(B, <span class="py-builtin">len</span>(long_w)), replace=<span class="py-kw">True</span>).<span class="py-fn">mean</span>(axis=<span class="py-number">1</span>), [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+<span class="py-builtin">print</span>(f"总体均值 95% 自助区间：[{ci_mean[<span class="py-number">0</span>]:.2f}, {ci_mean[<span class="py-number">1</span>]:.2f}]")
+<span class="py-builtin">print</span>(f"总体中位数 95% 自助区间：[{ci_med[<span class="py-number">0</span>]:.1f}, {ci_med[<span class="py-number">1</span>]:.1f}]")
+<span class="py-builtin">print</span>(f"短组均值 95% 自助区间：[{ci_short[<span class="py-number">0</span>]:.2f}, {ci_short[<span class="py-number">1</span>]:.2f}]")
+<span class="py-builtin">print</span>(f"长组均值 95% 自助区间：[{ci_long[<span class="py-number">0</span>]:.2f}, {ci_long[<span class="py-number">1</span>]:.2f}]")
+</template></div>
+</details>
+
+<div aria-labelledby="quiz-6-question" class="quiz" data-answer="2" data-explanation="\([69.3,\,72.5]\) 分钟是基于全体 \(272\) 次等待时间构造的总体<strong>均值</strong> 95% 自助置信区间，刻画均值估计的抽样不确定性。单次等待时间受双峰个体变异支配，其经验 \(95\%\) 跨度宽达 \([46,\,90]\) 分钟。" id="quiz-6" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 6 题 / 共 7 题</span></div><h3 id="quiz-6-question">对老忠实间歇泉全部 \(272\) 次等待时间算得自助区间 \([69.3,\,72.5]\) 分钟，下列哪项解释是正确的？</h3><button type="button">约 \(95\%\) 的单次喷发等待时间落在 \([69.3,\,72.5]\) 分钟内</button><button type="button">所有短喷发之后的等待时间都落在 \([69.3,\,72.5]\) 分钟内</button><button type="button">它是总体平均等待时间的近似 \(95\%\) 置信区间</button></div>
 </section>
-<section class="module" data-label="3.5" data-title="进阶" id="s3-5">
-  <h2><span class="section-tag">3.5</span>进阶</h2>
-  <h3 id="s3-5-1">3.5.1　自助法的一致性</h3>
-  <div aria-labelledby="s3-5-box1-head" class="mathbox" data-kind="definition" data-title="自助分布的一致性" id="s3-5-box1" role="group"><div class="mathbox-head" id="s3-5-box1-head"><span class="mathbox-kind">定义</span><span class="mathbox-title">自助分布的一致性</span></div>
-    <p>定义根统计量 \(R_n=\sqrt n(\widehat\theta-\theta)\)，并用 \(R_n^*=\sqrt n(\widehat\theta^*-\widehat\theta)\) 模拟它。记 \(P^*\) 为给定原始数据的条件概率。一致性要求两种分布的差距随原始样本量增大而消失。</p>
-    <div class="formula">\[\sup_t\left|P^*(R_n^*\le t)-P(R_n\le t)\right|\xrightarrow{p}0.\]</div>
-  </div>
-  <p>例如，独立同分布样本的均值在方差有限且为正时，两种根统计量都趋向同一个连续正态极限。一般统计泛函还需相应的正则条件。增加 \(B\) 提高的是条件分布的模拟精度；增大 \(n\) 才能改善经验分布对总体的近似。</p>
-  <div aria-labelledby="s3-5-box2-head" class="mathbox" data-kind="example" data-title="边界例子：均匀分布的上端点" id="s3-5-box2" role="group"><div class="mathbox-head" id="s3-5-box2-head"><span class="mathbox-kind">例子</span><span class="mathbox-title">边界例子：均匀分布的上端点</span></div><p>若样本来自 \(U(0,\theta)\)，任何重抽样的最大值都至多等于原来的样本最大值，而后者几乎必然小于 \(\theta\)。用普通百分位数法估计支撑上端点，其区间上端便无法覆盖真值。可回到第一个实验切换“最大值”，核对这个限制。</p></div>
-  <details class="walkthrough"><summary>为什么总体上端点如此难估？算一算最大值原地不动的概率</summary><p>连续总体样本几乎必然有唯一最大值。给定样本，n 次有放回抽取至少抽到一次这个最大值的概率为 \(1-(1-1/n)^n\)。只要抽中过，自助最大值就与原最大值完全相等；即使 n 越来越大，这个事件的概率仍趋向约 0.632。在均匀总体中，真实样本最大值却几乎必然严格小于总体上端点。以 n 倍尺度考察最大值与端点的差，真实极限是连续的，自助差在零处保留一大块质量。两种分布形状的差异不会随模拟次数上升而消失。</p></details>
-  <figure aria-labelledby="fig-endpoint-gap-name" class="teaching-figure" data-figure-title="最大值的自助分布为何留有一个跳点" id="fig-endpoint-gap">
-<div class="figure-panels">
+
+<section class="module" data-label="3.5" data-title="进阶：自助法理论与乘数自助法" id="s3-5">
+<h2><span class="section-tag">3.5</span>进阶：自助法理论与乘数自助法</h2>
+<p>自助法操作起来如此轻巧，但它的数学地基究竟有多牢靠？本节聚焦三个核心理论与前沿问题：<strong>（1）一致性与失效边界</strong>——自助分布何时必然收敛到真实抽样分布，又会在什么统计量上彻底失灵？<strong>（2）渐近精度</strong>——不同自助区间方法的收敛速度究竟相差多少？<strong>（3）Gauss 乘数自助法</strong>——面对高维同时推断时，如何跳过有放回抽样循环，借助高斯随机权重与矩阵乘法实现两个数量级的加速？</p>
+
+<h3 id="s3-5-1">3.5.1　自助法的一致性与失效边界</h3>
+<div aria-labelledby="s3-5-thm3-head" class="mathbox" data-kind="theorem" data-title="定理 3–3 · 自助分布的一致性" id="s3-5-thm3" role="group"><div class="mathbox-head" id="s3-5-thm3-head"><span class="mathbox-kind">定理 3–3</span><span class="mathbox-title">自助分布的一致性</span></div>
+<p>设 \(X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)，定义标准化根统计量 \(R_n=\sqrt n(\widehat\theta_n-\theta)\) 及其分布函数 \(J_n(t)=P(R_n\le t)\)；在自助世界中定义 \(R_n^*=\sqrt n(\widehat\theta_n^*-\widehat\theta_n)\) 及其给定原数据的条件分布函数 \(J_n^*(t)=P^*(R_n^*\le t)=P(R_n^*\le t\mid X_1,\ldots,X_n)\)。在相应正则条件（如样本均值方差有限且为正，或一般泛函具备适当光滑可微性）下，自助条件分布与真实抽样分布之间的 Kolmogorov–Smirnov 距离依概率趋于零：</p>
+<div class="formula">\[\sup_{t\in\mathbb R}\bigl|J_n^*(t)-J_n(t)\bigr|=\sup_{t\in\mathbb R}\bigl|P^*(R_n^*\le t)-P(R_n\le t)\bigr|\ \overset{p}{\longrightarrow}\ 0.\]</div>
+</div>
+
+<p>一致性定理从根本上区分了两个参数的角色：增大重复次数 \(B\) 只是把计算机模拟直方图逼近条件分布 \(J_n^*\)，而增大原始样本量 \(n\) 才能让 \(J_n^*\) 逼近真实分布 \(J_n\)。不过，自助法并非万能——当统计量触及参数空间边界、缺乏局部线性近似或退化时，经典非参数自助法可能完全失效。</p>
+
+<div aria-labelledby="s3-5-ex8-head" class="example mathbox" data-kind="example" data-title="例 3–8 · 边界失效反例：均匀分布的上端点" id="s3-5-ex8" role="group"><div class="mathbox-head" id="s3-5-ex8-head"><span class="mathbox-kind">例 3–8</span><h3 class="mathbox-title">边界失效反例：均匀分布的上端点</h3></div>
+<p>设 \(X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}U(0,\theta)\)，用样本最大值 \(M_n=\max_{1\le i\le n}X_i\) 估计未知支撑上端点 \(\theta\)。由于自助样本完全取自已有观测，任何自助最大值恒满足 \(M_n^*\le M_n\)，而连续样本最大值几乎必然严格小于真值（\(M_n&lt;\theta\)）。因此普通百分位数区间的右端点永远无法超过 \(M_n\)，对真实参数 \(\theta\) 的覆盖率恒为零。可回到 3.3 节重抽样实验切至“最大值”亲手验证这一截断现象。</p>
+</div>
+
+<details class="walkthrough"><summary>算一算最大值原地不动的概率：为什么零点会出现永不消失的跳点？</summary>
+<p>对无重复的连续样本，\(n\) 次有放回抽样中至少抽中一次原最大值 \(M_n\) 的条件概率为 \(P^*(M_n^*=M_n)=1-(1-1/n)^n\)。在适当放大尺度 \(n(\theta-M_n)\) 下，真实端点差收敛于连续的指数分布 \(\mathrm{Exp}(1/\theta)\)，在零点处概率质量严格为 \(0\)；而自助端点差 \(n(M_n-M_n^*)\) 在零点处始终堆积着一块不会消失的概率质量 \(1-(1-1/n)^n\to 1-e^{-1}\approx 0.632\)。两种分布的 KS 距离永远不趋于零，表明普通 \(n\)-out-of-\(n\) 自助法对极值统计量不一致（实践中可改用 \(m\)-out-of-\(n\) 子抽样等修补技术）。</p>
+</details>
+
+<figure aria-labelledby="fig-3-endpoint-gap-name" class="teaching-figure" data-figure-title="最大值的自助分布为何留有一个跳点" id="fig-3-endpoint-gap"><div class="figure-panels">
 <svg aria-labelledby="endpoint-real-title endpoint-real-desc" fill="var(--fig-ink, #172e36)" role="img" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
   <title id="endpoint-real-title">真实端点差的累计分布</title><desc id="endpoint-real-desc">设总体在零与十二之间均匀分布，五项样本最大值 M 到真实上端点的距离 12−M 服从连续分布，零点没有质量。</desc>
   <text fill="var(--fig-ink, #172e36)" font-size="17" font-weight="650" text-anchor="start" x="12" y="23">从总体抽取 5 个观测</text>
@@ -430,28 +883,49 @@ pairs = <span class="py-builtin">len</span>(short) * <span class="py-builtin">le
   <line stroke="var(--fig-secondary, #855b1c)" stroke-width="1.2" x1="45" x2="66" y1="91.75" y2="108"></line>
   <text fill="var(--fig-secondary, #855b1c)" font-size="15" font-weight="650" text-anchor="start" x="71" y="119">零点概率为 0.67232</text>
 </svg>
+</div><figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–7</span><strong id="fig-3-endpoint-gap-name">最大值的自助分布为何留有一个跳点</strong></span>以 \(U(0,12)\) 为总体（\(n=5\)）。左图是真实端点差 \(12-M_5\) 的连续累计分布，零点概率质量为 \(0\)；右图给定观测 \(2,4,10,9,1\)，绘出自助端点差 \(10-M_5^*\) 的条件累计分布，只要抽中最大值 \(10\) 误差即归零，零点处跳升 \(1-(4/5)^5=0.67232\)；即便 \(n\to\infty\)，该跳点仍趋于 \(1-e^{-1}\approx 0.632\)。</figcaption></figure>
+
+<h3 id="s3-5-2">3.5.2　自助法的渐近精度</h3>
+<p>一致性只保证误差最终趋于零，而渐近精度刻画的是覆盖率误差收敛有多快。在满足 Cramér 非格点条件及充分高阶矩前提下，标准化统计量 \(S_n=\sqrt n(\widehat\theta_n-\theta)/\sigma\) 的分布函数可做 <strong>Edgeworth 展开</strong>：</p>
+<div class="formula">\[P(S_n\le x)=\underbrace{\Phi(x)}_{\text{正态近似}}+\underbrace{\frac{1}{\sqrt n}p_1(x)\phi(x)}_{\text{一阶偏度修正}}+\underbrace{\frac{1}{n}p_2(x)\phi(x)}_{\text{二阶峰度等修正}}+O(n^{-3/2}),\]</div>
+<p>其中 \(\Phi,\phi\) 为标准正态分布与密度函数，\(p_1,p_2\) 为依赖总体偏度、峰度等高阶矩的多项式。经典正态近似与普通百分位数区间未能自动抵消 \(O(n^{-1/2})\) 一阶偏度项，在单侧覆盖率比较中通常仅为<strong>一阶准确</strong>（\(O(n^{-1/2})\)）。</p>
+<p>若改对<strong>渐近枢轴量</strong>（极限分布不依赖未知参数的统计量）进行学生化重抽样，即构造 <strong>Bootstrap-\(t\)</strong> 枢轴量 \(t_b^*=(\widehat\theta_b^*-\widehat\theta)/\widehat{\mathrm{se}}_b^*\)，真实世界与自助世界 Edgeworth 展开中的主导 \(n^{-1/2}\) 偏度修正项恰好一致并相互抵消，从而将单侧覆盖误差压低至<strong>二阶准确</strong>（\(O(n^{-1})\)）：</p>
+<div class="formula">\[t_b^*=\frac{\widehat\theta_b^*-\widehat\theta}{\widehat{\mathrm{se}}_b^*},\qquad I_t=\Bigl[\widehat\theta-q^*_{1-\alpha/2}(t^*)\,\widehat{\mathrm{se}},\ \widehat\theta-q^*_{\alpha/2}(t^*)\,\widehat{\mathrm{se}}\Bigr].\]</div>
+<p><strong>偏差校正加速法（BCa）</strong>则借助偏差修正参数 \(\widehat z_0\) 与刀切加速参数 \(\widehat a\) 自动平移百分位水平，同样在正则条件下达到二阶准确 \(O(n^{-1})\)，且免去了在每轮自助样本内再嵌套估计 \(\widehat{\mathrm{se}}_b^*\) 的数值不稳定风险。</p>
+
+<div class="table-scroll"><table><caption>表 3–5　四种主流置信区间构造方法的渐近精度与工程权衡</caption><thead><tr><th scope="col">方法</th><th scope="col">核心思想</th><th scope="col">单侧覆盖误差阶</th><th scope="col">主要优势</th><th scope="col">主要局限</th></tr></thead><tbody>
+<tr><th scope="row">标准正态区间</th><td>\(\widehat\theta\pm z_{1-\alpha/2}\widehat{\mathrm{se}}\)</td><td>一阶 \(O(n^{-1/2})\)</td><td>计算极简、无模拟成本</td><td>强行对称，偏态小样本覆盖偏差大</td></tr>
+<tr><th scope="row">百分位数法</th><td>直接取 \(\widehat\theta_b^*\) 的 \(\alpha/2,1-\alpha/2\) 分位点</td><td>一阶 \(O(n^{-1/2})\)</td><td>免分布假定、保单调变换不变性</td><td>未学生化，有偏或偏态时精度有限</td></tr>
+<tr><th scope="row">Bootstrap-\(t\)</th><td>对学生化枢轴量 \(t_b^*\) 重抽样</td><td>二阶 \(O(n^{-1})\)</td><td>自动抵消一阶偏度项、理论优美</td><td>每轮需估 \(\widehat{\mathrm{se}}_b^*\)，离群点下易不稳定</td></tr>
+<tr><th scope="row">BCa 法</th><td>以偏差校正 \(\widehat z_0\) 与加速量 \(\widehat a\) 调分位</td><td>二阶 \(O(n^{-1})\)</td><td>兼顾二阶精度、变换不变与数值稳健</td><td>需额外刀切估计加速量，概念较复杂</td></tr>
+</tbody></table></div>
+
+<p>需谨慎辨析两件事：其一，对称双侧区间左右尾的 \(O(n^{-1/2})\) 偏度误差有时会部分抵消，而大 \(O\) 记号本身隐去了有限样本常数，不能脱离具体分布断言某二阶方法在极小样本下必然胜出；其二，实战比较覆盖率应采用<strong>双层模拟</strong>——外层反复从已知真值的总体生成新样本，内层在每批样本上以同源数据构造各方法区间，统计包含真值的外层比例。</p>
+
+<h3 id="s3-5-3">3.5.3　Gauss 乘数自助法</h3>
+<p>现代应用常需对成百上千个指标同时检验均值（如高通量基因表达或金融资产超额收益）。传统有放回重抽样在每轮模拟中都要重新索引并重算全部列的均值与方差；<strong>Gauss 乘数自助法（Gaussian Multiplier Bootstrap）</strong>另辟蹊径：固定数据不动，把每个中心化影响项乘以独立标准正态随机权重 \(\xi_i\sim N(0,1)\)，瞬间把重抽样转化为一次高度向量化的矩阵乘法。</p>
+
+<div aria-labelledby="s3-5-thm4-head" class="mathbox" data-kind="theorem" data-title="定理 3–4 · Gauss 乘数自助法的条件中心极限定理与一致逼近" id="s3-5-thm4" role="group"><div class="mathbox-head" id="s3-5-thm4-head"><span class="mathbox-kind">定理 3–4</span><span class="mathbox-title">Gauss 乘数自助法的条件极限与一致逼近</span></div>
+<p>设 \(X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}F\)，函数 \(h\) 满足 \(\mathbb E[h(X_1)]=0\) 且 \(0&lt;\sigma^2=\operatorname{Var}(h(X_1))&lt;\infty\)，线性统计量 \(T_n=\frac{1}{\sqrt n}\sum_{i=1}^n h(X_i)\overset{d}{\longrightarrow}N(0,\sigma^2)\)。令 \(\hat h_i=h(X_i)-\bar h_n\)，并独立于数据生成 \(\xi_1,\ldots,\xi_n\overset{\mathrm{i.i.d.}}{\sim}N(0,1)\)，构造中心化乘数根：</p>
+<div class="formula">\[T_n^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_i\hat h_i,\qquad T_n^*\mid (X_1,\ldots,X_n)\ \sim\ N\!\left(0,\,\frac{1}{n}\sum_{i=1}^n \hat h_i^2\right).\]</div>
+<p>由强大数定律，条件方差 \(\frac{1}{n}\sum_{i=1}^n\hat h_i^2\overset{\mathrm{a.s.}}{\longrightarrow}\sigma^2\)，故对几乎所有样本序列，条件分布满足 \(T_n^*\mid (X_1,\ldots,X_n)\overset{d}{\longrightarrow}N(0,\sigma^2)\)，且一致逼近真实抽样分布：</p>
+<div class="formula">\[\sup_{t\in\mathbb R}\bigl|P^*(T_n^*\le t)-P(T_n\le t)\bigr|\ \overset{p}{\longrightarrow}\ 0.\]</div>
+<p>一般地，只要随机乘数满足 \(\mathbb E(\xi_i)=0,\,\mathbb E(\xi_i^2)=1\) 及适当矩条件（如 Rademacher 分布 \(P(\xi_i=\pm 1)=1/2\) 或 Mammen 两点分布）均可使用；采用标准正态权重即为 Gauss 乘数自助法，其条件分布在线性统计量上天然精确正态。</p>
 </div>
-<figcaption><span class="visual-caption-heading"><span class="visual-number">讲义图 3–3</span><strong id="fig-endpoint-gap-name">最大值的自助分布为何留有一个跳点</strong></span>以 U(0, 12) 为总体。左图画真实误差 12 − M 的累计分布，右图给定观测 2、4、10、9、1，画重抽误差 10 − M*。只要抽中 10，误差就等于零，其概率为 1 − (4/5)⁵ = 0.67232；样本量增大时，这个跳跃仍趋于 1 − e⁻¹ ≈ 0.632。</figcaption>
-</figure>
-  <h3 id="s3-5-2">3.5.2　自助法的渐近精度</h3>
-  <p>一致性只规定误差趋于零；精度分析还关心误差的阶。对满足光滑性、矩条件和适当非格点条件的统计量，Edgeworth 展开在正态近似上加进偏度等高阶修正。用每个自助样本自己的标准误作学生化，可以在适当条件下抵消主导误差项。</p>
-  <div class="formula">\[t_b^*=\frac{\widehat\theta_b^*-\widehat\theta}{\widehat{\mathrm{se}}_b^*},\qquad I_t=\left[\widehat\theta-q^*_{1-\alpha/2}(t^*)\widehat{\mathrm{se}},\ \widehat\theta-q^*_{\alpha/2}(t^*)\widehat{\mathrm{se}}\right].\]</div>
-  <ul><li><strong>正态区间与百分位数区间</strong>分别依赖正态分位点与统计量的自助分位点。在常用的单侧覆盖误差比较中，通常达到一阶 \(O(n^{-1/2})\)。</li><li><strong>Bootstrap-t 与 BCa</strong>分别采用学生化与偏差校正、加速调整。正则条件下可达到二阶 \(O(n^{-1})\)。学生化要求每次重抽都有可靠的标准误，BCa 需要估计偏差修正和加速量。</li><li>对称双侧区间可能出现额外的误差抵消。渐近阶没有给出有限样本误差的常数，特定样本中的覆盖率须单独研究。</li></ul>
-  <p>可以用两层实验辨认这里的“精度”。外层设定一个真值已知的总体，从中重新取一组原样本；内层在这组数据上重抽，构造一个名义 95% 区间。重复外层实验，统计有多少区间含真值，所得比例估计覆盖率。固定一组数据把内层重复很多遍，只能减少分位点的模拟误差。用这一设计比较方法时，同一轮的不同区间应当基于同一原样本，才能把差别归到构造方法上。</p>
-  <h3 id="s3-5-3">3.5.3　Gauss 乘数自助法</h3>
-  <div aria-labelledby="s3-5-box3-head" class="mathbox" data-kind="algorithm" data-title="均值检验的高斯乘数自助法" id="s3-5-box3" role="group"><div class="mathbox-head" id="s3-5-box3-head"><span class="mathbox-kind">算法</span><span class="mathbox-title">均值检验的高斯乘数自助法</span></div>
-    <ol>
-      <li>检验 \(H_0:\mu=\mu_0\) 时，观察到的根为 \(\sqrt n(\bar X-\mu_0)\)。</li>
-      <li>固定数据，给每个中心化贡献 \(X_i-\bar X\) 乘以独立标准正态权重 \(\xi_i\)，重复抽取整组权重即可模拟零分布。</li>
-      <li>有限次模拟中，统计 \(|T^*|\) 达到或超过观测绝对值的比例，即得双侧 p 值的模拟估计。</li>
-    </ol>
-    <div class="formula">\[T^*=\frac1{\sqrt n}\sum_{i=1}^n \xi_i(X_i-\bar X),\qquad T^*\mid X\sim N\!\left(0,\frac1n\sum_i(X_i-\bar X)^2\right).\]</div>
-  </div>
-  <p>给定样本，右侧正态分布在这个线性算例中精确成立。样本方差项趋于总体方差，结合原始根的中心极限定理，才可用这条条件分布近似原始根。</p>
-  <div class="lab" id="lab-multiplier">
-    <div class="lab-heading"><h3>乘数实验：零假设移动时，哪一条分布保持固定？</h3><button aria-controls="code-lab-multiplier" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div><div class="py-panel" hidden="" id="code-lab-multiplier"><div class="py-tools"><span class="py-note">当前参数 · Python 3，绘图可选 Matplotlib</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""高斯乘数实验：固定经验样本与乘数序列，改变原假设均值。"""</span>
+
+<div aria-labelledby="s3-5-alg2-head" class="mathbox" data-kind="algorithm" data-title="算法 3–2 · 均值推断的 Gauss 乘数自助法" id="s3-5-alg2" role="group"><div class="mathbox-head" id="s3-5-alg2-head"><span class="mathbox-kind">算法 3–2</span><span class="mathbox-title">均值推断的 Gauss 乘数自助法</span></div>
+<ol>
+<li>针对原假设 \(H_0:\mu=\mu_0\)，计算观测根统计量 \(T_n=\sqrt n(\bar X_n-\mu_0)\) 及中心化样本贡献 \(\hat h_i=X_i-\bar X_n\)（\(i=1,\ldots,n\)）。</li>
+<li>对 \(b=1,\ldots,B\)，独立生成整组标准正态乘数 \(\xi_1^{(b)},\ldots,\xi_n^{(b)}\overset{\mathrm{i.i.d.}}{\sim}N(0,1)\)，计算 \(T_n^{*(b)}=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_i^{(b)}\hat h_i\)。</li>
+<li>统计双侧模拟 \(p\) 值 \(\widehat p=\frac{1}{B}\sum_{b=1}^B\mathbf 1\{|T_n^{*(b)}|\ge |T_n|\}\)，并由 \(\{T_n^{*(b)}\}\) 的 \(\alpha/2\) 与 \(1-\alpha/2\) 分位数 \(q^*_{\alpha/2},q^*_{1-\alpha/2}\) 反解总体均值的 \(1-\alpha\) 置信区间 \(\bigl[\bar X_n-q^*_{1-\alpha/2}/\sqrt n,\;\bar X_n-q^*_{\alpha/2}/\sqrt n\bigr]\)。</li>
+</ol>
+</div>
+
+<div class="lab" id="lab3-multiplier">
+<div class="lab-heading"><h3>乘数实验：零假设移动时，哪一条分布保持固定？</h3><button aria-controls="code-lab3-multiplier" aria-expanded="false" class="py-toggle" type="button">Python 代码</button></div>
+<div class="py-panel" hidden="" id="code-lab3-multiplier"><div class="py-tools"><span class="py-note">当前参数 · Python 3 标准库</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""Gauss 乘数自助法实验：固定样本与正态权重序列，移动零假设均值。"""</span>
 <span class="py-kw">import</span> <span class="py-type">math</span>
-<span class="py-kw">from</span> <span class="py-type">decimal</span> <span class="py-kw">import</span> Decimal, ROUND_HALF_UP
+<span class="py-kw">from</span> <span class="py-type">decimal</span> <span class="py-kw">import</span> <span class="py-type">Decimal</span>, <span class="py-type">ROUND_HALF_UP</span>
 
 sample = <span data-py-param="SAMPLE">{{SAMPLE}}</span>
 mu0 = <span data-py-param="MU0">{{MU0}}</span>
@@ -459,24 +933,23 @@ B = <span data-py-param="B">{{B}}</span>
 seed = <span data-py-param="SEED">{{SEED}}</span>
 
 
-<span class="py-kw">def</span> <span class="py-fn">uniform_numbers</span>(seed):
-    state = seed
+<span class="py-kw">def</span> <span class="py-fn">uniform_numbers</span>(seed_val):
+    state = seed_val
     <span class="py-kw">while</span> <span class="py-kw">True</span>:
-        state = (<span class="py-number">1664525</span> * state + <span class="py-number">1013904223</span>) % (<span class="py-number">2</span>**<span class="py-number">32</span>)
-        <span class="py-kw">yield</span> (state + <span class="py-number">0.5</span>) / (<span class="py-number">2</span>**<span class="py-number">32</span>)
+        state = (<span class="py-number">1664525</span> * state + <span class="py-number">1013904223</span>) % (<span class="py-number">2</span> ** <span class="py-number">32</span>)
+        <span class="py-kw">yield</span> (state + <span class="py-number">0.5</span>) / (<span class="py-number">2</span> ** <span class="py-number">32</span>)
 
 
 <span class="py-kw">def</span> <span class="py-fn">standard_normal</span>(uniform):
-    <span class="py-comment"># 每个权重消耗两个均匀数，取 Box–Muller 的余弦分量，与网页一致。</span>
     u1, u2 = <span class="py-builtin">next</span>(uniform), <span class="py-builtin">next</span>(uniform)
-    <span class="py-kw">return</span> math.<span class="py-fn">sqrt</span>(-<span class="py-number">2</span> * math.<span class="py-fn">log</span>(u1)) * math.<span class="py-fn">cos</span>(<span class="py-number">2</span> * math.pi * u2)
+    <span class="py-kw">return</span> <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(-<span class="py-number">2.0</span> * <span class="py-type">math</span>.<span class="py-fn">log</span>(u1)) * <span class="py-type">math</span>.<span class="py-fn">cos</span>(<span class="py-number">2.0</span> * <span class="py-type">math</span>.pi * u2)
 
 
 n = <span class="py-builtin">len</span>(sample)
-mean = <span class="py-builtin">sum</span>(sample) / n
-centered = [value - mean <span class="py-kw">for</span> value <span class="py-kw">in</span> sample]
-observed = math.<span class="py-fn">sqrt</span>(n) * (mean - mu0)
-conditional_sd = math.<span class="py-fn">sqrt</span>(<span class="py-builtin">sum</span>(delta**<span class="py-number">2</span> <span class="py-kw">for</span> delta <span class="py-kw">in</span> centered) / n)
+mean_x = <span class="py-builtin">sum</span>(sample) / n
+centered = [value - mean_x <span class="py-kw">for</span> value <span class="py-kw">in</span> sample]
+observed = <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(n) * (mean_x - mu0)
+cond_sd = <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(<span class="py-builtin">sum</span>(delta ** <span class="py-number">2</span> <span class="py-kw">for</span> delta <span class="py-kw">in</span> centered) / n)
 
 uniform = <span class="py-fn">uniform_numbers</span>(seed)
 roots = []
@@ -484,47 +957,123 @@ roots = []
     weighted_sum = <span class="py-number">0.0</span>
     <span class="py-kw">for</span> delta <span class="py-kw">in</span> centered:
         weighted_sum += delta * <span class="py-fn">standard_normal</span>(uniform)
-    roots.<span class="py-fn">append</span>(weighted_sum / math.<span class="py-fn">sqrt</span>(n))
+    roots.<span class="py-fn">append</span>(weighted_sum / <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(n))
 
 hits = <span class="py-builtin">sum</span>(<span class="py-builtin">abs</span>(root) &gt;= <span class="py-builtin">abs</span>(observed) <span class="py-kw">for</span> root <span class="py-kw">in</span> roots)
-p_value = hits / B
-shown_p = Decimal.<span class="py-fn">from_float</span>(p_value).<span class="py-fn">quantize</span>(<span class="py-fn">Decimal</span>(<span class="py-string">"</span><span class="py-string">0.0001</span><span class="py-string">"</span>), rounding=ROUND_HALF_UP)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">样本均值：</span><span class="py-string">{</span>mean<span class="py-string">:</span><span class="py-string">.1f</span><span class="py-string">}</span><span class="py-string">，假设均值：</span><span class="py-string">{</span>mu0<span class="py-string">:</span><span class="py-string">.1f</span><span class="py-string">}</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">观测根：</span><span class="py-string">{</span>observed<span class="py-string">:</span><span class="py-string">.3f</span><span class="py-string">}</span><span class="py-string">，条件标准差：</span><span class="py-string">{</span>conditional_sd<span class="py-string">:</span><span class="py-string">.3f</span><span class="py-string">}</span><span class="py-string">"</span>)
-<span class="py-builtin">print</span>(<span class="py-string">f</span><span class="py-string">"</span><span class="py-string">双侧尾部命中：</span><span class="py-string">{</span>hits<span class="py-string">}</span><span class="py-string"> / </span><span class="py-string">{</span>B<span class="py-string">}</span><span class="py-string">，模拟 p 值：</span><span class="py-string">{</span>shown_p<span class="py-string">}</span><span class="py-string">"</span>)
-
-<span class="py-comment"># 可选绘图：先按网页的 24 个等宽箱计算频数，再标出两侧界点。</span>
-<span class="py-kw">try</span>:
-    <span class="py-kw">import</span> <span class="py-type">matplotlib</span><span class="py-type">.</span><span class="py-type">pyplot</span> <span class="py-kw">as</span> <span class="py-type">plt</span>
-<span class="py-kw">except</span> <span class="py-builtin">ImportError</span>:
-    <span class="py-builtin">print</span>(<span class="py-string">"</span><span class="py-string">如需绘图，请安装 matplotlib。</span><span class="py-string">"</span>)
-<span class="py-kw">else</span>:
-    limit = math.<span class="py-fn">ceil</span>(<span class="py-builtin">max</span>(<span class="py-number">8</span>, <span class="py-builtin">max</span>(<span class="py-builtin">abs</span>(t) <span class="py-kw">for</span> t <span class="py-kw">in</span> roots)))
-    bins = <span class="py-number">24</span>
-    width = <span class="py-number">2</span> * limit / bins
-    counts = [<span class="py-number">0</span>] * bins
-    <span class="py-kw">for</span> value <span class="py-kw">in</span> roots:
-        index = math.<span class="py-fn">floor</span>((value + limit) / (<span class="py-number">2</span> * limit) * bins)
-        counts[<span class="py-builtin">max</span>(<span class="py-number">0</span>, <span class="py-builtin">min</span>(index, bins - <span class="py-number">1</span>))] += <span class="py-number">1</span>
-    edges = [-limit + k * width <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-builtin">range</span>(bins)]
-    fig, ax = plt.<span class="py-fn">subplots</span>()
-    ax.<span class="py-fn">bar</span>(edges, counts, width=width * <span class="py-number">0.98</span>, align=<span class="py-string">"</span><span class="py-string">edge</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">#17655e</span><span class="py-string">"</span>)
-    ax.<span class="py-fn">axvline</span>(-<span class="py-builtin">abs</span>(observed), ls=<span class="py-string">"</span><span class="py-string">--</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">#80500f</span><span class="py-string">"</span>, label=<span class="py-string">"</span><span class="py-string">Two-sided cutoffs</span><span class="py-string">"</span>)
-    <span class="py-kw">if</span> observed != <span class="py-number">0</span>:
-        ax.<span class="py-fn">axvline</span>(<span class="py-builtin">abs</span>(observed), ls=<span class="py-string">"</span><span class="py-string">--</span><span class="py-string">"</span>, color=<span class="py-string">"</span><span class="py-string">#80500f</span><span class="py-string">"</span>)
-    ax.<span class="py-fn">set</span>(xlabel=<span class="py-string">"</span><span class="py-string">Centered multiplier root</span><span class="py-string">"</span>, ylabel=<span class="py-string">"</span><span class="py-string">Count</span><span class="py-string">"</span>, xlim=(-limit, limit))
-    ax.<span class="py-fn">legend</span>()
-    fig.<span class="py-fn">tight_layout</span>()
-    plt.<span class="py-fn">show</span>()
+p_sim = hits / B
+p_exact = <span class="py-type">math</span>.<span class="py-fn">erfc</span>(<span class="py-builtin">abs</span>(observed) / (cond_sd * <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(<span class="py-number">2.0</span>)))
+shown_p = <span class="py-type">Decimal</span>.<span class="py-fn">from_float</span>(p_sim).<span class="py-fn">quantize</span>(<span class="py-fn">Decimal</span>(<span class="py-string">"0.0001"</span>), rounding=<span class="py-type">ROUND_HALF_UP</span>)
+<span class="py-builtin">print</span>(f"样本均值 = {mean_x:.1f}，假设均值 = {mu0:.1f}")
+<span class="py-builtin">print</span>(f"观测根 = {observed:.3f}，条件标准差 = {cond_sd:.3f}")
+<span class="py-builtin">print</span>(f"双侧尾部命中 = {hits} / {B}，模拟 p 值 = {shown_p}，精确条件正态 p 值 = {p_exact:.4f}")
 </template></div>
-    <p>教学自拟样本为 1、2、3、4、5、6、7、8，固定 4000 组高斯权重。柱形是条件自助根的模拟分布，虚线标出双侧比较的两个边界。先把假设均值调到样本均值，再逐渐移远。</p>
-    <div class="controls"><label>假设均值 <input id="l3-mult-mu" max="7" min="2" step=".1" type="range" value="4.5"/></label> <output for="l3-mult-mu" id="l3-mult-label">4.5</output></div>
-    <div id="l3-mult-plot"></div><div aria-live="polite" class="result" id="l3-mult-out"></div>
-  </div>
-  <p><strong>用一个滑块辨认哪部分来自零假设。</strong>对 1 到 8 这八个数，均值是 4.5，离均值的平方和是 42。因此条件方差为 42/8 = 5.25，标准差约 2.291。若假设均值取 4.5，观测根为零，所有乘数根都命中双侧尾部。再把假设均值调到 3.0，观测根变为 √8 × 1.5 ≈ 4.243；计入尾部的柱子少了，模拟直方图本身不动。此处条件正态分布可直接算出双侧尾概率约 0.0641，可以用它核对 4000 次模拟的读数。</p>
-  <div aria-labelledby="s3-5-box4-head" class="example mathbox" data-kind="example" data-title="多维推广 · 同一观测共用同一乘数" id="s3-5-box4" role="group"><div class="mathbox-head" id="s3-5-box4-head"><span class="mathbox-kind">例子</span><h3 class="mathbox-title">多维推广 · 同一观测共用同一乘数</h3></div><p>检验多个坐标的均值是否全为零时，可取 \(T=\max_j\sqrt n|\bar X_j|/\widehat\sigma_j\)，其中各坐标的方差须为正。给第 \(i\) 行所有坐标使用同一 \(\xi_i\)，乘数向量各坐标的条件协方差就是中心化数据的经验协方差（分母 \(n\)）。逐坐标独立生成权重会丢失坐标间的相关性。取自助最大值的高分位点，可对所有坐标共用一个临界值。</p><p>高维逼近的有效性还依赖尾部、方差下界及维数增长速度。教材代码用矩阵乘法批量生成多个根；两种方法的常规运算量均可达 \(O(Bnp)\)，实际运行时间取决于实现和硬件。</p></div>
-  <p>最后做一个高维的思想实验。假设仪器把同一个指标误录成两列完全相同的数据。每行共用一个乘数，两列得到的乘数根仍然一模一样，取两列的最大绝对值与只留一列相同。如果给两列分别生成独立权重，就凭空造出了两次越界的机会，连临界值也会随多抄的一列而改变。这解释了教材例 3.11 为什么要保持整行权重一致。</p>
-  <div aria-labelledby="quiz-3-question" class="quiz" data-answer="0" data-explanation="乘数根使用中心化贡献 Xᵢ−X̄。给定同一组数据，其条件方差固定。改变 μ₀ 会改变观测根与尾部命中比例。" id="quiz-3" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 3 题 / 共 3 题</span></div><h3 id="quiz-3-question">在上面的实验中改变假设均值，什么保持不变？</h3><button type="button">乘数根的条件方差</button><button type="button">观测到的根统计量</button><button type="button">双侧 p 值</button></div>
+<p>固定教学示例样本 \(1,2,3,4,5,6,7,8\) 与 \(4000\) 组标准正态权重。柱形展示条件乘数根 \(T_n^*\) 的模拟分布，两条虚线标出观测根的对称双侧界点 \(\pm|T_n|\)。把假设均值 \(\mu_0\) 从样本均值 \(4.5\) 逐步移远，观察哪些量固定不变、哪些量随之变化。</p>
+<div class="controls">
+<label>假设均值 \(\mu_0\) <input id="l3-mult-mu" max="7" min="2" step="0.1" type="range" value="4.5"/></label>
+<output for="l3-mult-mu" id="l3-mult-label">4.5</output>
+<button id="l3-mult-demo" type="button">设 \(\mu_0=3.0\)</button>
+<button id="l3-mult-reset" type="button">回到 \(\bar X=4.5\)</button>
+</div>
+<div id="l3-mult-plot"></div>
+<div aria-live="polite" class="result" id="l3-mult-out"></div>
+</div>
+
+<p><strong>用滑块区分“数据信息”与“原假设”。</strong>样本 \(1,\ldots,8\) 的均值是 \(4.5\)，离均值平方和为 \(42\)，因此乘数根条件方差固定为 \(42/8=5.25\)（条件标准差 \(\approx 2.291\)）。当 \(\mu_0=4.5\) 时，观测根 \(T_n=0\)，全部 \(4000\) 个乘数根落入双侧尾部，模拟 \(p=1\)；点击“设 \(\mu_0=3.0\)”后，直方图丝毫未动，而两条虚线向外拉开至 \(\pm\sqrt 8\times 1.5\approx\pm 4.243\)，模拟 \(p\) 值骤降至精确条件正态尾概率 \(0.0641\) 附近。</p>
+
+<div aria-labelledby="s3-5-ex9-head" class="example mathbox" data-kind="example" data-title="例 3–9 · 高维均值的同时推断与同行共用乘数" id="s3-5-ex9" role="group"><div class="mathbox-head" id="s3-5-ex9-head"><span class="mathbox-kind">例 3–9</span><h3 class="mathbox-title">高维均值的同时推断与同行共用乘数</h3></div>
+<p>同时检验 \(p\) 维均值向量 \(H_0:\mu_1=\cdots=\mu_p=0\) 时，构造标准化最大绝对值统计量 \(T_n=\max_{1\le j\le p}\sqrt n\,|\bar X_{n,j}|/\widehat\sigma_j\)（各坐标方差为正）。令 \(\widehat X_{ij}=(X_{ij}-\bar X_{n,j})/\widehat\sigma_j\)，给第 \(i\) 个观测的<strong>全部 \(p\) 个坐标共用同一个标准正态乘数 \(\xi_i\)</strong>，定义 \(Z_j^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_i\widehat X_{ij}\) 与 \(T_n^{*,\mathrm{mult}}=\max_{1\le j\le p}|Z_j^*|\)。</p>
+<p>神奇之处在于：给定数据后，随机向量 \((Z_1^*,\ldots,Z_p^*)\) 服从精确零均值多元正态分布，且任意两坐标间的条件协方差自动等于标准化样本协方差 \(\operatorname{Cov}^*(Z_j^*,Z_k^*)=\frac{1}{n}\sum_{i=1}^n\widehat X_{ij}\widehat X_{ik}\)，<strong>完全无需显式估计或求逆 \(p\times p\) 协方差矩阵</strong>！在适当尾部与方差下界条件下，Chernozhukov 等人证明其分布逼近误差满足</p>
+<div class="formula">\[\sup_{t\in\mathbb R}\bigl|P^*(T_n^{*,\mathrm{mult}}\le t)-P(T_n\le t)\bigr|=O_p\!\left(\frac{\log^{7/2}(pn)}{n^{1/4}}\right),\]</div>
+<p>即便维数 \(p\) 随 \(n\) 以高次多项式甚至次指数速度增长，该误差仍一致趋于零。在数值计算上，把 \(B\times n\) 乘数矩阵 \(\boldsymbol\Xi\) 与 \(n\times p\) 中心化数据矩阵 \(\widehat{\mathbf X}\) 一次矩阵相乘 \(\boldsymbol\Xi\widehat{\mathbf X}/\sqrt n\)，便能借助现代 BLAS/GPU 向量化比循环式经典自助法快一至两个数量级。</p>
+<details class="walkthrough"><summary>高维思想实验与向量化乘数自助 Python 实现</summary>
+<p>设想传感器把同一个指标误录成了两列完全相同的观测。若第 \(i\) 行共用同一乘数 \(\xi_i\)，这两列产生的乘数根一模一样，取两列最大绝对值与保留一列毫无差别，临界值纹丝不动；倘若按列各自独立生成权重，就凭空捏造了两次独立的越界机会，多重检验临界值会被人为推高。这正是高维乘数自助法必须保持<strong>整行共用同一乘数</strong>的根本原因。</p>
+<div class="py-panel py-reference"><div class="py-tools"><span class="py-note">Python 3、NumPy</span><button class="py-copy" type="button">复制代码</button></div><p class="py-status" role="status"></p><div aria-label="可滚动的 Python 源码" class="py-scroll" role="region" tabindex="0"><span aria-hidden="true" class="py-gutter"></span><pre tabindex="-1"><code class="py-source"></code></pre></div><template class="py-template"><span class="py-string">"""例 3–9：一维指数样本与高维同时均值检验的 Gauss 乘数自助法向量化实现。"""</span>
+<span class="py-kw">import</span> <span class="py-type">time</span>
+<span class="py-kw">import</span> <span class="py-type">numpy</span> <span class="py-kw">as</span> <span class="py-type">np</span>
+
+<span class="py-comment"># 1. 一维均值检验与 95% 乘数置信区间（指数总体均值 1，n = 50）</span>
+rng = <span class="py-type">np</span>.random.<span class="py-fn">default_rng</span>(<span class="py-number">2026</span>)
+x = rng.<span class="py-fn">exponential</span>(scale=<span class="py-number">1.0</span>, size=<span class="py-number">50</span>)
+x_bar = <span class="py-builtin">float</span>(x.<span class="py-fn">mean</span>())
+t_obs = <span class="py-builtin">float</span>(<span class="py-type">np</span>.<span class="py-fn">sqrt</span>(<span class="py-builtin">len</span>(x)) * (x_bar - <span class="py-number">1.0</span>))
+xi = rng.<span class="py-fn">standard_normal</span>(size=(<span class="py-number">2000</span>, <span class="py-builtin">len</span>(x)))
+t_star = (xi @ (x - x_bar)) / <span class="py-type">np</span>.<span class="py-fn">sqrt</span>(<span class="py-builtin">len</span>(x))
+p_val = <span class="py-builtin">float</span>(<span class="py-type">np</span>.<span class="py-fn">mean</span>(<span class="py-type">np</span>.<span class="py-fn">abs</span>(t_star) &gt;= <span class="py-builtin">abs</span>(t_obs)))
+q_lo, q_hi = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(t_star, [<span class="py-number">2.5</span>, <span class="py-number">97.5</span>])
+ci = (x_bar - q_hi / <span class="py-type">np</span>.<span class="py-fn">sqrt</span>(<span class="py-builtin">len</span>(x)), x_bar - q_lo / <span class="py-type">np</span>.<span class="py-fn">sqrt</span>(<span class="py-builtin">len</span>(x)))
+<span class="py-builtin">print</span>(f"一维 Exp(1): x_bar = {x_bar:.4f}, T_n = {t_obs:.4f}, p = {p_val:.4f}, "
+      f"95% 区间 = [{ci[<span class="py-number">0</span>]:.4f}, {ci[<span class="py-number">1</span>]:.4f}]")
+
+<span class="py-comment"># 2. 高维同时均值检验 T = max_j sqrt(n) |X_bar_j| / s_j：经典重抽 vs 向量化乘数自助</span>
+rng_hd = <span class="py-type">np</span>.random.<span class="py-fn">default_rng</span>(<span class="py-number">42</span>)
+n, p, B = <span class="py-number">200</span>, <span class="py-number">300</span>, <span class="py-number">400</span>
+X = rng_hd.<span class="py-fn">standard_normal</span>(size=(n, p))
+X_bar = X.<span class="py-fn">mean</span>(axis=<span class="py-number">0</span>)
+X_std = X.<span class="py-fn">std</span>(axis=<span class="py-number">0</span>, ddof=<span class="py-number">1</span>)
+X_stdized = (X - X_bar) / X_std
+
+t0 = time.<span class="py-fn">perf_counter</span>()
+t_cls = <span class="py-type">np</span>.<span class="py-fn">empty</span>(B)
+<span class="py-kw">for</span> b <span class="py-kw">in</span> <span class="py-builtin">range</span>(B):
+    idx = rng_hd.<span class="py-fn">integers</span>(<span class="py-number">0</span>, n, size=n)
+    Xb = X[idx]
+    sb = <span class="py-type">np</span>.<span class="py-fn">maximum</span>(Xb.<span class="py-fn">std</span>(axis=<span class="py-number">0</span>, ddof=<span class="py-number">1</span>), <span class="py-number">1e-10</span>)
+    t_cls[b] = <span class="py-type">np</span>.<span class="py-fn">sqrt</span>(n) * <span class="py-type">np</span>.<span class="py-fn">max</span>(<span class="py-type">np</span>.<span class="py-fn">abs</span>(Xb.<span class="py-fn">mean</span>(axis=<span class="py-number">0</span>) - X_bar) / sb)
+dt_cls = time.<span class="py-fn">perf_counter</span>() - t0
+
+t1 = time.<span class="py-fn">perf_counter</span>()
+Xi = rng_hd.<span class="py-fn">standard_normal</span>(size=(B, n))
+t_mul = <span class="py-type">np</span>.<span class="py-fn">max</span>(<span class="py-type">np</span>.<span class="py-fn">abs</span>((Xi @ X_stdized) / <span class="py-type">np</span>.<span class="py-fn">sqrt</span>(n)), axis=<span class="py-number">1</span>)
+dt_mul = time.<span class="py-fn">perf_counter</span>() - t1
+
+<span class="py-builtin">print</span>(f"高维 (n={n}, p={p}, B={B}): 经典 95% 临界值 = {<span class="py-type">np</span>.<span class="py-fn">percentile</span>(t_cls, <span class="py-number">95</span>):.3f} ({dt_cls:.3f}s), "
+      f"乘数 95% 临界值 = {<span class="py-type">np</span>.<span class="py-fn">percentile</span>(t_mul, <span class="py-number">95</span>):.3f} ({dt_mul:.3f}s)")
+</template></div>
+</details>
+</div>
+
+<div aria-labelledby="quiz-7-question" class="quiz" data-answer="0" data-explanation="乘数根 \(T_n^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_i(X_i-\bar X_n)\) 仅由中心化样本贡献决定，与零假设均值 \(\mu_0\) 无关，故其条件方差 \(\frac{1}{n}\sum_i(X_i-\bar X_n)^2\) 保持不变；改变 \(\mu_0\) 会改变观测根 \(T_n=\sqrt n(\bar X_n-\mu_0)\) 及双侧 \(p\) 值。" id="quiz-7" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 7 题 / 共 7 题</span></div><h3 id="quiz-7-question">在 Gauss 乘数自助法均值检验实验中，保持原始样本不变、滑动改变假设均值 \(\mu_0\)，下列哪一项保持不变？</h3><button type="button">中心化乘数根 \(T_n^*\) 的条件方差</button><button type="button">观测根统计量 \(T_n=\sqrt n(\bar X_n-\mu_0)\)</button><button type="button">双侧模拟 \(p\) 值</button></div>
+
+<h4 id="s3-5-summary">方法选择与本讲总览</h4>
+<p>本讲完成了从“对称组合构造无偏点估计”到“重抽样量化复杂不确定性”的完整闭环。面对具体非参数估计问题，可按目标参数形态、样本规模与计算约束查阅下表决策；从下一讲（第 4 讲）起，我们将系统进入非参数与经典<strong>假设检验</strong>理论，把本讲的置换、重抽样与渐近框架进一步拓展至显著性水平、功效与渐近相对效率的系统比较。</p>
+
+<div class="table-scroll"><table><caption>表 3–6　第 3 讲非参数估计技术方法总览</caption><thead><tr><th scope="col">方法</th><th scope="col">适用场景与目标</th><th scope="col">核心机制 / 公式</th><th scope="col">理论保证与注意事项</th></tr></thead><tbody>
+<tr><th scope="row">单样本 \(U\) 统计量</th><td>单总体可估参数（方差、Gini 差、Kendall \(\tau\)）</td><td>全部 \(\binom{n}{m}\) 组无序下标对称核平均</td><td>严格无偏；\(\xi_1&gt;0\) 时 \(\sqrt n(U_n-\theta)\overset{d}{\to}N(0,m^2\xi_1)\)；留意核退化与快速算法</td></tr>
+<tr><th scope="row">两样本 \(U\) 统计量</th><td>两独立总体比较（\(P(X&lt;Y)\)、秩和）</td><td>组内分别对称的 \((m,k)\) 阶跨组核平均</td><td>两组投影方差相加 \(m^2\xi_{1,0}/n_1+k^2\xi_{0,1}/n_2\)；注意并列结值处理</td></tr>
+<tr><th scope="row">百分位数自助法</th><td>一般泛函标准误与区间估计</td><td>从 \(\widehat F_n\) 有放回重抽 \(B\) 轮取分位数</td><td>免解析推导、一阶 \(O(n^{-1/2})\)；必须按真实独立抽样单位重抽，极值边界失效</td></tr>
+<tr><th scope="row">Bootstrap-\(t\) / BCa</th><td>偏态分布或高覆盖精度参数区间</td><td>学生化枢轴量重抽 / 偏差校正加速调整</td><td>正则条件下二阶准确 \(O(n^{-1})\)；注意 \(\widehat{\mathrm{se}}_b^*\) 稳定性与双层覆盖验证</td></tr>
+<tr><th scope="row">分布自由预测区间</th><td>预测下一个未来独立个体 \(X_{n+1}\)</td><td>次序统计量区间 \([X_{(r)},X_{(s)}]\)</td><td>连续 i.i.d. 下精确覆盖率 \((s-r)/(n+1)\)；切勿与参数置信区间混淆</td></tr>
+<tr><th scope="row">Gauss 乘数自助法</th><td>线性/影响函数统计量与高维同时推断</td><td>固定中心化数据乘以独立 \(\xi_i\sim N(0,1)\)</td><td>条件精确正态、同行共用乘数自动保持协方差结构、矩阵乘法极速加速</td></tr>
+</tbody></table></div>
+
+<h4 id="s3-exercises">精选经典习题</h4>
+
+<div aria-labelledby="s3-ex-1-head" class="mathbox" data-kind="example" data-title="习题 3–1 · 二阶 U 统计量的精确方差与一阶退化核" id="s3-ex-1" role="group"><div class="mathbox-head" id="s3-ex-1-head"><span class="mathbox-kind">习题 3–1</span><span class="mathbox-title">二阶 \(U\) 统计量的精确方差与一阶退化核</span></div>
+<p>设 \(X_1,\ldots,X_n\) 为独立同分布随机样本。（1）记 \(p=P(X_1&gt;0)\)，对二次参数 \(\theta=p(1-p)\) 构造阶为 \(2\) 的对称核 \(h(x,y)\) 及对应的 \(U\) 统计量 \(U_n\)，计算 \(\xi_1,\xi_2\)、精确方差 \(\operatorname{Var}(U_n)\) 以及当 \(p\ne 1/2\) 时 \(\sqrt n(U_n-\theta)\) 的渐近方差；说明当 \(p=1/2\) 时会发生什么现象？（2）设 \(X_1\) 分布关于原点对称，\(\sigma^2=\operatorname{Var}(X_1)&gt;0\) 且 \(\mathbb E(X_1^4)&lt;\infty\)，考虑对称核 \(h(x,y)=xy+(x^2-\sigma^2)(y^2-\sigma^2)\)，证明其对应的 \(U\) 统计量是一阶退化的，并将 \(h(x,y)\) 写成正交特征函数展开 \(\lambda_1\phi_1(x)\phi_1(y)+\lambda_2\phi_2(x)\phi_2(y)\)，进而写出 \(nU_n\) 的极限分布。</p>
+<details class="walkthrough"><summary>思考提示</summary><p>第（1）问取指示变量 \(I_i=\mathbf 1\{X_i&gt;0\}\)，先写出非对称核 \(I_1(1-I_2)\) 再对称化得 \(h(x,y)=\frac{1}{2}\bigl[\mathbf 1\{x&gt;0\}\mathbf 1\{y\le 0\}+\mathbf 1\{x\le 0\}\mathbf 1\{y&gt;0\}\bigr]\)，代入 \(\widehat p=\frac{1}{n}\sum I_i\) 可化简为 \(U_n=\frac{n}{n-1}\widehat p(1-\widehat p)\)；检查 \(h_1(x)\) 在 \(p=1/2\) 时是否退化为常数。第（2）问由原点对称性知 \(\mathbb E(X_1)=\mathbb E(X_1^3)=0\)，直接验证 \(\mathbb E[h(x,X_2)]=0\) 且 \(X_1\) 与 \(X_1^2-\sigma^2\) 互不正交相关，归一化后即得两个独立正态平方和形式的极限分布。</p></details>
+</div>
+
+<div aria-labelledby="s3-ex-2-head" class="mathbox" data-kind="example" data-title="习题 3–2 · 两样本 Mann–Whitney U 统计量的渐近零分布与小样本计算" id="s3-ex-2" role="group"><div class="mathbox-head" id="s3-ex-2-head"><span class="mathbox-kind">习题 3–2</span><span class="mathbox-title">两样本 Mann–Whitney \(U\) 统计量的渐近零分布与小样本计算</span></div>
+<p>设两独立样本 \(X_1,\ldots,X_{n_1}\overset{\mathrm{i.i.d.}}{\sim}F\) 与 \(Y_1,\ldots,Y_{n_2}\overset{\mathrm{i.i.d.}}{\sim}G\) 来自处处连续的一维分布，定义 \(U_{n_1,n_2}=\frac{1}{n_1n_2}\sum_{i=1}^{n_1}\sum_{j=1}^{n_2}\mathbf 1\{X_i&lt;Y_j\}\)。</p>
+<p>（1）在零假设 \(H_0:F=G\) 下，利用概率积分变换 \(F(X_1)\sim U(0,1)\) 证明一阶投影方差满足 \(\xi_{1,0}=\xi_{0,1}=\frac{1}{12}\)，并由定理 3–2 推出当 \(n_1/(n_1+n_2)\to\lambda\in(0,1)\) 时，</p>
+<div class="formula">\[\frac{U_{n_1,n_2}-\tfrac{1}{2}}{\sqrt{\dfrac{n_1+n_2}{12\,n_1n_2}}}\ \overset{d}{\longrightarrow}\ N(0,1).\]</div>
+<p>（2）在某项新工艺耐磨测试中，旧工艺磨损量 \(X=\{14.2,\,16.8,\,15.5,\,18.0\}\) 毫克，新工艺磨损量 \(Y=\{11.9,\,13.4,\,14.8,\,12.6,\,15.1\}\) 毫克（越小越耐磨）。计算跨组胜出比例 \(U_{4,5}\)（新工艺磨损量更小的比例）与旧工艺组秩和 \(W_X\)，并在 \(\alpha=0.05\) 水平下讨论双侧精确排列 \(p\) 值与上述渐近正态近似的差异。</p>
+<details class="walkthrough"><summary>思考提示</summary><p>第（1）问在 \(F=G\) 连续下计算 \(h_{1,0}(x)=P(x&lt;Y_1)=1-F(x)\) 与 \(h_{0,1}(y)=P(X_1&lt;y)=F(y)\)，再利用标准均匀分布方差 \(1/12\) 即得 \(\xi_{1,0}=\xi_{0,1}=1/12\)。第（2）问 \(4\times 5=20\) 个跨组对无结值，合并样本仅 \(9\) 个数（总排列数 \(\binom{9}{4}=126\)），可直接手算精确尾部排列数并与正态近似对比。</p></details>
+</div>
+
+<div aria-labelledby="s3-ex-3-head" class="mathbox" data-kind="example" data-title="习题 3–3 · 自助均值的条件方差与极值统计量的失效边界" id="s3-ex-3" role="group"><div class="mathbox-head" id="s3-ex-3-head"><span class="mathbox-kind">习题 3–3</span><span class="mathbox-title">自助均值的条件方差与极值统计量的失效边界</span></div>
+<p>设 \(X_1,\ldots,X_n\) 为独立同分布样本，均值 \(\mu\)、方差 \(\sigma^2\in(0,\infty)\)，\((X_1^*,\ldots,X_n^*)\) 为给定原样本的一组非参数自助样本，记 \(\bar X^*=\frac{1}{n}\sum_{i=1}^n X_i^*\) 与无偏样本方差 \(S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2\)。</p>
+<p>（1）推导条件期望 \(\mathbb E(\bar X^*\mid \mathbf X)\)、条件方差 \(\operatorname{Var}(\bar X^*\mid \mathbf X)\)，以及无条件期望 \(\mathbb E(\bar X^*)\) 与无条件方差 \(\operatorname{Var}(\bar X^*)\)，解释为何 \(\operatorname{Var}(\bar X^*)\) 约为原始样本均值方差 \(\sigma^2/n\) 的两倍；</p>
+<p>（2）若总体为均匀分布 \(U(0,\theta)\)（\(\theta&gt;0\)），用样本最大值 \(M_n=\max_i X_i\) 估计 \(\theta\)。证明对任意 \(t\ge 0\)，真实缩放误差 \(n(\theta-M_n)\) 依分布收敛于 \(\mathrm{Exp}(1/\theta)\)，而自助缩放误差 \(n(M_n-M_n^*)\) 满足 \(P^*(n(M_n-M_n^*)=0)\to 1-e^{-1}\)，从而严格论证普通百分位数置信区间覆盖 \(\theta\) 时必然失败。</p>
+<details class="walkthrough"><summary>思考提示</summary><p>第（1）问先算单个自助抽样 \(X_1^*\) 在给定 \(\mathbf X\) 下的条件均值 \(\bar X\) 与条件方差 \(\frac{1}{n}\sum(X_i-\bar X)^2=\frac{n-1}{n}S^2\)，再用全方差公式 \(\operatorname{Var}(\bar X^*)=\mathbb E[\operatorname{Var}(\bar X^*\mid\mathbf X)]+\operatorname{Var}(\mathbb E[\bar X^*\mid\mathbf X])\) 合并两项。第（2）问分别写出 \(P(n(\theta-M_n)&gt;t)=(1-t/(n\theta))^n\) 与 \(P^*(M_n^*&lt;M_n)=(1-1/n)^n\) 取极限即可。</p></details>
+</div>
+
+<div aria-labelledby="s3-ex-4-head" class="mathbox" data-kind="example" data-title="习题 3–4 · Gauss 乘数自助法的条件协方差与多维同时检验" id="s3-ex-4" role="group"><div class="mathbox-head" id="s3-ex-4-head"><span class="mathbox-kind">习题 3–4</span><span class="mathbox-title">Gauss 乘数自助法的条件协方差与多维同时检验</span></div>
+<p>设 \(\mathbf X_1,\ldots,\mathbf X_n\in\mathbb R^p\) 为独立同分布随机向量，样本均值为 \(\bar{\mathbf X}_n\)，经验协方差矩阵为 \(\widehat{\boldsymbol\Sigma}_n=\frac{1}{n}\sum_{i=1}^n(\mathbf X_i-\bar{\mathbf X}_n)(\mathbf X_i-\bar{\mathbf X}_n)^{\mathsf T}\)。给定独立于数据的标准正态乘数 \(\xi_1,\ldots,\xi_n\overset{\mathrm{i.i.d.}}{\sim}N(0,1)\)，构造 \(p\) 维乘数向量 \(\mathbf Z^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_i(\mathbf X_i-\bar{\mathbf X}_n)\)。</p>
+<p>（1）证明在给定原始数据 \(\{\mathbf X_1,\ldots,\mathbf X_n\}\) 的条件下，\(\mathbf Z^*\sim N_p(\mathbf 0,\,\widehat{\boldsymbol\Sigma}_n)\)；</p>
+<p>（2）若误将第 \(j\) 个坐标改用相互独立的乘数序列 \(\{\xi_{ij}\}_{i=1}^n\)（即 \(\widetilde Z_j^*=\frac{1}{\sqrt n}\sum_{i=1}^n\xi_{ij}(X_{ij}-\bar X_{n,j})\)），求此时 \(\widetilde{\mathbf Z}^*\) 的条件协方差矩阵，并结合“各坐标高度正相关（例如 \(\rho=0.95\)）”的情形，分析按列独立生成乘数会对最大统计量 \(T_n=\max_{1\le j\le p}|\sqrt n\bar X_{n,j}|\) 的 \(95\%\) 临界值及检验功效造成怎样的扭曲。</p>
+<details class="walkthrough"><summary>思考提示</summary><p>第（1）问利用独立高斯随机变量的线性组合仍服从多元正态分布，直接计算 \(\mathbb E(\mathbf Z^*\mid\mathbf X)\) 与 \(\mathbb E(\mathbf Z^*\mathbf Z^{*\mathsf T}\mid\mathbf X)\)。第（2）问证明 \(\widetilde{\mathbf Z}^*\) 条件协方差退化为对角阵，抹去了全部非对角相关系数；在强正相关下，独立坐标的最大值分布比真实联合最大值明显右移，从而人为抬高临界值并导致检验过度保守、损失功效。</p></details>
+</div>
 </section>
 
-</main><nav class="lesson-nav" aria-label="讲间导航"><a href="lec2.html">上一讲</a><a href="lec4.html">下一讲</a></nav><footer class="sourcefoot"><span id="quizScore"></span></footer></div><div class="reader-tools"><button id="toTop" aria-label="返回页首" hidden>↑</button><button type="button" id="deckToggle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M5 4v12h14V4M12 16v3m-4 2 4-2 4 2"/></svg>课堂投影</button></div><script src="assets/shared.js"></script><script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/math.js"></script><script src="assets/lec3.js"></script><script src="assets/lab-code.js"></script><script src="assets/reader.js"></script></body></html>
+</main><nav class="lesson-nav" aria-label="讲间导航"><a href="lec2.html">上一讲</a><a href="lec4.html">下一讲</a></nav><footer class="sourcefoot"><span id="quizScore"></span></footer></div><div class="reader-tools"><button id="toTop" aria-label="返回页首" hidden>↑</button><button type="button" id="deckToggle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M5 4v12h14V4M12 16v3m-4 2 4-2 4 2"/></svg>课堂投影</button></div><script src="assets/shared.js"></script><script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script><script src="assets/math.js"></script><script src="assets/lec3-ustat.js"></script><script src="assets/lec3-bootstrap.js"></script><script src="assets/lab-code.js"></script><script src="assets/reader.js"></script></body></html>

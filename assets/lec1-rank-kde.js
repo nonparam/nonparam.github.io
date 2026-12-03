@@ -143,13 +143,13 @@
     return Math.exp(-0.5 * z * z) / (Math.sqrt(2 * Math.PI) * sd);
   }
 
-  // ==================== Lab 0.1: Robustness & Rank Magic ====================
-  if (byId('lab0-rank')) {
-    const modeEl = byId('l0-rank-mode');
-    const ampEl = byId('l0-rank-amp');
-    const ampLabelEl = byId('l0-rank-amp-label');
-    const ampValEl = byId('l0-rank-amp-val');
-    const resetBtn = byId('l0-rank-reset');
+  // ==================== Lab 1.1: Robustness & Rank Magic ====================
+  if (byId('lab1-rank')) {
+    const modeEl = byId('l1-rank-mode');
+    const ampEl = byId('l1-rank-amp');
+    const ampLabelEl = byId('l1-rank-amp-label');
+    const ampValEl = byId('l1-rank-amp-val');
+    const resetBtn = byId('l1-rank-reset');
     const N = 16;
 
     // Pre-generate deterministic base arrays for each scenario
@@ -373,7 +373,7 @@
       const medY = median(ys);
 
       // Comparison table
-      const tbody = byId('l0-rank-table');
+      const tbody = byId('l1-rank-table');
       tbody.replaceChildren();
       addRow(tbody, [
         'Pearson 线性相关系数 \\(r\\)',
@@ -408,7 +408,7 @@
       renderMathSafe(tbody);
 
       // Summary sentence
-      const outEl = byId('l0-rank-out');
+      const outEl = byId('l1-rank-out');
       let msg = '';
       if (mode === 'mono') {
         msg = '单调非线性（指数曲率 \\(k = ' + amp.toFixed(1) + '\\)）：Pearson \\(r = ' + origStats.r.toFixed(4) +
@@ -434,7 +434,7 @@
       const height = isNarrow ? 484 : 276;
       const aria = '原始空间散点与秩空间散点双视图对比。当前 Pearson 相关 ' + origStats.r.toFixed(3) +
         '，Spearman 秩相关 ' + rankStats.r.toFixed(3) + '。';
-      const { svg, width } = board('l0-rank-plot', aria, height);
+      const { svg, width } = board('l1-rank-plot', aria, height);
 
       const xMinData = Math.min(...xs), xMaxData = Math.max(...xs);
       const xPad = 0.08 * (xMaxData - xMinData);
@@ -502,7 +502,7 @@
     });
     small.addEventListener('change', renderRankLab);
 
-    window.courseLabParams['lab0-rank'] = () => {
+    window.courseLabParams['lab1-rank'] = () => {
       const { mode, amp, xs, ys } = currentData();
       return {
         SCENARIO: mode,
@@ -517,13 +517,13 @@
     renderRankLab();
   }
 
-  // ==================== Lab 0.2: KDE Bumps & Bias-Variance Tradeoff ====================
-  if (byId('lab0-kde')) {
-    const distEl = byId('l0-kde-dist');
-    const hEl = byId('l0-kde-h');
-    const hValEl = byId('l0-kde-h-val');
-    const bumpsEl = byId('l0-kde-bumps');
-    const silBtn = byId('l0-kde-silverman');
+  // ==================== Lab 1.2: KDE Bumps & Bias-Variance Tradeoff ====================
+  if (byId('lab1-kde')) {
+    const distEl = byId('l1-kde-dist');
+    const hEl = byId('l1-kde-h');
+    const hValEl = byId('l1-kde-h-val');
+    const bumpsEl = byId('l1-kde-bumps');
+    const silBtn = byId('l1-kde-silverman');
     const N = 26;
 
     const specs = {
@@ -629,7 +629,7 @@
           : (key === 'skew' ? '准确刻画左陡右缓的偏态长尾' : '与对称单峰正态曲线高度贴合');
       }
 
-      const tbody = byId('l0-kde-table');
+      const tbody = byId('l1-kde-table');
       tbody.replaceChildren();
       addRow(tbody, [
         '当前带宽与平滑状态',
@@ -658,7 +658,7 @@
       ]);
       renderMathSafe(tbody);
 
-      const outEl = byId('l0-kde-out');
+      const outEl = byId('l1-kde-out');
       outEl.textContent = sp.name + '（\\(n = ' + N + '\\)）：当前带宽 \\(h = ' + h.toFixed(2) + '\\) 处于「' + statusLabel +
         '」，检出 ' + modes + ' 个峰；KDE 对真实密度的积分平方误差 \\(\\mathrm{ISE} = ' + iseKde.toFixed(4) +
         '\\)，而强行按均值方差拟合的正态曲线 \\(\\mathrm{ISE} = ' + iseNorm.toFixed(4) + '\\)。' +
@@ -672,7 +672,7 @@
       const height = 282;
       const aria = '核密度估计与单点高斯核小凸包对比图。当前分布' + sp.name + '，带宽 ' + h.toFixed(2) +
         '，状态' + statusLabel + '，检出 ' + modes + ' 个峰。';
-      const { svg, width } = board('l0-kde-plot', aria, height);
+      const { svg, width } = board('l1-kde-plot', aria, height);
       const left = isNarrow ? 44 : 48;
       const right = width - 16;
       const top = 62;
@@ -800,7 +800,7 @@
     });
     small.addEventListener('change', renderKdeLab);
 
-    window.courseLabParams['lab0-kde'] = () => ({
+    window.courseLabParams['lab1-kde'] = () => ({
       DIST: distEl.value,
       SAMPLE: cachedSamples[distEl.value],
       BANDWIDTH: Number(hEl.value),

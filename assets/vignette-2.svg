@@ -1,23 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 78" width="126" height="78" role="img" aria-labelledby="t d">
-  <title id="t">两两组合</title>
-  <desc id="d">五个观测的十条弧对应十个不重复下标对。经过正中观测的四条弧以深色表示。</desc>
-  <rect width="126" height="78" rx="4" fill="#e8eef2"/>
-  <path d="M14 48h98" stroke="#a8bbc3" stroke-width=".85"/>
-  <g fill="none">
-    <path d="M20 48 Q63.0 -20 106 48" stroke="#7796a2" stroke-width="1.05"/>
-    <path d="M20 48 Q52.25 2 84.5 48" stroke="#7796a2" stroke-width="1.05"/>
-    <path d="M41.5 48 Q73.75 2 106 48" stroke="#7796a2" stroke-width="1.05"/>
-    <path d="M20 48 Q41.5 74 63 48" stroke="#27566b" stroke-width="1.4"/>
-    <path d="M41.5 48 Q63.0 74 84.5 48" stroke="#7796a2" stroke-width="1.05"/>
-    <path d="M63 48 Q84.5 74 106 48" stroke="#27566b" stroke-width="1.4"/>
-    <path d="M20 48 Q30.75 32 41.5 48" stroke="#7796a2" stroke-width="1.05"/>
-    <path d="M41.5 48 Q52.25 32 63 48" stroke="#27566b" stroke-width="1.4"/>
-    <path d="M63 48 Q73.75 32 84.5 48" stroke="#27566b" stroke-width="1.4"/>
-    <path d="M84.5 48 Q95.25 32 106 48" stroke="#7796a2" stroke-width="1.05"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 78" width="126" height="78" role="img" aria-labelledby="v2-t v2-d">
+  <title id="v2-t">经验分布函数与置信带</title>
+  <desc id="v2-d">浅绿带标示 DKW 同时置信带，深青阶梯为经验分布函数，空心与实心圆点标出左极限与右连续取值，赭色虚线为光滑总体分布函数。</desc>
+  <rect width="126" height="78" rx="4" fill="#e8efeb"/>
+  <path d="M12 63 H30 V50 H53 V37 H86 V24 H114 V14 H114 V24 H86 V37 H53 V50 H30 V63 Z" fill="none"/>
+  <polygon points="12,56 30,56 30,43 53,43 53,30 86,30 86,17 114,17 114,31 86,31 86,44 53,44 53,57 30,57 30,66 12,66" fill="#d9e7e0" opacity="0.92"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M12 64 H115 M12 14 V64" stroke="#728b87" stroke-width="0.9"/>
+    <path d="M12 50 H114 M12 37 H114 M12 24 H114" stroke="#728b87" stroke-width="0.55" stroke-dasharray="1.5 3.5" opacity="0.65"/>
+    <path d="M12 63 C34 61 52 46 72 33 C88 23 102 18 114 16" stroke="#98601d" stroke-width="1.35" stroke-dasharray="3.2 2.4"/>
+    <path d="M30 61.5 V52.5 M53 47.5 V39.5 M86 34.5 V26.5 M103 21.5 V17.5" stroke="#285e61" stroke-width="0.9" stroke-dasharray="1.2 2.2" opacity="0.65"/>
+    <path d="M12 64 H30 M30 50 H53 M53 37 H86 M86 24 H103 M103 16 H115" stroke="#285e61" stroke-width="1.75"/>
   </g>
-  <circle cx="20" cy="48" r="2.5" fill="#e8eef2" stroke="#27566b" stroke-width="1.25"/>
-  <circle cx="41.5" cy="48" r="2.5" fill="#e8eef2" stroke="#27566b" stroke-width="1.25"/>
-  <circle cx="63" cy="48" r="3.2" fill="#27566b" stroke="#27566b" stroke-width="1.25"/>
-  <circle cx="84.5" cy="48" r="2.5" fill="#e8eef2" stroke="#27566b" stroke-width="1.25"/>
-  <circle cx="106" cy="48" r="2.5" fill="#e8eef2" stroke="#27566b" stroke-width="1.25"/>
+  <circle cx="30" cy="64" r="2.1" fill="#e8efeb" stroke="#285e61" stroke-width="1.15"/>
+  <circle cx="30" cy="50" r="2.35" fill="#285e61"/>
+  <circle cx="53" cy="50" r="2.1" fill="#e8efeb" stroke="#285e61" stroke-width="1.15"/>
+  <circle cx="53" cy="37" r="2.35" fill="#285e61"/>
+  <circle cx="86" cy="37" r="2.1" fill="#e8efeb" stroke="#285e61" stroke-width="1.15"/>
+  <circle cx="86" cy="24" r="2.35" fill="#285e61"/>
+  <circle cx="103" cy="24" r="2.1" fill="#e8efeb" stroke="#285e61" stroke-width="1.15"/>
+  <circle cx="103" cy="16" r="2.35" fill="#285e61"/>
 </svg>

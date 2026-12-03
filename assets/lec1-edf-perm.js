@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  if (!byId('lab0-edf')) return;
+  if (!byId('lab1-edf')) return;
 
   const small = matchMedia('(max-width:560px)');
   const dataInk = 'var(--plot-data, #17655e)';
@@ -138,17 +138,17 @@
   const allComb84 = combinations(8, 4); // exact 70 combinations
 
   // Controls
-  const tabEdfBtn = byId('l0-edf-tab-edf');
-  const tabPermBtn = byId('l0-edf-tab-perm');
-  const edfControls = byId('l0-edf-controls');
-  const permControls = byId('l0-perm-controls');
-  const distEl = byId('l0-edf-dist');
-  const nEl = byId('l0-edf-n');
-  const nValEl = byId('l0-edf-n-val');
-  const redrawBtn = byId('l0-edf-redraw');
-  const presetEl = byId('l0-perm-preset');
-  const statEl = byId('l0-perm-stat');
-  const shuffleBtn = byId('l0-perm-shuffle');
+  const tabEdfBtn = byId('l1-edf-tab-edf');
+  const tabPermBtn = byId('l1-edf-tab-perm');
+  const edfControls = byId('l1-edf-controls');
+  const permControls = byId('l1-perm-controls');
+  const distEl = byId('l1-edf-dist');
+  const nEl = byId('l1-edf-n');
+  const nValEl = byId('l1-edf-n-val');
+  const redrawBtn = byId('l1-edf-redraw');
+  const presetEl = byId('l1-perm-preset');
+  const statEl = byId('l1-perm-stat');
+  const shuffleBtn = byId('l1-perm-shuffle');
 
   let mode = 'edf';
   let edfSeed = 202631;
@@ -230,7 +230,7 @@
     const covered = ks <= epsDkw + 1e-12;
     const pKs = ksApproxP(ks, n);
 
-    const tbody = byId('l0-edf-table');
+    const tbody = byId('l1-edf-table');
     tbody.replaceChildren();
     addRow(tbody, [
       '样本量与真实总体',
@@ -254,7 +254,7 @@
     ]);
     renderMathSafe(tbody);
 
-    const outEl = byId('l0-edf-out');
+    const outEl = byId('l1-edf-out');
     outEl.textContent = '经验分布逼近（' + sp.name + '，\\(n = ' + n + '\\)）：最大纵向偏差 \\(D_n = ' + ks.toFixed(4) +
       '\\)（发生在 \\(x = ' + ksX.toFixed(2) + '\\)），95% DKW 一致置信带半宽 \\(\\varepsilon_n = ' + epsDkw.toFixed(4) +
       '\\)。试着把 \\(n\\) 从 8 拉到 80，观察阶梯曲线 \\(\\widehat{F}_n(x)\\) 如何在完全不预设分布族的情况下一致逼近真实 \\(F(x)\\)。';
@@ -264,7 +264,7 @@
     const isNarrow = small.matches;
     const height = 282;
     const aria = '经验分布函数阶梯图与真实总体分布函数及 95% DKW 置信带。样本量 ' + n + '，最大纵向偏差 ' + ks.toFixed(4) + '。';
-    const { svg, width } = board('l0-edf-plot', aria, height);
+    const { svg, width } = board('l1-edf-plot', aria, height);
     const left = isNarrow ? 42 : 46;
     const right = width - 16;
     const top = 62;
@@ -441,7 +441,7 @@
         '}，统计量 = ' + (isRank ? shuffleVal.toFixed(0) : fmtMinus(shuffleVal.toFixed(2)));
     }
 
-    const tbody = byId('l0-edf-table');
+    const tbody = byId('l1-edf-table');
     tbody.replaceChildren();
     addRow(tbody, [
       '当前两组观测（共 8 例）',
@@ -470,7 +470,7 @@
     ]);
     renderMathSafe(tbody);
 
-    const outEl = byId('l0-edf-out');
+    const outEl = byId('l1-edf-out');
     outEl.textContent = preset.name + '：将 8 个观测合并并枚举全部 \\(\\binom{8}{4}=70\\) 种标签分配，' +
       (isRank ? 'Wilcoxon 秩和 \\(W = ' + obsW.toFixed(0) + '\\)，精确双侧置换 \\(p = ' + activeTailCount + '/70 = ' + activeP.toFixed(4) + '\\)。'
         : '均值差 \\(\\bar{Y}_B - \\bar{Y}_A = ' + obsDiff.toFixed(3) + '\\)，精确双侧置换 \\(p = ' + activeTailCount + '/70 = ' + activeP.toFixed(4) + '\\)。') +
@@ -484,7 +484,7 @@
     const isNarrow = small.matches;
     const height = 282;
     const aria = '小样本两独立组 70 种精确标签置换分布直方图。观测统计量 ' + activeObs.toFixed(2) + '，精确双侧 p 值 ' + activeP.toFixed(4) + '。';
-    const { svg, width } = board('l0-edf-plot', aria, height);
+    const { svg, width } = board('l1-edf-plot', aria, height);
     const left = isNarrow ? 42 : 46;
     const right = width - 16;
     const top = 62;
@@ -700,7 +700,7 @@
   });
   small.addEventListener('change', render);
 
-  window.courseLabParams['lab0-edf'] = () => ({
+  window.courseLabParams['lab1-edf'] = () => ({
     MODE: mode,
     DIST: distEl.value,
     SAMPLE: currentSample,
