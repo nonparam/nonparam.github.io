@@ -250,6 +250,7 @@ body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
   font-variant-numeric:tabular-nums;
 }
 .readwrap .lab svg { margin:12px 0 4px; }
+.readwrap .katex svg, .readwrap .lab .katex svg, .np-deck .katex svg { margin:0; max-width:none; height:inherit; color:inherit; }
 .readwrap .lab summary { padding:6px 0; }
 .readwrap .table-scroll { margin: 15px 0; }
 .readwrap .module :is(th,td) { padding:7px 11px; border-width:0 0 1px; border-color:var(--reader-rule); }

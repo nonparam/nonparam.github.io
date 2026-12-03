@@ -56,6 +56,12 @@
     for (const c of cells) tr.insertCell().textContent = String(c);
   }
 
+  function renderMathSafe(el) {
+    if (typeof window.renderCourseMath === 'function') {
+      window.renderCourseMath(el);
+    }
+  }
+
   function fmtNum(x, digits = 2) {
     const s = Number.isInteger(x) && digits === 0 ? String(x) : x.toFixed(digits);
     return s.startsWith('-') ? '−' + s.slice(1) : s;
@@ -372,17 +378,20 @@
         if (Math.abs(diff) < 1e-9) return '0（无变化）';
         return (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(d);
       };
-      addRow(tbody, ['样本均值 X̄', ref.mean.toFixed(2), cur.mean.toFixed(2), fmtDelta(cur.mean, ref.mean)]);
-      addRow(tbody, ['经验中位数 F̂ₙ⁻¹(0.5)', ref.medLeft.toFixed(2), cur.medLeft.toFixed(2), fmtDelta(cur.medLeft, ref.medLeft)]);
-      addRow(tbody, ['代入方差 σ̂²（除以 n）', ref.varPlug.toFixed(2), cur.varPlug.toFixed(2), fmtDelta(cur.varPlug, ref.varPlug)]);
-      addRow(tbody, ['无偏样本方差 S²（除以 n−1）', ref.varUnb.toFixed(2), cur.varUnb.toFixed(2), fmtDelta(cur.varUnb, ref.varUnb)]);
-      addRow(tbody, ['代入标准差 σ̂', ref.sdPlug.toFixed(2), cur.sdPlug.toFixed(2), fmtDelta(cur.sdPlug, ref.sdPlug)]);
-      addRow(tbody, ['代入 Gini 系数 Ĝ', ref.gini.toFixed(4), cur.gini.toFixed(4), fmtDelta(cur.gini, ref.gini, 4)]);
+      addRow(tbody, ['样本均值 \\(\\bar{X}\\)', ref.mean.toFixed(2), cur.mean.toFixed(2), fmtDelta(cur.mean, ref.mean)]);
+      addRow(tbody, ['经验中位数 \\(\\widehat{F}_n^{-1}(0.5)\\)', ref.medLeft.toFixed(2), cur.medLeft.toFixed(2), fmtDelta(cur.medLeft, ref.medLeft)]);
+      addRow(tbody, ['代入方差 \\(\\widehat{\\sigma}^2\\)（除以 \\(n\\)）', ref.varPlug.toFixed(2), cur.varPlug.toFixed(2), fmtDelta(cur.varPlug, ref.varPlug)]);
+      addRow(tbody, ['无偏样本方差 \\(S^2\\)（除以 \\(n-1\\)）', ref.varUnb.toFixed(2), cur.varUnb.toFixed(2), fmtDelta(cur.varUnb, ref.varUnb)]);
+      addRow(tbody, ['代入标准差 \\(\\widehat{\\sigma}\\)', ref.sdPlug.toFixed(2), cur.sdPlug.toFixed(2), fmtDelta(cur.sdPlug, ref.sdPlug)]);
+      addRow(tbody, ['代入 Gini 系数 \\(\\widehat{G}\\)', ref.gini.toFixed(4), cur.gini.toFixed(4), fmtDelta(cur.gini, ref.gini, 4)]);
+      renderMathSafe(tbody);
 
-      byId('l2-plug-out').textContent =
-        cfg.label + '（z = ' + z + '）：均值为 ' + cur.mean.toFixed(2) + '，中位数锁定在 ' + cur.medLeft.toFixed(2) +
-        '，代入方差 σ̂² 为 ' + cur.varPlug.toFixed(2) + '（无偏方差 S² 为 ' + cur.varUnb.toFixed(2) + '），Gini 系数为 ' + cur.gini.toFixed(4) + '。' +
+      const plugOut = byId('l2-plug-out');
+      plugOut.textContent =
+        cfg.label + '（\\(z = ' + z + '\\)）：均值为 \\(' + cur.mean.toFixed(2) + '\\)，中位数锁定在 \\(' + cur.medLeft.toFixed(2) +
+        '\\)，代入方差 \\(\\widehat{\\sigma}^2\\) 为 \\(' + cur.varPlug.toFixed(2) + '\\)（无偏方差 \\(S^2\\) 为 \\(' + cur.varUnb.toFixed(2) + '\\)），Gini 系数为 \\(' + cur.gini.toFixed(4) + '\\)。' +
         (z >= 50 ? '单个极端污染点已把均值大幅拖离主群、将代入方差放大数十至数百倍，而中位数纹丝不动。' : '');
+      renderMathSafe(plugOut);
     }
 
     baseEl.addEventListener('change', renderPluginLab);

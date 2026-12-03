@@ -41,6 +41,12 @@
     for (const val of values) row.insertCell().textContent = String(val);
   }
 
+  function renderMathSafe(el) {
+    if (typeof window.renderCourseMath === 'function') {
+      window.renderCourseMath(el);
+    }
+  }
+
   // Deterministic PRNG (Mulberry32) + Box-Muller normal generator
   function makeRng(seed) {
     let a = seed >>> 0;
@@ -147,13 +153,17 @@
 
       const tbody = byId('l5-cdf-table');
       tbody.replaceChildren();
-      addRow(tbody, ['Kolmogorov–Smirnov', 'Dₙ = ' + ks.toFixed(4), '最大纵向差（在 x = ' + ksX.toFixed(2) + ' 处）', '近似 p = ' + pKS.toFixed(4)]);
-      addRow(tbody, ['Cramér–von Mises', 'ωₙ² = ' + cvm.toFixed(4), '全轴等权平方积分', cvmDecision]);
-      addRow(tbody, ['Anderson–Darling', 'Aₙ² = ' + ad.toFixed(4), '尾部权重 [F₀(1−F₀)]⁻¹', adDecision]);
+      addRow(tbody, ['Kolmogorov–Smirnov', '\\(D_n = ' + ks.toFixed(4) + '\\)', '最大纵向差（在 \\(x = ' + ksX.toFixed(2) + '\\) 处）', '近似 \\(p = ' + pKS.toFixed(4) + '\\)']);
+      addRow(tbody, ['Cramér–von Mises', '\\(\\omega_n^2 = ' + cvm.toFixed(4) + '\\)', '全轴等权平方积分', cvmDecision]);
+      addRow(tbody, ['Anderson–Darling', '\\(A_n^2 = ' + ad.toFixed(4) + '\\)', '尾部权重 \\([F_0(1-F_0)]^{-1}\\)', adDecision]);
+      renderMathSafe(tbody);
 
       const info = '检验当前 n = ' + n + ' 个观测是否来自标准正态 N(0,1)。KS 最大纵向差在 x = ' + ksX.toFixed(2) +
         ' 处达到 ' + ks.toFixed(4) + '；CvM 累积平方差 ωₙ² = ' + cvm.toFixed(4) + '；尾部加权 AD 统计量 Aₙ² = ' + ad.toFixed(4) + '。';
-      byId('l5-cdf-out').textContent = info;
+      const cdfOut = byId('l5-cdf-out');
+      cdfOut.textContent = '检验当前 \\(n = ' + n + '\\) 个观测是否来自标准正态 \\(N(0,1)\\)。KS 最大纵向差在 \\(x = ' + ksX.toFixed(2) +
+        '\\) 处达到 \\(' + ks.toFixed(4) + '\\)；CvM 累积平方差 \\(\\omega_n^2 = ' + cvm.toFixed(4) + '\\)；尾部加权 AD 统计量 \\(A_n^2 = ' + ad.toFixed(4) + '\\)。';
+      renderMathSafe(cdfOut);
 
       const { svg, width } = board('l5-cdf-plot', '经验分布函数与标准正态分布函数对比。' + info, 212);
       const left = 44, right = width - 18, top = 32, bottom = 166;
@@ -372,10 +382,11 @@
 
       const tbody = byId('l5-dep-table');
       tbody.replaceChildren();
-      addRow(tbody, ['Pearson 相关 |r|', Math.abs(r).toFixed(4), 'r = ' + r.toFixed(4), '仅捕捉线性单调趋势']);
-      addRow(tbody, ['距离相关 ℛₙ(X, Y)', dcor.toFixed(4), '置换 p = ' + pPerm.toFixed(4) + '（B=199）', '零当且仅当独立（对称）']);
-      addRow(tbody, ['Chatterjee ξₙ(X, Y)', xiXY.toFixed(4), '渐近右尾 p = ' + pXiXY.toFixed(4), '检验 Y 是否近似为 X 的函数']);
-      addRow(tbody, ['Chatterjee ξₙ(Y, X)', xiYX.toFixed(4), '渐近右尾 p = ' + pXiYX.toFixed(4), '检验 X 是否近似为 Y 的函数']);
+      addRow(tbody, ['Pearson 相关 \\(|r|\\)', Math.abs(r).toFixed(4), '\\(r = ' + r.toFixed(4) + '\\)', '仅捕捉线性单调趋势']);
+      addRow(tbody, ['距离相关 \\(\\mathcal{R}_n(X, Y)\\)', dcor.toFixed(4), '置换 \\(p = ' + pPerm.toFixed(4) + '\\)（\\(B=199\\)）', '零当且仅当独立（对称）']);
+      addRow(tbody, ['Chatterjee \\(\\xi_n(X, Y)\\)', xiXY.toFixed(4), '渐近右尾 \\(p = ' + pXiXY.toFixed(4) + '\\)', '检验 \\(Y\\) 是否近似为 \\(X\\) 的函数']);
+      addRow(tbody, ['Chatterjee \\(\\xi_n(Y, X)\\)', xiYX.toFixed(4), '渐近右尾 \\(p = ' + pXiYX.toFixed(4) + '\\)', '检验 \\(X\\) 是否近似为 \\(Y\\) 的函数']);
+      renderMathSafe(tbody);
 
       const mode = modeEl.value;
       const hint = mode === 'parabola' ? '抛物线 Y = X² 上 Pearson 相关接近零，距离相关显著；且 Y 是 X 的单值函数而 X 对 Y 为双值，故 ξₙ(X,Y) 明显高于 ξₙ(Y,X)。' :
@@ -383,7 +394,14 @@
         mode === 'circle' ? '圆周上 X 与 Y 强依赖但线性不相关，且互相都不是单值函数，观察距离相关与 Chatterjee 的差异。' :
         mode === 'indep' ? '独立样本下三类指标均接近零，Chatterjee 系数甚至可能出现轻微负值。' :
         '线性关系下三种度量均能检出关联；增大噪声可观察各自衰减速度。';
-      byId('l5-dep-out').textContent = hint;
+      const hintTex = mode === 'parabola' ? '抛物线 \\(Y = X^2\\) 上 Pearson 相关接近零，距离相关显著；且 \\(Y\\) 是 \\(X\\) 的单值函数而 \\(X\\) 对 \\(Y\\) 为双值，故 \\(\\xi_n(X,Y)\\) 明显高于 \\(\\xi_n(Y,X)\\)。' :
+        mode === 'sine' ? '高频正弦振荡下 Pearson 几乎失明，而 Chatterjee 沿 \\(X\\) 排序后相邻 \\(Y\\) 的秩变动很小，\\(\\xi_n(X,Y)\\) 保持敏感。' :
+        mode === 'circle' ? '圆周上 \\(X\\) 与 \\(Y\\) 强依赖但线性不相关，且互相都不是单值函数，观察距离相关与 Chatterjee 的差异。' :
+        mode === 'indep' ? '独立样本下三类指标均接近零，Chatterjee 系数甚至可能出现轻微负值。' :
+        '线性关系下三种度量均能检出关联；增大噪声可观察各自衰减速度。';
+      const depOut = byId('l5-dep-out');
+      depOut.textContent = hintTex;
+      renderMathSafe(depOut);
 
       const { svg, width } = board('l5-dep-plot', '散点图与四种相关指标柱状对比。' + hint, 214);
       const split = small.matches ? width : Math.round(width * 0.52);

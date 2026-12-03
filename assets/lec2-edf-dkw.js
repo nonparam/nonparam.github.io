@@ -58,6 +58,12 @@
     }
   }
 
+  function renderMathSafe(el) {
+    if (typeof window.renderCourseMath === 'function') {
+      window.renderCourseMath(el);
+    }
+  }
+
   function fmtNum(x, digits = 2) {
     const s = x.toFixed(digits);
     return s.startsWith('-') ? '−' + s.slice(1) : s;
@@ -237,19 +243,22 @@
       // Table
       const tbody = byId('l2-edf-table');
       tbody.replaceChildren();
-      addRow(tbody, ['当前样本（n = ' + n + '）', '{' + vals.map(v => fmtNum(v, 1)).join(', ') + '}']);
-      addRow(tbody, ['左极限 F̂ₙ(x⁻)', countLt + '/' + n + ' = ' + fnLeft.toFixed(4)]);
-      addRow(tbody, ['右连续取值 F̂ₙ(x)', countLe + '/' + n + ' = ' + fnVal.toFixed(4)]);
-      addRow(tbody, ['该点跳跃高度 ΔF̂ₙ(x)', jumpHere + '/' + n + ' = ' + (jumpHere / n).toFixed(4) + (jumpHere > 1 ? '（含重复结值）' : jumpHere === 1 ? '（单点观测）' : '（非观测点，无跳跃）')]);
+      addRow(tbody, ['当前样本（\\(n = ' + n + '\\)）', '\\(\\{' + vals.map(v => v.toFixed(1)).join(',\\ ') + '\\}\\)']);
+      addRow(tbody, ['左极限 \\(\\widehat{F}_n(x^-)\\)', '\\(' + countLt + '/' + n + ' = ' + fnLeft.toFixed(4) + '\\)']);
+      addRow(tbody, ['右连续取值 \\(\\widehat{F}_n(x)\\)', '\\(' + countLe + '/' + n + ' = ' + fnVal.toFixed(4) + '\\)']);
+      addRow(tbody, ['该点跳跃高度 \\(\\Delta\\widehat{F}_n(x)\\)', '\\(' + jumpHere + '/' + n + ' = ' + (jumpHere / n).toFixed(4) + '\\)' + (jumpHere > 1 ? '（含重复结值）' : jumpHere === 1 ? '（单点观测）' : '（非观测点，无跳跃）')]);
       if (cfg.refCdf) {
         const refV = cfg.refCdf.fn(thr);
-        addRow(tbody, ['参考总体 ' + cfg.refCdf.label, refV.toFixed(4) + '（纵向差 ' + Math.abs(fnVal - refV).toFixed(4) + '）']);
+        addRow(tbody, ['参考总体 ' + cfg.refCdf.label, '\\(' + refV.toFixed(4) + '\\)（纵向差 \\(' + Math.abs(fnVal - refV).toFixed(4) + '\\)）']);
       }
+      renderMathSafe(tbody);
 
-      byId('l2-edf-out').textContent =
-        cfg.name + '：阈值 x = ' + fmtNum(thr, 2) + ' 时，共有 ' + countLe + ' 个观测满足 Xᵢ ≤ x，' +
-        '故 F̂ₙ(x) = ' + countLe + '/' + n + ' = ' + fnVal.toFixed(3) + '（左极限 ' + countLt + '/' + n + '）。' +
+      const edfOut = byId('l2-edf-out');
+      edfOut.textContent =
+        cfg.name + '：阈值 \\(x = ' + thr.toFixed(2) + '\\) 时，共有 ' + countLe + ' 个观测满足 \\(X_i \\le x\\)，' +
+        '故 \\(\\widehat{F}_n(x) = ' + countLe + '/' + n + ' = ' + fnVal.toFixed(3) + '\\)（左极限 \\(' + countLt + '/' + n + '\\)）。' +
         (jumpHere > 0 ? '恰好落在观测点处，按右连续约定取实心点的新高度。' : '阈值未落在观测点上，阶梯保持水平。');
+      renderMathSafe(edfOut);
     }
 
     setEl.addEventListener('change', () => { syncRangeForPreset(true); renderEDF(); });
@@ -464,16 +473,19 @@
       // Update summary table
       const tbody = byId('l2-dkw-table');
       tbody.replaceChildren();
-      addRow(tbody, ['当前样本最大偏差 Dₙ', dMax.toFixed(4), '发生于 x = ' + fmtNum(dX, 2)]);
-      addRow(tbody, ['当前 DKW 同时带半宽 εₙ', '±' + epsBand.toFixed(4), covered ? '真实曲线全程落入带内' : '出现极小概率越界（抽样波动）']);
-      addRow(tbody, ['中位处逐点 CLT 半宽（F=0.5）', '±' + cltHalfMid.toFixed(4), '窄于同时带，仅保证单点覆盖']);
-      addRow(tbody, ['超目标误差 ε=' + epsTarget.toFixed(2) + ' 概率上界', boundTarget.toFixed(4), '公式 min(1, 2 exp(−2nε²))']);
-      addRow(tbody, ['满足 (ε=' + epsTarget.toFixed(2) + ', ' + Math.round(conf * 100) + '%) 充分样本量', 'n ≥ ' + nReq, '同半宽逐点中位区间需 n ≥ ' + nCltMid]);
+      addRow(tbody, ['当前样本最大偏差 \\(D_n\\)', '\\(' + dMax.toFixed(4) + '\\)', '发生于 \\(x = ' + dX.toFixed(2) + '\\)']);
+      addRow(tbody, ['当前 DKW 同时带半宽 \\(\\varepsilon_n\\)', '\\(\\pm ' + epsBand.toFixed(4) + '\\)', covered ? '真实曲线全程落入带内' : '出现极小概率越界（抽样波动）']);
+      addRow(tbody, ['中位处逐点 CLT 半宽（\\(F = 0.5\\)）', '\\(\\pm ' + cltHalfMid.toFixed(4) + '\\)', '窄于同时带，仅保证单点覆盖']);
+      addRow(tbody, ['超目标误差 \\(\\varepsilon = ' + epsTarget.toFixed(2) + '\\) 概率上界', '\\(' + boundTarget.toFixed(4) + '\\)', '公式 \\(\\min(1,\\,2e^{-2n\\varepsilon^2})\\)']);
+      addRow(tbody, ['满足 \\((\\varepsilon = ' + epsTarget.toFixed(2) + ',\\,' + Math.round(conf * 100) + '\\%)\\) 充分样本量', '\\(n \\ge ' + nReq + '\\)', '同半宽逐点中位区间需 \\(n \\ge ' + nCltMid + '\\)']);
+      renderMathSafe(tbody);
 
-      byId('l2-dkw-out').textContent =
-        '在 ' + spec.label + '（n = ' + n + '，种子 ' + seed + '）下，实测最大偏差 Dₙ = ' + dMax.toFixed(4) +
-        '，' + Math.round(conf * 100) + '% DKW 置信带半宽 εₙ = ' + epsBand.toFixed(4) + '。' +
-        '若要求整条曲线误差不超过 ' + epsTarget.toFixed(2) + '（置信水平 ' + Math.round(conf * 100) + '%），DKW 充分样本量为 n ≥ ' + nReq + '。';
+      const dkwOut = byId('l2-dkw-out');
+      dkwOut.textContent =
+        '在 ' + spec.label + '（\\(n = ' + n + '\\)，种子 ' + seed + '）下，实测最大偏差 \\(D_n = ' + dMax.toFixed(4) + '\\)，' +
+        Math.round(conf * 100) + '% DKW 置信带半宽 \\(\\varepsilon_n = ' + epsBand.toFixed(4) + '\\)。' +
+        '若要求整条曲线误差不超过 \\(' + epsTarget.toFixed(2) + '\\)（置信水平 ' + Math.round(conf * 100) + '%），DKW 充分样本量为 \\(n \\ge ' + nReq + '\\)。';
+      renderMathSafe(dkwOut);
     }
 
     nEl.addEventListener('input', renderDKW);
