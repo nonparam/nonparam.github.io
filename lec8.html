@@ -1,7 +1,44 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多变量非参数回归与分类 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="8"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
 <div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第八讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
-<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第八讲</span>　8.1–8.4 节<br>多变量非参数回归与分类</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s8-1">8.1　非参数回归：可加模型</a><a class="sub" href="#s8-1-curse">高维挑战与维度灾难</a><a class="sub" href="#s8-1-1">8.1.1　可加模型与向后拟合</a><a class="sub" href="#s8-1-2">8.1.2　广义可加模型与 IRLS</a><a class="section-link" href="#s8-2">8.2　非参数分类与损失视角</a><a class="sub" href="#s8-2-1">8.2.1　k 近邻分类</a><a class="sub" href="#s8-2-2">8.2.2　支持向量机与核技巧</a><a class="sub" href="#s8-2-3">8.2.3　损失函数视角对比</a><a class="section-link" href="#s8-3">8.3　集成学习</a><a class="sub" href="#s8-3-1">8.3.1　袋装法与方差缩减</a><a class="sub" href="#s8-3-2">8.3.2　决策树与随机森林</a><a class="sub" href="#s8-3-3">8.3.3　提升法：AdaBoost 与 GBDT</a><a class="section-link" href="#s8-4">8.4　共形预测与不确定性量化</a><a class="sub" href="#s8-4-1">8.4.1　检验反演与全共形预测</a><a class="sub" href="#s8-4-2">8.4.2　分割共形预测与覆盖定理</a><a class="sub" href="#s8-4-3">8.4.3　共形分位数回归（CQR）</a><a class="sub" href="#s8-4-4">8.4.4　分类自适应预测集（APS）</a><a class="section-link" href="#s8-4-summary">方法选择与本讲对照</a><a class="section-link" href="#s8-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
+<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第八讲</span>　8.1–8.4 节<br>多变量非参数回归与分类</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s8-1">8.1　非参数回归：可加模型</a><a class="sub" href="#s8-1-curse">高维挑战与维度灾难</a><a class="sub" href="#s8-1-1">8.1.1　可加模型与向后拟合</a><a class="sub" href="#s8-1-2">8.1.2　广义可加模型与 IRLS</a><a class="section-link" href="#s8-2">8.2　非参数分类与损失视角</a><a class="sub" href="#s8-2-1">8.2.1　k 近邻分类</a><a class="sub" href="#s8-2-2">8.2.2　支持向量机与核技巧</a><a class="sub" href="#s8-2-3">8.2.3　损失函数视角对比</a><a class="section-link" href="#s8-3">8.3　集成学习</a><a class="sub" href="#s8-3-1">8.3.1　袋装法与方差缩减</a><a class="sub" href="#s8-3-2">8.3.2　决策树与随机森林</a><a class="sub" href="#s8-3-3">8.3.3　提升法：AdaBoost 与 GBDT</a><a class="section-link has-opt" href="#s8-4"><span class="toc-label">8.4　共形预测与不确定性量化</span><span class="toc-opt">选读</span></a><a class="sub" href="#s8-4-1">8.4.1　检验反演与全共形预测</a><a class="sub" href="#s8-4-2">8.4.2　分割共形预测与覆盖定理</a><a class="sub" href="#s8-4-3">8.4.3　共形分位数回归（CQR）</a><a class="sub" href="#s8-4-4">8.4.4　分类自适应预测集（APS）</a><a class="section-link" href="#s8-4-summary">方法选择与本讲对照</a><a class="section-link" href="#s8-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
 <div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第八讲</span>　<span class="range">8.1–8.4 节</span><h1>多变量非参数回归与分类</h1><p class="lead">从高维空间的“维度灾难”切入，依次展开结构化可加建模、kNN 与支持向量机的损失函数统一视角、Bagging/随机森林/Boosting 集成智慧，以及仅凭可交换性便在有限样本下严格成立的共形预测推断。</p><div class="lesson-stats"><span><b>4</b> 节</span><span><b>4</b> 个实验</span><span><b>7</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（6）</summary><ol><li><a href="#fig-8-curse-am">维度灾难与结构化破局：边长膨胀曲线与例 8–1 糖尿病 GAM 偏效应</a></li><li><a href="#fig-8-loss-knn">分类损失函数的统一视角与 kNN 距离度量邻域几何</a></li><li><a href="#fig-8-svm-margin">软间隔 SVM 松弛几何（例 8–3）与核技巧升维直觉</a></li><li><a href="#fig-8-tree-rf">鸢尾花 CART 决策树（例 8–4）与随机森林去相关方差下界</a></li><li><a href="#fig-8-boosting">AdaBoost 权重的聚焦难例机制（例 8–5）与 GBDT 伪残差逐步逼近</a></li><li><a href="#fig-8-conformal">异方差下的 SCP 等宽区间 vs CQR 自适应包络与分类 APS 截断</a></li></ol></details></header>
+
+<aside class="lesson-guide" aria-label="本讲导言与学习指南">
+  <div class="lesson-guide-lead">
+    <h2 class="guide-kicker">本讲导语</h2>
+    <p>从第 6 讲单变量光滑跨向多变量场景，本讲破解维度灾难，串起可加建模、分类损失视角与集成学习三大主干，并延伸至共形预测。</p>
+  </div>
+  <div class="lesson-guide-goals">
+    <h2 class="guide-kicker">学习目标与任务</h2>
+    <ul>
+      <li>理解维度灾难，掌握可加模型向后拟合与 GAM 的 IRLS 迭代思路。</li>
+      <li>从损失函数统一对比 kNN 与核 SVM，把握核函数与正则化权衡。</li>
+      <li>区分随机森林降方差与 Boosting 降偏差的集成机理，完成调参实验。</li>
+      <li>结合本讲对照表与习题，针对回归与分类任务选择适配的非参数模型。</li>
+    </ul>
+  </div>
+  <div class="lesson-guide-tracks">
+    <h2 class="guide-kicker">学习分层指引</h2>
+    <div class="guide-track is-core">
+      <h3 class="guide-track-title">核心掌握<span class="guide-track-sub">必学基础</span></h3>
+      <div class="guide-anchors">
+        <a href="#s8-1">8.1 可加模型</a>
+        <a href="#s8-2">8.2 分类与损失视角</a>
+        <a href="#s8-3">8.3 集成学习</a>
+        <a href="#s8-4-summary">方法对照</a>
+        <a href="#s8-exercises">精选习题</a>
+      </div>
+      <p class="guide-track-note">掌握多变量建模与集成预测主线，直接服务第 9 讲跨学科实战。</p>
+    </div>
+    <div class="guide-track is-optional">
+      <h3 class="guide-track-title">课外选读<span class="guide-track-sub">进阶拓展</span></h3>
+      <div class="guide-anchors">
+        <a href="#s8-4">8.4 共形预测与不确定性量化</a>
+      </div>
+      <p class="guide-track-note">拓展 SCP、CQR 与 APS 有限样本覆盖；跳过不影响第 9 讲主线。</p>
+    </div>
+  </div>
+</aside>
 
 <section class="module" data-label="8.1" data-title="非参数回归：可加模型" id="s8-1">
 <h2><span class="section-tag">8.1</span>非参数回归：可加模型</h2>
@@ -450,8 +487,9 @@ models = {
 <div aria-labelledby="quiz-6-question" class="quiz" data-answer="0" data-explanation="在梯度提升树中，每一轮拟合的对象是损失函数对当前模型预测值的负梯度（伪残差）。对于平方损失 \(L(y,f)=(y-f)^2\)，负梯度正比于残差 \(y-f_{m-1}(\mathbf{x})\)；且采用较小学习率 \(\nu\) 配合更多迭代轮数，能有效抑制单轮步子迈得过大引发的过拟合。" id="quiz-6" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 6 题 / 共 7 题</span></div><h3 id="quiz-6-question">梯度提升树（GBDT）采用平方损失进行回归时，第 \(m\) 轮新加入的回归树 \(T_m(\mathbf{x})\) 拟合的目标与学习率 \(\nu\) 的作用分别是？</h3><button>拟合当前残差（负梯度），较小学习率 \(\nu\) 用于收缩单树步幅以防过拟合</button><button>直接拟合原始响应 \(y\)，学习率 \(\nu\) 越大泛化性能必然越好</button><button>拟合袋外样本的置换误差，学习率 \(\nu\) 必须固定等于 \(1\)</button></div>
 </section>
 
-<section class="module" data-label="8.4" data-title="共形预测与不确定性量化" id="s8-4">
-<h2><span class="section-tag">8.4</span>预测推断与不确定性量化：共形预测</h2>
+<section class="module is-optional" data-label="8.4" data-title="共形预测与不确定性量化" id="s8-4">
+<h2><span class="section-tag">8.4</span>预测推断与不确定性量化：共形预测<span class="opt-badge">选读</span></h2>
+<p class="optional-hint"><strong>选读提示：</strong>本节作为多变量非参数学习的延伸，介绍仅凭可交换性即成立的有限样本共形预测框架（SCP、CQR 与 APS），与第 3 讲预测区间、第 7 讲分位数回归前后呼应；初学可按需略过，不影响第 9 讲核心案例学习。</p>
 <p>前面三节的 GAM、SVM、随机森林与 GBDT 极大提升了多变量预测精度，但它们默认只输出一个孤零零的<strong>点预测</strong> \(\hat\mu(\mathbf{x})\) 或首选类别。在临床用药剂量、信贷违约审批与自动驾驶等高风险决策中，知道“预测大概有多不准”往往比点预测本身更重要。<strong>共形预测（Conformal Prediction, CP）</strong>正是为此而生的非参数推断框架：它可以无缝套在任意黑箱模型之外，无需正态分布假设，也无需大样本渐近，仅凭数据<strong>可交换性（exchangeability）</strong>即可在有限样本下给出具有严格覆盖率保证的预测区间或预测集。</p>
 
 <h3 id="s8-4-1">8.4.1　基本思想：检验反演与全共形预测</h3>

@@ -27,6 +27,14 @@ body.np-present {overflow:hidden}
   letter-spacing:0;text-wrap:balance;overflow-wrap:anywhere;
 }
 .np-deck-section {color:var(--stage-caption);font-size:clamp(13px,1.1vw,17px);line-height:1.5;font-weight:500}
+.np-deck-head .opt-badge {
+  display:inline-flex;align-items:center;vertical-align:middle;position:relative;top:-0.08em;
+  margin-inline-start:.55em;padding:.1em .5em;border:1px solid #d4aa60;border-radius:3px;
+  background:rgba(242,197,114,.16);color:var(--stage-accent);
+  font:600 clamp(12px,1.02vw,16px)/1.4 var(--sans,"Microsoft YaHei",sans-serif);
+  letter-spacing:.06em;white-space:nowrap;
+}
+.np-deck-section .opt-badge {font-size:clamp(11px,.88vw,13.5px);padding:.06em .45em}
 .np-deck-head button,.np-deck-foot button,.np-deck-grid header button {
   flex:none;min-height:44px;min-width:44px;padding:6px 13px;
   border:1px solid var(--line,#b5c4bf);border-radius:4px;color:var(--ink,#172e36);
@@ -52,6 +60,13 @@ body.np-present {overflow:hidden}
 .np-deck #main .module :is(.formula,.example,.note) {font-size:inherit}
 .np-deck #main .module .formula {overflow:auto;max-width:100%}
 .np-deck #main .module .lab svg.stat-figure {max-height:min(36vh,340px)!important;}
+.np-deck #main .module .opt-badge {
+  display:inline-flex;align-items:center;vertical-align:middle;position:relative;top:-0.08em;
+  margin-inline-start:.45em;padding:.1em .48em;border:1px solid var(--reader-opt-rule,#d9c7a3);border-radius:3px;
+  background:var(--reader-opt-bg,#f5ecda);color:var(--reader-opt-ink,#7d5318);
+  font:600 clamp(12px,1vw,16px)/1.35 var(--sans,"Microsoft YaHei",sans-serif);
+  letter-spacing:.05em;white-space:nowrap;
+}
 .np-deck-foot {border-top:1px solid var(--line,#cbd5cf);padding-block:8px;background:var(--surface,#fbfcfa)}
 .np-deck-nav,.np-deck-tools {display:flex;align-items:center;gap:8px}
 .np-deck-count {padding-inline:6px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -67,6 +82,12 @@ body.np-present {overflow:hidden}
 .np-deck-grid li {min-width:0}
 .np-deck-grid li button {display:block;width:100%;min-height:46px;height:100%;padding:10px 9px;text-align:left;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font:inherit;font-size:15px;line-height:1.45}
 .np-deck-grid li [aria-current=page] {border-left:4px solid var(--teal);background:var(--panel);font-weight:650}
+.np-deck-grid .opt-badge {
+  display:inline-flex;align-items:center;vertical-align:middle;position:relative;top:-0.06em;
+  margin-inline-start:.45em;padding:1px 5px;border:1px solid var(--reader-opt-rule,#d9c7a3);border-radius:3px;
+  background:var(--reader-opt-bg,#f5ecda);color:var(--reader-opt-ink,#7d5318);
+  font:600 11px/1.35 var(--sans,"Microsoft YaHei",sans-serif);letter-spacing:.04em;white-space:nowrap;
+}
 @media(max-width:680px) {
   .np-deck-head,.np-deck-foot {gap:8px;padding:8px 12px}
   .np-deck-section {font-size:12px}

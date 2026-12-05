@@ -1,7 +1,43 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>非参数假设检验 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="5"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
 <div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第五讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
-<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第五讲</span>　5.1–5.4 节<br>非参数假设检验</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s5-1">5.1　基于秩的检验</a><a class="sub" href="#s5-1-rank-lik">秩与秩似然视角</a><a class="sub" href="#s5-1-1">5.1.1　Wilcoxon 符号秩检验</a><a class="sub" href="#s5-1-2">5.1.2　Wilcoxon 秩和检验</a><a class="sub" href="#s5-1-3">5.1.3　Kruskal–Wallis 检验</a><a class="section-link" href="#s5-2">5.2　基于列联表的检验</a><a class="sub" href="#s5-2-1">5.2.1　卡方检验</a><a class="sub" href="#s5-2-2">5.2.2　Fisher 精确检验</a><a class="sub" href="#s5-2-3">5.2.3　McNemar 检验</a><a class="section-link" href="#s5-3">5.3　基于分布函数的检验</a><a class="sub" href="#s5-3-1">5.3.1　Kolmogorov–Smirnov 检验</a><a class="sub" href="#s5-3-2">5.3.2　Cramér–von Mises 检验</a><a class="sub" href="#s5-3-3">5.3.3　能量距离与距离协方差</a><a class="section-link" href="#s5-4">5.4　进阶</a><a class="sub" href="#s5-4-1">5.4.1　van der Waerden 多样本检验</a><a class="sub" href="#s5-4-2">5.4.2　Wasserstein 检验</a><a class="sub" href="#s5-4-3">5.4.3　能量距离的特征函数与几何推广</a><a class="sub" href="#s5-4-4">5.4.4　Chatterjee 相关系数</a><a class="section-link" href="#s5-4-summary">方法选择与本讲对照</a><a class="section-link" href="#s5-4-ex">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
+<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第五讲</span>　5.1–5.4 节<br>非参数假设检验</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s5-1">5.1　基于秩的检验</a><a class="sub" href="#s5-1-rank-lik">秩与秩似然视角</a><a class="sub" href="#s5-1-1">5.1.1　Wilcoxon 符号秩检验</a><a class="sub" href="#s5-1-2">5.1.2　Wilcoxon 秩和检验</a><a class="sub" href="#s5-1-3">5.1.3　Kruskal–Wallis 检验</a><a class="section-link" href="#s5-2">5.2　基于列联表的检验</a><a class="sub" href="#s5-2-1">5.2.1　卡方检验</a><a class="sub" href="#s5-2-2">5.2.2　Fisher 精确检验</a><a class="sub" href="#s5-2-3">5.2.3　McNemar 检验</a><a class="section-link" href="#s5-3">5.3　基于分布函数的检验</a><a class="sub" href="#s5-3-1">5.3.1　Kolmogorov–Smirnov 检验</a><a class="sub" href="#s5-3-2">5.3.2　Cramér–von Mises 检验</a><a class="sub" href="#s5-3-3">5.3.3　能量距离与距离协方差</a><a class="section-link has-opt" href="#s5-4"><span class="toc-label">5.4　进阶</span><span class="toc-opt">选读</span></a><a class="sub" href="#s5-4-1">5.4.1　van der Waerden 多样本检验</a><a class="sub" href="#s5-4-2">5.4.2　Wasserstein 检验</a><a class="sub" href="#s5-4-3">5.4.3　能量距离的特征函数与几何推广</a><a class="sub" href="#s5-4-4">5.4.4　Chatterjee 相关系数</a><a class="section-link" href="#s5-4-summary">方法选择与本讲对照</a><a class="section-link" href="#s5-4-ex">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
 <div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第五讲</span>　<span class="range">5.1–5.4 节</span><h1>非参数假设检验</h1><p class="lead">沿秩、列联表与分布函数三条主线展开检验，从配对符号秩与超几何计数一路推进到能量距离、最优传输与非线性相关性。</p><div class="lesson-stats"><span><b>4</b> 节</span><span><b>4</b> 个实验</span><span><b>7</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（6）</summary><ol><li><a href="#fig-5-rank-design">配对取差排秩与多组独立合排：两种秩检验的构造</a></li><li><a href="#fig-5-fisher-hyper">固定边际下的超几何精确分布：例 5–5 与女士品茶</a></li><li><a href="#fig-5-ks-cvm">最大纵向跳差与全轴平方积分：KS 和 Cramér–von Mises 的几何对比</a></li><li><a href="#fig-5-energy-matrix">跨组距离减去组内距离：能量距离矩阵为何能看穿同均值异方差？</a></li><li><a href="#fig-5-wasserstein">纵向概率差与横向分位数搬运：KS、CvM 与 1-Wasserstein</a></li><li><a href="#fig-5-dependence">同一批非线性数据：Pearson、距离相关与 Chatterjee 系数看到什么？</a></li></ol></details></header>
+
+<aside class="lesson-guide" aria-label="本讲导言与学习指南">
+  <div class="lesson-guide-lead">
+    <h2 class="guide-kicker">本讲导语</h2>
+    <p>承接第 4 讲框架，本讲沿秩、列联表与分布函数三条主线构建非参数检验工具箱，覆盖位置、频数与整体分布检验。</p>
+  </div>
+  <div class="lesson-guide-goals">
+    <h2 class="guide-kicker">学习目标与任务</h2>
+    <ul>
+      <li>按配对、两独立或多组设计选用符号秩、秩和与 Kruskal–Wallis 检验。</li>
+      <li>依边际结构与样本量选用卡方、Fisher 精确或 McNemar 列联表检验。</li>
+      <li>用 KS、CvM、能量距离与距离协方差检验整条分布差异与非线性相依。</li>
+    </ul>
+  </div>
+  <div class="lesson-guide-tracks">
+    <h2 class="guide-kicker">学习分层指引</h2>
+    <div class="guide-track is-core">
+      <h3 class="guide-track-title">核心掌握<span class="guide-track-sub">必学基础</span></h3>
+      <div class="guide-anchors">
+        <a href="#s5-1">5.1 基于秩的检验</a>
+        <a href="#s5-2">5.2 基于列联表的检验</a>
+        <a href="#s5-3">5.3 基于分布函数的检验</a>
+        <a href="#s5-4-summary">方法选择与本讲对照</a>
+        <a href="#s5-4-ex">精选经典习题</a>
+      </div>
+      <p class="guide-track-note">5.1–5.3 及总结习题构成非参数检验核心，直接支撑第 9 讲综合案例分析。</p>
+    </div>
+    <div class="guide-track is-optional">
+      <h3 class="guide-track-title">课外选读<span class="guide-track-sub">进阶拓展</span></h3>
+      <div class="guide-anchors">
+        <a href="#s5-4">5.4 进阶</a>
+      </div>
+      <p class="guide-track-note">拓展正态分数、Wasserstein 检验、能量距离几何推广与 Chatterjee 相关；略过不影响主线。</p>
+    </div>
+  </div>
+</aside>
 
 <section class="module" data-label="5.1" data-title="基于秩的检验" id="s5-1">
 <h2><span class="section-tag">5.1</span>基于秩的检验</h2>
@@ -407,8 +443,9 @@ hits = <span class="py-number">0</span>
 <div aria-labelledby="quiz-5-question" class="quiz" data-answer="1" data-explanation="由定理 5–1，当 \(\alpha=2\) 时能量距离简化为 \(2|\mathbb{E}(X)-\mathbb{E}(Y)|^2\)，仅衡量均值差。两个均值相同但方差不同的分布（如 \(N(0,1)\) 与 \(N(0,4)\)）满足 \(\mathcal{E}^{(2)}(X,Y)=0\)，因此必须取 \(0&lt;\alpha&lt;2\)（常用 \(\alpha=1\)）才能刻画完整同分布。" id="quiz-5" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 5 题 / 共 7 题</span></div><h3 id="quiz-5-question">设 \(X\sim N(0,1)\) 与 \(Y\sim N(0,4)\) 相互独立。比较广义能量距离 \(\mathcal{E}^{(1)}(X,Y)\) 与 \(\mathcal{E}^{(2)}(X,Y)\)，结果如何？</h3><button>两者都严格大于 0</button><button>\(\mathcal{E}^{(1)}(X,Y)&gt;0\)，而 \(\mathcal{E}^{(2)}(X,Y)=0\)</button><button>两者都等于 0，因为两总体对称中心相同</button></div>
 </section>
 
-<section class="module" data-label="5.4" data-title="进阶" id="s5-4">
-<h2><span class="section-tag">5.4</span>进阶</h2>
+<section class="module is-optional" data-label="5.4" data-title="进阶" id="s5-4">
+<h2><span class="section-tag">5.4</span>进阶<span class="opt-badge">选读</span></h2>
+<p class="optional-hint"><strong>选读提示：</strong>本节拓展 van der Waerden 正态分数多样本检验、Wasserstein 最优传输检验、能量距离的特征函数与强负定型几何推广及 Chatterjee 相关系数四项现代前沿专题；初次学习可按需略过，不影响节末总结对照与后续各讲主线。</p>
 <p>前三大节建立了非参数假设检验的主体工具箱。本节沿着四条现代前沿方向继续深入：用<strong>正态分数变换</strong>提升多样本秩检验在近正态数据下的效率；用<strong>最优传输 Wasserstein 距离</strong>从横向分位数视角度量分布差异；从<strong>特征函数与强负定型度量空间</strong>揭示能量距离成立的深层数学条件（并推广到多样本 DISCO 分解）；最后介绍 2021 年提出的 <strong>Chatterjee 相关系数</strong>，直击“一个变量是不是另一个变量的函数”这一核心问题。</p>
 
 <h3 id="s5-4-1">5.4.1　正态分数变换：van der Waerden 多样本检验</h3>

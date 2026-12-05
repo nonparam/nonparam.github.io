@@ -1,7 +1,46 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>非参数估计技术 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="3"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
 <div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第三讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
-<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第三讲</span>　3.1–3.5 节<br>非参数估计技术</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s3-1">3.1　单样本 U 统计量</a><a class="sub" href="#s3-1-reading1">从两团康复观测说起</a><a class="sub" href="#s3-1-1">3.1.1　定义与基本概念</a><a class="sub" href="#s3-1-2">3.1.2　无偏性、精确方差与渐近正态性</a><a class="section-link" href="#s3-2">3.2　两样本 U 统计量</a><a class="sub" href="#s3-2-1">3.2.1　定义、投影分解与渐近正态</a><a class="sub" href="#s3-2-2">3.2.2　从跨组胜出比例到秩和</a><a class="sub" href="#s3-2-bridge">从解析投影走向重抽样</a><a class="section-link" href="#s3-3">3.3　自助法</a><a class="sub" href="#s3-3-1">3.3.1　用经验分布模拟总体</a><a class="sub" href="#s3-3-2">3.3.2　算法、标准误与百分位数区间</a><a class="sub" href="#s3-3-3">3.3.3　预测区间与抽样单位</a><a class="section-link" href="#s3-4">3.4　综合案例分析：老忠实间歇泉</a><a class="sub" href="#s3-4-dist">3.4.1　联合分布探索与分组比较</a><a class="sub" href="#s3-4-est">3.4.2　参数估计、自助区间与解读</a><a class="section-link" href="#s3-5">3.5　进阶：自助法理论与乘数自助法</a><a class="sub" href="#s3-5-1">3.5.1　自助法的一致性与失效边界</a><a class="sub" href="#s3-5-2">3.5.2　自助法的渐近精度</a><a class="sub" href="#s3-5-3">3.5.3　Gauss 乘数自助法</a><a class="section-link" href="#s3-5-summary">方法选择与本讲总览</a><a class="section-link" href="#s3-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
+<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第三讲</span>　3.1–3.5 节<br>非参数估计技术</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s3-1">3.1　单样本 U 统计量</a><a class="sub" href="#s3-1-reading1">从两团康复观测说起</a><a class="sub" href="#s3-1-1">3.1.1　定义与基本概念</a><a class="sub" href="#s3-1-2">3.1.2　无偏性、精确方差与渐近正态性</a><a class="section-link" href="#s3-2">3.2　两样本 U 统计量</a><a class="sub" href="#s3-2-1">3.2.1　定义、投影分解与渐近正态</a><a class="sub" href="#s3-2-2">3.2.2　从跨组胜出比例到秩和</a><a class="sub" href="#s3-2-bridge">从解析投影走向重抽样</a><a class="section-link" href="#s3-3">3.3　自助法</a><a class="sub" href="#s3-3-1">3.3.1　用经验分布模拟总体</a><a class="sub" href="#s3-3-2">3.3.2　算法、标准误与百分位数区间</a><a class="sub has-opt" href="#s3-3-3"><span class="toc-label">3.3.3　预测区间与抽样单位</span><span class="toc-opt">选读</span></a><a class="section-link" href="#s3-4">3.4　综合案例分析：老忠实间歇泉</a><a class="sub" href="#s3-4-dist">3.4.1　联合分布探索与分组比较</a><a class="sub" href="#s3-4-est">3.4.2　参数估计、自助区间与解读</a><a class="section-link has-opt" href="#s3-5"><span class="toc-label">3.5　进阶：自助法理论与乘数自助法</span><span class="toc-opt">选读</span></a><a class="sub" href="#s3-5-1">3.5.1　自助法的一致性与失效边界</a><a class="sub" href="#s3-5-2">3.5.2　自助法的渐近精度</a><a class="sub" href="#s3-5-3">3.5.3　Gauss 乘数自助法</a><a class="section-link" href="#s3-5-summary">方法选择与本讲总览</a><a class="section-link" href="#s3-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
 <div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第三讲</span>　<span class="range">3.1–3.5 节</span><h1>非参数估计技术</h1><p class="lead">用对称组合核构造低方差无偏的 \(U\) 统计量，再以有放回重抽样与高斯乘数自助法量化复杂估计的不确定性。</p><div class="lesson-stats"><span><b>5</b> 节</span><span><b>5</b> 个实验</span><span><b>7</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（7）</summary><ol><li><a href="#fig-3-u-overlap">四张卡片，哪些配对共享观测？</a></li><li><a href="#fig-3-u-degenerate">一阶投影消失，核平均仍然波动</a></li><li><a href="#fig-3-rat-permutation">白鼠增重：从原始数据到精确置换分布</a></li><li><a href="#fig-3-boot-world">现实世界与自助世界的平行路径</a></li><li><a href="#fig-3-bootstrap-draw">五次有放回抽样如何产生一个中位数</a></li><li><a href="#fig-3-faithful-intervals">一次等待的差异与均值的不确定性</a></li><li><a href="#fig-3-endpoint-gap">最大值的自助分布为何留有一个跳点</a></li></ol></details></header>
+
+<aside class="lesson-guide" aria-label="本讲导言与学习指南">
+  <div class="lesson-guide-lead">
+    <h2 class="guide-kicker">本讲导语</h2>
+    <p>承接第 2 讲代入估计，本讲系统介绍两类核心非参数估计技术：以对称核构造无偏 \(U\) 统计量，并用自助法重抽样量化不确定性。</p>
+  </div>
+  <div class="lesson-guide-goals">
+    <h2 class="guide-kicker">学习目标与任务</h2>
+    <ul>
+      <li>掌握单、两样本 \(U\) 统计量的对称核构造、精确方差与一阶渐近正态性</li>
+      <li>理解两样本跨组胜出比例与 Wilcoxon 秩和的等价关系</li>
+      <li>熟练运用非参数自助法计算标准误与百分位数置信区间</li>
+      <li>能结合老忠实间歇泉案例区分均值置信区间与个体等待跨度</li>
+    </ul>
+  </div>
+  <div class="lesson-guide-tracks">
+    <h2 class="guide-kicker">学习分层指引</h2>
+    <div class="guide-track is-core">
+      <h3 class="guide-track-title">核心掌握<span class="guide-track-sub">必学基础</span></h3>
+      <div class="guide-anchors">
+        <a href="#s3-1">3.1 单样本 \(U\) 统计量</a>
+        <a href="#s3-2">3.2 两样本 \(U\) 统计量</a>
+        <a href="#s3-3">3.3 自助法（3.3.1–3.3.2）</a>
+        <a href="#s3-4">3.4 间歇泉案例</a>
+        <a href="#s3-5-summary">本讲总览</a>
+        <a href="#s3-exercises">经典习题</a>
+      </div>
+      <p class="guide-track-note">打通 \(U\) 统计量与基础自助法主线，直接衔接第 4–5 讲重抽样与秩检验。</p>
+    </div>
+    <div class="guide-track is-optional">
+      <h3 class="guide-track-title">课外选读<span class="guide-track-sub">进阶拓展</span></h3>
+      <div class="guide-anchors">
+        <a href="#s3-3-3">3.3.3 预测区间与抽样单位</a>
+        <a href="#s3-5">3.5 进阶：自助理论与乘数法</a>
+      </div>
+      <p class="guide-track-note">延伸分布自由预测区间、一致性边界与高维 Gauss 乘数法；跳过不影响后续主线。</p>
+    </div>
+  </div>
+</aside>
 
 <section class="module" data-label="3.1" data-title="单样本 U 统计量" id="s3-1">
 <h2><span class="section-tag">3.1</span>单样本 \(U\) 统计量</h2>
@@ -554,7 +593,8 @@ se = <span class="py-type">math</span>.<span class="py-fn">sqrt</span>(<span cla
 
 <p><strong>读图任务：辨别两种“标准误”。</strong>将统计量切至“均值”，先后把 \(B\) 设为 \(200\) 与 \(5000\)。固定种子后前 \(200\) 轮抽签保持原样，新增的 \(4800\) 轮让柱高和分位点更平稳。手算原样本经验分布方差为 \(\frac{1}{5}\sum_{i=1}^5(X_i-5.2)^2=13.36\)，故五个独立自助观测均值 \(\bar X^*\) 的精确条件标准差为 \(\sqrt{13.36/5}\approx 1.635\)，模拟标准误随之稳定在该值附近。切记：若误把 \(\widehat{\mathrm{se}}_*\) 再除以 \(\sqrt B\)，算出的只是“\(B\) 次模拟平均值”的 Monte Carlo 误差——它会随算力增加趋近零，而由 \(n=5\) 个原始观测决定的估计标准误绝不会因多按几次重抽按钮而变小。</p>
 
-<h3 id="s3-3-3">3.3.3　预测区间与抽样单位</h3>
+<h3 id="s3-3-3" class="is-optional-heading">3.3.3　预测区间与抽样单位<span class="opt-badge">选读</span></h3>
+<p class="optional-hint"><strong>选读提示：</strong>本小节拓展分布自由预测区间（衔接第 8 讲 8.4 节共形预测）及配对、残差自助抽样单位；初次学习可按需选读，节末两道随堂小测仍可作答，跳过不影响后续主线。</p>
 <p>置信区间刻画的是<strong>总体参数</strong>（如均值 \(\mu\)）估计的不确定性，随着样本量 \(n\) 增大以 \(O(n^{-1/2})\) 缩窄；而预测区间要包住<strong>下一个尚未观测到的个体 \(X_{n+1}\)</strong>，哪怕样本量趋于无穷，个体本身的随机离散度依然存在。最直接的非参数思路是以样本次序统计量构造分布自由预测区间，但小样本下必须精确校准秩覆盖率。</p>
 
 <div aria-labelledby="s3-3-ex6-head" class="example mathbox" data-kind="example" data-title="例 3–6 · 分布自由预测区间的精确秩覆盖率" id="s3-3-ex6" role="group"><div class="mathbox-head" id="s3-3-ex6-head"><span class="mathbox-kind">例 3–6</span><h3 class="mathbox-title">分布自由预测区间的精确秩覆盖率</h3></div>
@@ -798,8 +838,9 @@ ci_long = <span class="py-type">np</span>.<span class="py-fn">percentile</span>(
 <div aria-labelledby="quiz-6-question" class="quiz" data-answer="2" data-explanation="\([69.3,\,72.5]\) 分钟是基于全体 \(272\) 次等待时间构造的总体<strong>均值</strong> 95% 自助置信区间，刻画均值估计的抽样不确定性。单次等待时间受双峰个体变异支配，其经验 \(95\%\) 跨度宽达 \([46,\,90]\) 分钟。" id="quiz-6" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 6 题 / 共 7 题</span></div><h3 id="quiz-6-question">对老忠实间歇泉全部 \(272\) 次等待时间算得自助区间 \([69.3,\,72.5]\) 分钟，下列哪项解释是正确的？</h3><button type="button">约 \(95\%\) 的单次喷发等待时间落在 \([69.3,\,72.5]\) 分钟内</button><button type="button">所有短喷发之后的等待时间都落在 \([69.3,\,72.5]\) 分钟内</button><button type="button">它是总体平均等待时间的近似 \(95\%\) 置信区间</button></div>
 </section>
 
-<section class="module" data-label="3.5" data-title="进阶：自助法理论与乘数自助法" id="s3-5">
-<h2><span class="section-tag">3.5</span>进阶：自助法理论与乘数自助法</h2>
+<section class="module is-optional" data-label="3.5" data-title="进阶：自助法理论与乘数自助法" id="s3-5">
+<h2><span class="section-tag">3.5</span>进阶：自助法理论与乘数自助法<span class="opt-badge">选读</span></h2>
+<p class="optional-hint"><strong>选读提示：</strong>本节深入探讨自助法一致性与边界失效反例、二阶渐近精度及面向高维同时推断的 Gauss 乘数自助法；偏重应用的读者可按需略过推导，直接阅读本讲总览与习题，不影响后续各讲主线。</p>
 <p>自助法操作起来如此轻巧，但它的数学地基究竟有多牢靠？本节聚焦三个核心理论与前沿问题：</p>
 <ol>
 <li><strong>一致性与失效边界</strong>——自助分布何时必然收敛到真实抽样分布，又会在什么统计量上彻底失灵？</li>

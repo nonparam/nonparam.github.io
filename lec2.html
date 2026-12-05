@@ -1,7 +1,44 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分布函数 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="2"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
 <div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第二讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
-<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第二讲</span>　2.1–2.5 节<br>分布函数</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s2-1">2.1　分布函数与密度函数的定义及性质</a><a class="sub" href="#s2-1-1">2.1.1　离散情形与连续情形</a><a class="sub" href="#s2-1-mixed">混合型分布：零点质量与连续部分</a><a class="sub" href="#s2-1-2">2.1.2　常见随机变量的分布函数</a><a class="section-link" href="#s2-2">2.2　经验分布函数及其性质</a><a class="sub" href="#s2-2-1">2.2.1　定义与阶梯形态</a><a class="sub" href="#s2-2-2">2.2.2　无偏性、Glivenko–Cantelli 与 DKW 界</a><a class="sub" href="#s2-2-3">2.2.3　同时置信带与样本量设计</a><a class="section-link" href="#s2-3">2.3　秩与次序统计量</a><a class="sub" href="#s2-3-1">2.3.1　次序统计量、秩与结值处理</a><a class="sub" href="#s2-3-2">2.3.2　精确分布、Beta 结构与经验分位数</a><a class="section-link" href="#s2-4">2.4　统计泛函及其估计</a><a class="sub" href="#s2-4-1">2.4.1　代入原理与常见泛函</a><a class="sub" href="#s2-4-2">2.4.2　影响函数、Delta 方法与稳健性</a><a class="section-link" href="#s2-5">2.5　进阶：经验分布函数的三种视角</a><a class="sub" href="#s2-5-1">视角一：经验测度与频率重抽样</a><a class="sub" href="#s2-5-2">视角二：经验过程、布朗桥与 VC 维</a><a class="sub" href="#s2-5-3">视角三：非参数极大似然与生存延伸</a><a class="sub" href="#s2-5-summary">三种视角与后续课程对照</a><a class="section-link" href="#s2-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
+<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第二讲</span>　2.1–2.5 节<br>分布函数</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s2-1">2.1　分布函数与密度函数的定义及性质</a><a class="sub" href="#s2-1-1">2.1.1　离散情形与连续情形</a><a class="sub" href="#s2-1-mixed">混合型分布：零点质量与连续部分</a><a class="sub" href="#s2-1-2">2.1.2　常见随机变量的分布函数</a><a class="section-link" href="#s2-2">2.2　经验分布函数及其性质</a><a class="sub" href="#s2-2-1">2.2.1　定义与阶梯形态</a><a class="sub" href="#s2-2-2">2.2.2　无偏性、Glivenko–Cantelli 与 DKW 界</a><a class="sub" href="#s2-2-3">2.2.3　同时置信带与样本量设计</a><a class="section-link" href="#s2-3">2.3　秩与次序统计量</a><a class="sub" href="#s2-3-1">2.3.1　次序统计量、秩与结值处理</a><a class="sub" href="#s2-3-2">2.3.2　精确分布、Beta 结构与经验分位数</a><a class="section-link" href="#s2-4">2.4　统计泛函及其估计</a><a class="sub" href="#s2-4-1">2.4.1　代入原理与常见泛函</a><a class="sub" href="#s2-4-2">2.4.2　影响函数、Delta 方法与稳健性</a><a class="section-link has-opt" href="#s2-5"><span class="toc-label">2.5　进阶：经验分布函数的三种视角</span><span class="toc-opt">选读</span></a><a class="sub" href="#s2-5-1">视角一：经验测度与频率重抽样</a><a class="sub" href="#s2-5-2">视角二：经验过程、布朗桥与 VC 维</a><a class="sub" href="#s2-5-3">视角三：非参数极大似然与生存延伸</a><a class="sub" href="#s2-5-summary">三种视角与后续课程对照</a><a class="section-link" href="#s2-exercises">精选经典习题</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
 <div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第二讲</span>　<span class="range">2.1–2.5 节</span><h1>分布函数</h1><p class="lead">从累积分布函数与经验分布出发，打通一致收敛与 DKW 有限样本置信带、秩与次序统计量，以及统计泛函的代入估计与三种现代理论视角。</p><div class="lesson-stats"><span><b>5</b> 节</span><span><b>4</b> 个实验</span><span><b>7</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（6）</summary><ol><li><a href="#fig-2-mixed-rain">混合型分布函数：无雨日的概率落在哪里</a></li><li><a href="#fig-2-common-cdf">连续型光滑上升与离散型阶梯跳跃：常见分布函数对比</a></li><li><a href="#fig-2-dkw-band">逐点置信区间与 DKW 同时置信带：样本量增大的收窄效应</a></li><li><a href="#fig-2-ecdf-rank">同一阈值读出三个量：秩、经验分布与总体分布</a></li><li><a href="#fig-2-order-median">次序统计量的精确概率构造与 Beta 密度形态</a></li><li><a href="#fig-2-tail-gap">越来越矮的一致误差，为什么仍能固定改变均值？</a></li></ol></details></header>
+
+<aside class="lesson-guide" aria-label="本讲导言与学习指南">
+  <div class="lesson-guide-lead">
+    <h2 class="guide-kicker">本讲导语</h2>
+    <p>本讲以累积分布与经验分布函数为起点，打通 DKW 同时置信带、秩与次序统计量及统计泛函估计，奠定全课程推断基础。</p>
+  </div>
+  <div class="lesson-guide-goals">
+    <h2 class="guide-kicker">学习目标与任务</h2>
+    <ul>
+      <li>掌握离散、连续与混合分布函数的右连续性及区间概率计算</li>
+      <li>理解经验分布一致收敛并能用 DKW 界构造置信带与规划样本量</li>
+      <li>掌握次序统计量分布、结值平均秩与经验分位数的联系</li>
+      <li>会用代入原理估计常见泛函，并借影响函数比较稳健性</li>
+    </ul>
+  </div>
+  <div class="lesson-guide-tracks">
+    <h2 class="guide-kicker">学习分层指引</h2>
+    <div class="guide-track is-core">
+      <h3 class="guide-track-title">核心掌握<span class="guide-track-sub">必学基础</span></h3>
+      <div class="guide-anchors">
+        <a href="#s2-1">2.1 分布函数</a>
+        <a href="#s2-2">2.2 经验分布与 DKW</a>
+        <a href="#s2-3">2.3 秩与次序统计量</a>
+        <a href="#s2-4">2.4 统计泛函</a>
+        <a href="#s2-exercises">经典习题</a>
+      </div>
+      <p class="guide-track-note">2.1–2.4 节直连后续自助法、秩检验与稳健估计主线，须重点掌握。</p>
+    </div>
+    <div class="guide-track is-optional">
+      <h3 class="guide-track-title">课外选读<span class="guide-track-sub">进阶拓展</span></h3>
+      <div class="guide-anchors">
+        <a href="#s2-5">2.5 进阶：EDF 的三种视角</a>
+      </div>
+      <p class="guide-track-note">从经验测度、布朗桥与非参数极大似然拓宽理论视野；跳过不影响后续主线。</p>
+    </div>
+  </div>
+</aside>
 
 <section class="module" data-label="2.1" data-title="分布函数与密度函数的定义及性质" id="s2-1">
 <h2><span class="section-tag">2.1</span>分布函数与密度函数的定义及性质</h2>
@@ -473,8 +510,9 @@ ci_low, ci_high = g_hat - z_crit * se_hat, g_hat + z_crit * se_hat
 <div aria-labelledby="quiz-6-question" class="quiz" data-answer="1" data-explanation="均值的影响函数 \(\mathrm{IF}(z;\mu,F)=z-\mu\) 随 \(|z|\) 线性无界增长，而中位数（\(f(m)&gt;0\)）的影响函数为 \(\mathrm{IF}(z;m,F)=\frac{1/2-\mathbf{1}\{z\le m\}}{f(m)}\)，其绝对值恒被常数 \(\frac{1}{2f(m)}\) 封顶，因而对远离中心的极端污染具有一阶稳健性。" id="quiz-6" role="group"><div class="quiz-cap"><span class="quiz-kind">随堂小测</span><span class="quiz-seq">本讲第 6 题 / 共 7 题</span></div><h3 id="quiz-6-question">从影响函数视角看，为什么连续对称总体下样本中位数比样本均值更能抵抗极端异常值？</h3><button type="button">因为中位数的影响函数恒等于 \(0\)</button><button type="button">因为中位数的影响函数有界（幅度不超过 \(\frac{1}{2f(m)}\)），而均值的影响函数 \(z-\mu\) 无界</button><button type="button">因为中位数的渐近方差总是小于均值的渐近方差</button></div>
 </section>
 
-<section class="module" data-label="2.5" data-title="进阶：经验分布函数的三种视角" id="s2-5">
-<h2><span class="section-tag">2.5</span>进阶：经验分布函数的三种视角</h2>
+<section class="module is-optional" data-label="2.5" data-title="进阶：经验分布函数的三种视角" id="s2-5">
+<h2><span class="section-tag">2.5</span>进阶：经验分布函数的三种视角<span class="opt-badge">选读</span></h2>
+<p class="optional-hint"><strong>选读提示：</strong>本节从经验测度、布朗桥与 VC 维经验过程以及非参数极大似然（NPMLE）三种现代视角深化对经验分布函数的理论理解；初次学习可按需略过，不影响后续各讲主线。</p>
 <p>回到最简单的三点样本 \(\{0.1,\,0.4,\,1.2\}\)，我们在 \(x=0.4\) 处读出的高度是 \(\widehat F_3(0.4)=2/3\)。表面上它只是一个小学就能算出的比例，但放进现代统计理论的版图里，这同一个对象竟然同时充当了<strong>三条宏大理论脉络的共同起点</strong>：经验测度与重抽样、经验过程与一致极限定理，以及非参数极大似然估计。</p>
 
 <h3 id="s2-5-1">视角一：经验测度与频率重抽样</h3>

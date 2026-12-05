@@ -15,6 +15,12 @@ body[data-page="lecture"] {
   --reader-plate: #123f47;
   --reader-onplate: #f5faf7;
   --reader-gold: #946629;
+  --reader-opt-ink: #7d5318;
+  --reader-opt-bg: #f5ecda;
+  --reader-opt-soft: #faf7ee;
+  --reader-opt-rule: #d9c7a3;
+  --reader-guide-bg: #f3f7f5;
+  --reader-guide-card: #fbfcfa;
   background: var(--reader-paper);
   color: var(--reader-ink);
   font: 16px/1.9 var(--reader-sans);
@@ -31,6 +37,12 @@ html[data-theme="dark"] body[data-page="lecture"] {
   --reader-onplate: #eaf5ef;
   --reader-sea: #99d9cc;
   --reader-gold: #e6bf7e;
+  --reader-opt-ink: #f0cf8e;
+  --reader-opt-bg: #3e3727;
+  --reader-opt-soft: #282c26;
+  --reader-opt-rule: #6c5d42;
+  --reader-guide-bg: #1c3134;
+  --reader-guide-card: #172b2e;
 }
 [data-page="lecture"] #sidebar {
   width: var(--reader-index);
@@ -74,6 +86,31 @@ html[data-theme="dark"] body[data-page="lecture"] {
   background: var(--reader-paper);
   color: var(--reader-sea);
   font-weight: 700;
+}
+[data-page="lecture"] .toc a.has-opt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+[data-page="lecture"] .toc .toc-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+[data-page="lecture"] .toc .toc-opt {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--reader-opt-rule);
+  border-radius: 3px;
+  background: var(--reader-opt-bg);
+  color: var(--reader-opt-ink);
+  font: 600 10.5px/1.35 var(--reader-sans);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+[data-page="lecture"] .toc a:hover .toc-opt,
+[data-page="lecture"] .toc a.active .toc-opt {
+  border-color: var(--reader-gold);
 }
 .sidefoot { padding: 12px 21px max(14px,env(safe-area-inset-bottom)); border-color: var(--reader-rule); }
 .sidefoot a { display:inline-flex; align-items:center; min-height:42px; font-size:13px; color:var(--reader-ink); }
@@ -138,6 +175,134 @@ body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
 [data-page="lecture"] :is(.lesson-stats,.sourcefoot) a:hover,
 [data-page="lecture"] .pageref:hover { text-decoration-color:currentColor; }
 
+/* Per-lecture opening guide card (between lesson-head and first module). */
+.readwrap .lesson-guide {
+  margin: 20px 0 0;
+  padding: 15px 20px 16px;
+  border: 1px solid var(--reader-rule);
+  border-top: 2px solid var(--reader-sea);
+  border-radius: 3px;
+  background: var(--reader-guide-bg);
+  color: var(--reader-ink);
+  font: 400 14.5px/1.7 var(--reader-sans);
+}
+.readwrap .lesson-guide + .module {
+  margin-top: 32px;
+}
+.readwrap .lesson-guide .guide-kicker {
+  margin: 0 0 5px;
+  color: var(--reader-sea);
+  font: 700 12px/1.45 var(--reader-sans);
+  letter-spacing: 0.08em;
+}
+.readwrap .lesson-guide-lead p {
+  margin: 0;
+  color: var(--reader-ink);
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+.readwrap .lesson-guide-goals,
+.readwrap .lesson-guide-tracks {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--reader-rule);
+}
+.readwrap .lesson-guide-goals ul {
+  margin: 0;
+  padding-left: 1.3em;
+  color: var(--reader-soft);
+  font-size: 14px;
+  line-height: 1.62;
+}
+.readwrap .lesson-guide-goals li + li {
+  margin-top: 2px;
+}
+.readwrap .lesson-guide-goals li::marker {
+  color: var(--reader-sea);
+  font-weight: 600;
+}
+.readwrap .lesson-guide-goals strong {
+  color: var(--reader-ink);
+  font-weight: 600;
+}
+.readwrap .lesson-guide-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+}
+.readwrap .lesson-guide-tracks > .guide-kicker {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+.readwrap .guide-track {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 13px;
+  border: 1px solid var(--reader-rule);
+  border-inline-start: 3px solid var(--reader-sea);
+  border-radius: 0 3px 3px 0;
+  background: var(--reader-guide-card);
+}
+.readwrap .guide-track.is-optional {
+  border-color: var(--reader-opt-rule);
+  border-inline-start-color: var(--reader-gold);
+  background: var(--reader-opt-soft);
+}
+.readwrap .guide-track-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--reader-sea);
+  font: 700 13.5px/1.45 var(--reader-sans);
+  letter-spacing: 0.02em;
+}
+.readwrap .guide-track.is-optional .guide-track-title {
+  color: var(--reader-opt-ink);
+}
+.readwrap .guide-track-sub {
+  color: var(--reader-soft);
+  font: 500 11.5px/1.4 var(--reader-sans);
+  letter-spacing: 0.02em;
+}
+.readwrap .guide-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.readwrap .guide-anchors a {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--reader-rule);
+  border-radius: 3px;
+  background: var(--reader-quiet);
+  color: var(--reader-sea);
+  font: 500 12.5px/1.5 var(--reader-sans);
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.readwrap .guide-anchors a:hover {
+  border-color: var(--reader-sea);
+  background: var(--reader-paper);
+}
+.readwrap .guide-track.is-optional .guide-anchors a {
+  border-color: var(--reader-opt-rule);
+  background: var(--reader-opt-bg);
+  color: var(--reader-opt-ink);
+}
+.readwrap .guide-track.is-optional .guide-anchors a:hover {
+  border-color: var(--reader-gold);
+  background: var(--reader-paper);
+}
+.readwrap .guide-track-note {
+  margin: auto 0 0;
+  color: var(--reader-soft);
+  font: 400 13px/1.62 var(--reader-sans);
+}
+
 .readwrap .module {
   position:relative;
   padding:0;
@@ -187,6 +352,60 @@ body[data-lecture="9"] { --title-figure:url("vignette-9.svg"); }
 .readwrap .module > h4 {
   color:var(--reader-ink); font:650 18.5px/1.55 var(--reader-title);
   margin:22px 0 8px;
+}
+/* Optional reading badges, headings and opening hints. */
+.readwrap .module + .module.is-optional {
+  border-top-color: var(--reader-opt-rule);
+}
+.readwrap .module.is-optional h2 .section-tag {
+  color: var(--reader-gold);
+}
+.readwrap .module > :not(h2) + h3.is-optional-heading {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--reader-opt-rule);
+}
+.readwrap .module h2 .opt-badge,
+.readwrap .module > h3 .opt-badge,
+.readwrap .module > h4 .opt-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  position: relative;
+  top: -0.1em;
+  margin-inline-start: 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--reader-opt-rule);
+  border-radius: 3px;
+  background: var(--reader-opt-bg);
+  color: var(--reader-opt-ink);
+  font: 600 12.5px/1.35 var(--reader-sans);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.readwrap .module > :is(h3, h4) .opt-badge {
+  top: -0.08em;
+  margin-inline-start: 9px;
+  padding: 1.5px 7px;
+  font-size: 11.5px;
+}
+.readwrap .module > p.optional-hint {
+  max-width: none;
+  margin: 0 0 18px;
+  padding: 10px 15px;
+  border: 1px solid var(--reader-opt-rule);
+  border-inline-start: 3px solid var(--reader-gold);
+  border-radius: 0 3px 3px 0;
+  background: var(--reader-opt-soft);
+  color: var(--reader-soft);
+  font: 400 14.5px/1.75 var(--reader-sans);
+}
+.readwrap .module > h2 + p.optional-hint {
+  margin: -6px 0 20px;
+}
+.readwrap .module > p.optional-hint strong {
+  color: var(--reader-opt-ink);
+  font-weight: 650;
 }
 .readwrap .module p { margin:12px 0; }
 .readwrap .module > :is(p,ul,ol) { max-width: 46em; }
@@ -317,7 +536,9 @@ html[data-theme="dark"] .readwrap .quiz > button.quiz-incorrect { background:#50
   .mobilehead a {display:inline-flex; align-items:center; min-height:44px;}
   [data-page="lecture"] .sidefoot :is(button,a){min-height:44px}
   [data-page="lecture"] .toc a { min-height:42px; display:flex; align-items:center; }
+  [data-page="lecture"] .toc a.has-opt { align-items:center; }
   [data-page="lecture"] .toc .sub {min-height:38px;}
+  .readwrap .guide-anchors a { padding:4px 9px; }
   .readwrap .module,.readwrap .module+a{scroll-margin-top:12px}
   .readwrap .lab :is(select,button,input:not([type="range"])),.readwrap .quiz>button {min-height:44px;}
   [data-page="lecture"] .reader-tools button{min-height:44px;}
@@ -330,11 +551,20 @@ html[data-theme="dark"] .readwrap .quiz > button.quiz-incorrect { background:#50
   .readwrap .lesson-head .lead {font-size:16px;line-height:1.7;margin-bottom:13px;}
   .readwrap .lesson-stats {gap:3px 12px;line-height:1.75;}
   .readwrap .lesson-stats a {margin-left:0;}
+  .readwrap .lesson-guide {margin-top:18px;padding:14px 15px 15px;}
+  .readwrap .lesson-guide + .module {margin-top:24px;}
+  .readwrap .lesson-guide-tracks {grid-template-columns:1fr;gap:10px;}
+  .readwrap .guide-track {padding:11px 12px;}
   .readwrap .module {font-size:16px;line-height:1.88;margin-top:27px;}
   .readwrap .module + .module {padding-top:22px;margin-top:28px;}
   .readwrap .module h2 {margin-bottom:14px;font-size:24px;line-height:1.48;}
   .readwrap .module h2 .section-tag {margin-right:9px;}
+  .readwrap .module h2 .opt-badge {margin-inline-start:7px;padding:1.5px 6px;font-size:11.5px;}
   .readwrap .module > h3 {font-size:20px;}
+  .readwrap .module > :is(h3,h4) .opt-badge {margin-inline-start:7px;padding:1px 6px;font-size:11px;}
+  .readwrap .module > :not(h2) + h3.is-optional-heading {margin-top:24px;padding-top:14px;}
+  .readwrap .module > p.optional-hint {padding:9px 12px;font-size:13.5px;margin-bottom:16px;}
+  .readwrap .module > h2 + p.optional-hint {margin:-2px 0 16px;}
   .readwrap .module > h4 {font-size:17.5px;}
   .readwrap .module :is(.note,.example){margin:16px 0;}
   .readwrap .module .note {padding:12px 14px;}
@@ -348,8 +578,18 @@ html[data-theme="dark"] .readwrap .quiz > button.quiz-incorrect { background:#50
 @media print{
   [data-page="lecture"] .readwrap{margin:0;padding:0}
   .readwrap .lesson-head::after{display:none}
+  .readwrap .lesson-guide{margin-top:12pt;padding:10pt 12pt;background:#fff;border:1px solid #999;border-top:2px solid #222;color:#111;font-size:9.5pt;line-height:1.55;break-inside:avoid;}
+  .readwrap .lesson-guide + .module{margin-top:14pt;}
+  .readwrap .lesson-guide .guide-kicker,.readwrap .guide-track-title,.readwrap .guide-track.is-optional .guide-track-title{color:#111;}
+  .readwrap .lesson-guide-lead p,.readwrap .lesson-guide-goals ul,.readwrap .guide-track-sub,.readwrap .guide-track-note{color:#222;}
+  .readwrap .lesson-guide-goals li::marker{color:#333;}
+  .readwrap .lesson-guide-goals,.readwrap .lesson-guide-tracks{border-top-color:#bbb;}
+  .readwrap .guide-track,.readwrap .guide-track.is-optional{background:#fff;border-color:#aaa;border-inline-start-color:#333;break-inside:avoid;}
+  .readwrap .guide-anchors a,.readwrap .guide-track.is-optional .guide-anchors a{background:none;border-color:#999;color:#111;}
   .readwrap .module{font:11pt/1.65 var(--reader-sans);margin-top:14pt;}
   .readwrap .module+.module{margin-top:16pt;padding-top:10pt}
+  .readwrap .module h2 .opt-badge,.readwrap .module > h3 .opt-badge,.readwrap .module > h4 .opt-badge{background:none;border-color:#666;color:#222;}
+  .readwrap .module > p.optional-hint{background:#fff;border-color:#aaa;border-inline-start-color:#444;color:#333;font-size:9.5pt;break-inside:avoid;}
   .readwrap .lab > h3:first-child{color:#111;background:none;}
 }
 .readwrap .lesson-head .title-unit { display: inline-block; }

@@ -1,7 +1,43 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>稳健估计回归 · 非参数统计课堂</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nonparam-course-theme")||"light"}catch(e){}</script><link rel="stylesheet" href="assets/type/type.css"><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/reading-edition.css"><link rel="stylesheet" href="assets/lab-graphics.css"><link rel="stylesheet" href="assets/deck.css"><link rel="stylesheet" href="assets/math-box.css"><link rel="stylesheet" href="assets/quiz-box.css"><link rel="stylesheet" href="assets/lab-code.css"><link rel="stylesheet" href="assets/teaching-figures.css"></head><body data-page="lecture" data-lecture="7"><a class="skip" href="#main">跳至讲义正文</a><div id="progress"></div>
 <div class="mobilehead"><button id="menuToggle" type="button" aria-label="打开本讲目录" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button><a href="index.html">课程首页</a><span>第七讲</span></div><button id="menuOverlay" aria-label="关闭目录" hidden></button>
-<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第七讲</span>　7.1–7.4 节<br>稳健估计回归</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s7-1">7.1　引言</a><a class="sub" href="#s7-1-departures">回归模型偏离与跳水打分直觉</a><a class="sub" href="#s7-1-goal">稳健性的三大平衡目标</a><a class="section-link" href="#s7-2">7.2　稳健性度量</a><a class="sub" href="#s7-2-1">7.2.1　影响函数与局部稳健指标</a><a class="sub" href="#s7-2-2">7.2.2　崩溃点与全局稳健性</a><a class="sub" href="#s7-2-3">7.2.3　稳健性与效率的权衡</a><a class="sub" href="#s7-2-ex">7.2 精选经典习题</a><a class="section-link" href="#s7-3">7.3　M 估计</a><a class="sub" href="#s7-3-1">7.3.1　OLS 脆弱性与 M 估计动机</a><a class="sub" href="#s7-3-2">7.3.2　常用损失函数与稳健尺度</a><a class="sub" href="#s7-3-3">7.3.3　线性与局部 M 回归及渐近理论</a><a class="sub" href="#s7-3-4">7.3.4　IRLS 算法与高杠杆点反例</a><a class="sub" href="#s7-3-ex">7.3 精选经典习题</a><a class="section-link" href="#s7-4">7.4　进阶：其他稳健回归方法</a><a class="sub" href="#s7-4-1">7.4.1　L 估计、LAD 与 LTS</a><a class="sub" href="#s7-4-2">7.4.2　R 估计量与秩散布函数</a><a class="sub" href="#s7-4-3">7.4.3　S 估计量</a><a class="sub" href="#s7-4-4">7.4.4　分位数回归</a><a class="sub" href="#s7-4-5">7.4.5　MM 估计</a><a class="sub" href="#s7-4-ex">7.4 精选经典习题</a><a class="section-link" href="#s7-4-summary">方法选择与本讲对照</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
+<aside id="sidebar" aria-label="本讲导航"><div class="sidehead"><a class="brand" href="index.html"><span class="brandmark"><svg viewBox="0 0 37 33" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 26.2h8v-5.7h7.4v-6.8h7.5V7h9"/><path d="M2 30.2h32.3" opacity=".4"/></g><g fill="currentColor"><circle cx="10" cy="20.4" r="2.1"/><circle cx="17.4" cy="13.7" r="2.1"/><circle cx="24.9" cy="7" r="2.1"/></g></svg></span>非参数统计课堂</a><p><span class="current">第七讲</span>　7.1–7.4 节<br>稳健估计回归</p></div><nav class="toc" aria-label="本讲目录"><a class="section-link" href="#s7-1">7.1　引言</a><a class="sub" href="#s7-1-departures">回归模型偏离与跳水打分直觉</a><a class="sub" href="#s7-1-goal">稳健性的三大平衡目标</a><a class="section-link" href="#s7-2">7.2　稳健性度量</a><a class="sub" href="#s7-2-1">7.2.1　影响函数与局部稳健指标</a><a class="sub" href="#s7-2-2">7.2.2　崩溃点与全局稳健性</a><a class="sub" href="#s7-2-3">7.2.3　稳健性与效率的权衡</a><a class="sub" href="#s7-2-ex">7.2 精选经典习题</a><a class="section-link" href="#s7-3">7.3　M 估计</a><a class="sub" href="#s7-3-1">7.3.1　OLS 脆弱性与 M 估计动机</a><a class="sub" href="#s7-3-2">7.3.2　常用损失函数与稳健尺度</a><a class="sub" href="#s7-3-3">7.3.3　线性与局部 M 回归及渐近理论</a><a class="sub" href="#s7-3-4">7.3.4　IRLS 算法与高杠杆点反例</a><a class="sub" href="#s7-3-ex">7.3 精选经典习题</a><a class="section-link has-opt" href="#s7-4"><span class="toc-label">7.4　进阶：其他稳健回归方法</span><span class="toc-opt">选读</span></a><a class="sub" href="#s7-4-1">7.4.1　L 估计、LAD 与 LTS</a><a class="sub" href="#s7-4-2">7.4.2　R 估计量与秩散布函数</a><a class="sub" href="#s7-4-3">7.4.3　S 估计量</a><a class="sub" href="#s7-4-4">7.4.4　分位数回归</a><a class="sub" href="#s7-4-5">7.4.5　MM 估计</a><a class="sub" href="#s7-4-ex">7.4 精选经典习题</a><a class="section-link" href="#s7-4-summary">方法选择与本讲对照</a></nav><div class="sidefoot"><a href="index.html">课程首页</a><button class="theme" type="button" data-theme aria-label="切换深浅主题"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg><span class="theme-label">深色</span></button></div></aside>
 <div class="readwrap"><main id="main" tabindex="-1"><header class="lesson-head"><span class="kicker">第七讲</span>　<span class="range">7.1–7.4 节</span><h1>稳健估计回归</h1><p class="lead">当回归数据混入异常观测、高杠杆点或重尾误差时，经典最小二乘法为何迅速失真？本讲沿“度量稳健性 → 改造损失函数 → 突破高杠杆瓶颈与条件分位数建模”三步展开，系统连接影响函数、崩溃点、M 估计、IRLS、LTS、R/S 估计、分位数回归与 MM 估计。</p><div class="lesson-stats"><span><b>4</b> 节</span><span><b>4</b> 个实验</span><span><b>7</b> 道自测</span></div><details class="figure-index"><summary>本讲图解（6）</summary><ol><li><a href="#fig-7-outliers">从跳水打分到回归空间：异常点与高杠杆点的几何分类</a></li><li><a href="#fig-7-if-curves">位置估计量的影响函数比较与三大局部稳健指标解剖</a></li><li><a href="#fig-7-loss-psi-w">95% 正态效率校准下的得分函数 \(\psi(u)\) 与 IRLS 权重函数 \(w(u)\)</a></li><li><a href="#fig-7-local-m">局部 M 回归的双重过滤与回归影响函数的乘积结构</a></li><li><a href="#fig-7-irls-leverage">垂直异常点与高杠杆反例：Huber IRLS 何时奏效、何时失灵？</a></li><li><a href="#fig-7-qr-mm">Engel 分位数回归扇形结构与混合污染下的 MM 估计</a></li></ol></details></header>
+
+<aside class="lesson-guide" aria-label="本讲导言与学习指南">
+  <div class="lesson-guide-lead">
+    <h2 class="guide-kicker">本讲导语</h2>
+    <p>承接第 2 讲统计泛函与第 6 讲回归框架，本讲剖析异常点与高杠杆如何瓦解最小二乘，建立“稳健度量—损失改造—高崩溃点拓展”的回归体系。</p>
+  </div>
+  <div class="lesson-guide-goals">
+    <h2 class="guide-kicker">学习目标与任务</h2>
+    <ul>
+      <li>能区分垂直异常点与良性、恶性高杠杆点，理解效率与抗干扰的权衡。</li>
+      <li>会计算并解读影响函数、三大局部稳健指标及有限样本崩溃点。</li>
+      <li>掌握 M 估计的损失函数设计、稳健尺度标准化与 IRLS 算法，辨明其高杠杆瓶颈。</li>
+      <li>结合实验与方法对照表，按数据污染形态完成稳健回归选型。</li>
+    </ul>
+  </div>
+  <div class="lesson-guide-tracks">
+    <h2 class="guide-kicker">学习分层指引</h2>
+    <div class="guide-track is-core">
+      <h3 class="guide-track-title">核心掌握<span class="guide-track-sub">必学基础</span></h3>
+      <div class="guide-anchors">
+        <a href="#s7-1">7.1 引言</a>
+        <a href="#s7-2">7.2 稳健性度量</a>
+        <a href="#s7-3">7.3 M 估计</a>
+        <a href="#s7-4-summary">方法选择与本讲对照</a>
+      </div>
+      <p class="guide-track-note">奠定影响函数、崩溃点与 M 估计主干，直接支撑第 9 讲实证中的稳健诊断。</p>
+    </div>
+    <div class="guide-track is-optional">
+      <h3 class="guide-track-title">课外选读<span class="guide-track-sub">进阶拓展</span></h3>
+      <div class="guide-anchors">
+        <a href="#s7-4">7.4 进阶：其他稳健回归方法</a>
+      </div>
+      <p class="guide-track-note">深入 LTS、R/S、分位数回归与 MM 估计；跳过不影响后续各讲核心主线。</p>
+    </div>
+  </div>
+</aside>
 
 <section class="module" data-label="7.1" data-title="引言" id="s7-1">
 <h2><span class="section-tag">7.1</span>引言</h2>
@@ -408,8 +444,9 @@ b_mm, w_mm = <span class="py-fn">mm_fit</span>(X, y, x)
 <div aria-labelledby="ex-7-2-head" class="mathbox" data-kind="example" data-title="习题 7–2 · Huber 损失的变分表示与尺度等变性检验" id="ex-7-2" role="group"><div class="mathbox-head" id="ex-7-2-head"><span class="mathbox-kind">习题 7–2</span><span class="mathbox-title">Huber 损失的变分表示与尺度等变性检验</span></div><p>对给定常数 \(k&gt;0\)，Huber 损失 \(\rho_k(t)\) 定义见 7.3.2 节。完成以下三问：</p><ol><li>证明变分恒等式 \(\rho_k(t)=\min_{s\in\mathbb R}\bigl\{\frac12 s^2+k|t-s|\bigr\}\)，求出唯一最优解 \(s^\star(t)\)，并解释它如何把残差拆分为“主体部分”与“异常超额”；</li><li>考虑未标准化的位置 Huber 估计（固定 \(c=1\)，最小化 \(\sum_{i=1}^n\rho_1(x_i-\mu)\)），分别计算样本 \(\{0,0,2\}\) 与整体放大 \(10\) 倍后的样本 \(\{0,0,20\}\) 对应的极小点 \(\hat\mu\)，验证为何它破坏了尺度等变性；</li><li>证明引入满足正齐次性 \(\hat\sigma(cy)=c\hat\sigma(y)\)（\(c&gt;0\)）的稳健尺度后，线性回归 M 估计 \(\hat\beta=\arg\min_\beta\sum_{i=1}^n\rho\bigl((y_i-x_i^{\mathsf T}\beta)/\hat\sigma(y)\bigr)\) 严格满足尺度等变性 \(\hat\beta(cy)=c\hat\beta(y)\)。</li></ol><details class="walkthrough"><summary>思考提示</summary><ol><li>固定 \(t\)，按 \(s&lt;t\) 与 \(s&gt;t\) 分段求导并检验边界点，最优解恰为截断函数 \(\operatorname{clip}(t,-k,k)\)；</li><li>写出估计方程 \(\sum_{i=1}^3\psi_1(x_i-\mu)=0\)，注意放大后点 \(20\) 与点 \(2\) 对得分方程的贡献同被截断在 \(+1\)；</li><li>令 \(\beta^\star=c\beta\) 直接代入目标函数，比较缩放前后的标准化残差。</li></ol></details></div>
 </section>
 
-<section class="module" data-label="7.4" data-title="进阶：其他稳健回归方法" id="s7-4">
-<h2><span class="section-tag">7.4</span>进阶：其他稳健回归方法</h2>
+<section class="module is-optional" data-label="7.4" data-title="进阶：其他稳健回归方法" id="s7-4">
+<h2><span class="section-tag">7.4</span>进阶：其他稳健回归方法<span class="opt-badge">选读</span></h2>
+<p class="optional-hint"><strong>选读提示：</strong>本节拓展 L/LTS、R、S、分位数回归与 MM 估计，进一步攻克高杠杆点并刻画条件分位数；其中分位数回归仅衔接第 8 讲选读的共形分位数回归，初学可按需略过，不影响后续核心主线。</p>
 <p>上一节留下了两个悬而未决的核心议题：第一，经典单调 M 估计虽然能压制垂直异常点，却挡不住设计空间中的<strong>高杠杆点</strong>；第二，许多现实问题（金融风险 VaR、收入分配差异、异方差支出弹性）本来就不只关心条件均值，而需要刻画整条<strong>条件分布的不同分位数</strong>。本节沿着五条经典路线展开稳健回归的完整版图：<strong>L/LTS 估计、R 估计、S 估计、分位数回归与 MM 估计</strong>。</p>
 
 <h3 id="s7-4-1">7.4.1　L 估计、LAD 与最小截断二乘法（LTS）</h3>

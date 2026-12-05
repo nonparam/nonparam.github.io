@@ -123,7 +123,7 @@
   function plainTextWithoutMathML(node) {
     if (!node) return '';
     const copy = node.cloneNode(true);
-    copy.querySelectorAll?.('.katex-mathml, .section-tag').forEach(el => el.remove());
+    copy.querySelectorAll?.('.katex-mathml, .section-tag, .opt-badge').forEach(el => el.remove());
     return copy.textContent.trim();
   }
 
@@ -251,7 +251,7 @@
         chars = 0;
       };
       for (const block of section.children) {
-        if (block === heading || block.matches('script,style,template')) continue;
+        if (block === heading || block.matches('script,style,template,.optional-hint')) continue;
         const isUnit = block.matches('.lab,.quiz,.example,.mathbox,figure,table,details');
         const startsTopic = block.matches('h3,h4');
         const hasBody = group.some(el => !el.matches('h3,h4'));
@@ -321,6 +321,12 @@
       button.dataset.slide = i;
       button.append(String(i + 1).padStart(2, '0') + ' · ' + slide.section.dataset.label + ' ');
       appendSlideTitle(button, slide);
+      if (slide.section.classList.contains('is-optional') && !button.querySelector('.opt-badge')) {
+        const badge = document.createElement('span');
+        badge.className = 'opt-badge';
+        badge.textContent = '选读';
+        button.append(badge);
+      }
       item.append(button);
       entries.append(item);
     });
@@ -398,12 +404,19 @@
     const sectionTitle = (slide.section.dataset.title || '').trim();
     const label = (slide.section.dataset.label || '').trim();
     const prefix = label ? (/^\d/.test(label) ? '§ ' + label : label) : '';
-    const deckSection = dialog.querySelector('.np-deck-section');
-    deckSection.textContent = [prefix, slide.title === sectionTitle ? '' : sectionTitle]
-      .filter(Boolean).join(' · ') || sectionTitle;
     const deckTitle = dialog.querySelector('.np-deck-title');
     deckTitle.replaceChildren();
     appendSlideTitle(deckTitle, slide);
+    const deckSection = dialog.querySelector('.np-deck-section');
+    deckSection.replaceChildren();
+    deckSection.append([prefix, slide.title === sectionTitle ? '' : sectionTitle]
+      .filter(Boolean).join(' · ') || sectionTitle);
+    if (slide.section.classList.contains('is-optional') && !deckTitle.querySelector('.opt-badge')) {
+      const badge = document.createElement('span');
+      badge.className = 'opt-badge';
+      badge.textContent = '选读';
+      deckSection.append(badge);
+    }
     window.renderCourseMath?.(deckSection);
     window.renderCourseMath?.(deckTitle);
     dialog.querySelector('[data-action=prev]').disabled = index === 0;
